@@ -15,6 +15,7 @@ import { OddOneOutGame } from "./games/oddOneOut.js";
 import { BuildForestGame } from "./games/buildForest.js";
 import { SeaBoatsGame } from "./games/seaBoats.js";
 import { SeaFishGame } from "./games/seaFish.js";
+import { seaAssembly } from "./games/seaAssembly.js";
 import { SpaceRocketsGame } from "./games/spaceRockets.js";
 import { SpaceConstellationGame } from "./games/spaceConstellation.js";
 import { SpacePlanetsGame } from "./games/spacePlanets.js";
@@ -39,6 +40,7 @@ const albums = [
 let currentAlbum;
 
 const GAMES = {
+  ...seaAssembly,
   tractor: TractorGame,
   rocketAssembly: RocketAssemblyGame,
   cow: new PicturePuzzle("cow", "Коровка", "коровку", "коровке", cowPieces, meadow),
@@ -173,7 +175,8 @@ function onGameComplete(gameId, wasNew) {
     ? "К рисункам"
     : `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
   openOverlay("overlay-success");
-  Speech.say(currentWorld === "farm" || gameId === "rocketAssembly" ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
+  Speech.say(currentWorld === "farm" || gameId === "rocketAssembly" || seaAssembly[gameId]
+    ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
   refreshUI();
 }
 
@@ -451,6 +454,9 @@ function bindEvents() {
 }
 
 export async function init() {
+  for (const [id, game] of Object.entries(seaAssembly)) {
+    document.querySelector(`[data-game="${id}"] .game-spot__icon`).innerHTML = game.icon;
+  }
   document.querySelector('[data-game="tractor"] .dino-icon').innerHTML = TractorGame.icon;
   document.querySelector('[data-game="rocketAssembly"] .game-spot__icon').innerHTML = RocketAssemblyGame.icon;
   applySettings();

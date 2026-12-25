@@ -17,7 +17,14 @@
 .sea-map {
   position: relative;
   flex: 1;
-  overflow: hidden;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: safe center;
+  justify-content: center;
+  gap: 3vmin;
+  padding: 3vmin max(4vw, (100vw - 1060px) / 2) 14vh;
   background:
     radial-gradient(ellipse at 20% 30%, rgba(129, 212, 250, 0.55), transparent 45%),
     radial-gradient(ellipse at 80% 60%, rgba(79, 195, 247, 0.4), transparent 40%),
@@ -81,6 +88,71 @@
   font-size: 0.8rem;
   line-height: 1.25;
 }
+
+.sea-map .game-spot {
+  position: static;
+  transform: none;
+  justify-content: center;
+  width: 29%;
+  padding: 1.5vmin 4px;
+  color: #174570;
+}
+.sea-map .game-spot:hover:not(:disabled) { transform: scale(1.05); }
+.sea-map .sea-assembly { background: #fff8df; }
+.sea-map .game-spot__icon { font-size: clamp(32px, 7vmin, 64px); }
+.sea-map .sea-assembly .game-spot__icon { width: min(90%, 23vmin); }
+.sea-map .game-spot__name { font-size: clamp(15px, 2.7vmin, 26px); }
+@media (max-width: 700px), (max-height: 580px) {
+  .sea-map { padding: 3vmin; }
+  .sea-map .guide--sea { display: none; }
+  .top-bar--sea { gap: 6px; padding-inline: 8px; }
+  .top-bar--sea .sea-title h2 { font-size: 1rem; }
+}
+@media (max-width: 700px) {
+  .sea-map .game-spot { width: 45%; }
+}
+
+.tractor-mode .game-area[data-assembly^="sea"] {
+  grid-template-rows: minmax(0, 1fr) 36%;
+}
+.game-area[data-assembly^="sea"] .tractor-stage {
+  overflow: hidden;
+  background: linear-gradient(#84d9ff, #dcfaff 85%, #37c6da 85%, #199ec8);
+}
+.game-area[data-assembly="seaSubmarine"] .tractor-stage {
+  background:
+    radial-gradient(circle at 30px 45px, transparent 9px, #ffffff60 10px 12px, transparent 13px) 0 0 / 183px 171px,
+    linear-gradient(#57d5e0, #1865a8);
+}
+.game-area[data-assembly^="sea"] .tractor-tray {
+  grid-template: repeat(2, minmax(0,1fr)) / repeat(16, minmax(0,1fr));
+  gap: 1.5vmin 1vmin;
+  padding: 1.5vmin;
+  background: #99e2eb;
+  border-color: #218eac;
+}
+.game-area[data-assembly^="sea"] .tractor-tray button {
+  grid-column: span 2;
+  padding: .6vmin;
+  box-shadow: 0 .45vmin #53aab7;
+}
+.game-area[data-assembly^="sea"] .tractor-tray button:nth-child(9) { grid-column: 2 / span 2; }
+@media (max-aspect-ratio: 6/5) {
+  .tractor-mode .game-area[data-assembly^="sea"] { grid-template-rows: minmax(0,1fr) 45%; }
+  .game-area[data-assembly^="sea"] .tractor-tray {
+    grid-template: repeat(3, minmax(0,1fr)) / repeat(10, minmax(0,1fr));
+  }
+  .game-area[data-assembly^="sea"] .tractor-tray button:nth-child(9) { grid-column: span 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .assembled[data-assembly^="sea"] .tractor-stage svg { animation: sea-sail 1.65s .65s ease-in forwards; }
+  .assembled[data-assembly="seaSubmarine"] .tractor-stage svg { animation-name: sea-dive; }
+}
+@keyframes sea-sail {
+  30% { transform: translate(7%, -2%) rotate(-3deg); }
+  to { transform: translateX(100%); }
+}
+@keyframes sea-dive { to { transform: translate(45%, 110%) rotate(18deg); } }
 
 /* Boats game */
 .sea-boats {

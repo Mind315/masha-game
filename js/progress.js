@@ -29,6 +29,9 @@ const FARM_GAMES = [
 ];
 
 const SEA_GAMES = [
+  { id: "seaShip", name: "Собери корабль" },
+  { id: "seaSailboat", name: "Собери лодку" },
+  { id: "seaSubmarine", name: "Собери подводную лодку" },
   { id: "seaBoats", name: "Кораблики" },
   { id: "seaFish", name: "Рыбки" },
 ];

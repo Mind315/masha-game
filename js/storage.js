@@ -20,6 +20,9 @@ const DEFAULT_STATE = {
     buildForest: false,
   },
   sea: {
+    seaShip: false,
+    seaSailboat: false,
+    seaSubmarine: false,
     seaBoats: false,
     seaFish: false,
   },
