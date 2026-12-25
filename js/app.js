@@ -27,6 +27,8 @@ import { DotGame, albumCard } from "./games/diplodocus.js";
 import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 import { PicturePuzzle } from "./games/cow.js";
+import { TractorGame } from "./games/tractor.js";
+import { RocketAssemblyGame } from "./games/rocketAssembly.js";
 import { cowPieces, meadow } from "./games/cowPicture.js";
 import { catPieces, room, henPieces, yard, fishPieces, reef } from "./games/animalPictures.js";
 
@@ -37,6 +39,8 @@ const albums = [
 let currentAlbum;
 
 const GAMES = {
+  tractor: TractorGame,
+  rocketAssembly: RocketAssemblyGame,
   cow: new PicturePuzzle("cow", "Коровка", "коровку", "коровке", cowPieces, meadow),
   catPuzzle: new PicturePuzzle("catPuzzle", "Кошка", "кошку", "кошке", catPieces, room),
   henPuzzle: new PicturePuzzle("henPuzzle", "Курочка", "курочку", "курочке", henPieces, yard),
@@ -169,7 +173,7 @@ function onGameComplete(gameId, wasNew) {
     ? "К рисункам"
     : `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
   openOverlay("overlay-success");
-  Speech.say(currentWorld === "farm" ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
+  Speech.say(currentWorld === "farm" || gameId === "rocketAssembly" ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
   refreshUI();
 }
 
@@ -447,6 +451,8 @@ function bindEvents() {
 }
 
 export async function init() {
+  document.querySelector('[data-game="tractor"] .dino-icon').innerHTML = TractorGame.icon;
+  document.querySelector('[data-game="rocketAssembly"] .game-spot__icon').innerHTML = RocketAssemblyGame.icon;
   applySettings();
   refreshUI();
   bindEvents();

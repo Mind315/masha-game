@@ -1,0 +1,140 @@
+/* Nine activities fit on the farm without hiding the parts games below the fold. */
+@media (min-width: 721px), (orientation: landscape) {
+  .farm-field .game-spot {
+    width: min(29vw, 430px);
+    height: min(27cqh, 216px);
+    display: grid;
+    grid-template-columns: 44% 1fr;
+    grid-template-rows: 40% 32% 28%;
+    gap: 0;
+    justify-items: center;
+    padding: 1cqh .5vw;
+  }
+  .farm-field .game-spot > :first-child {
+    grid-row: 1 / 4;
+    width: 100%;
+    height: auto;
+    font-size: min(8vw, 15cqh);
+    display: grid;
+    place-items: center;
+  }
+  .farm-field .game-spot__star, .farm-field .album-count { font-size: min(2vw, 4cqh); }
+  .farm-field .farm-symbols { font-size: min(3.2vw, 7cqh); }
+}
+[data-game="tractor"] .farm-symbols { color: #155eb7; }
+.tractor-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: #1a304a;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+[data-game="tractor"] .tractor-art { height: auto; max-height: 100%; }
+[data-game="tractor"] .dino-icon { display: grid; place-items: center; }
+.tractor-mode .game-prompt, .top-bar:has(.tractor-title) .progress-mini { display: none; }
+.top-bar:has(.tractor-title) { gap: 5px; }
+.tractor-title {
+  flex: 1;
+  text-align: center;
+  color: #28496b;
+  font-size: clamp(16px, 2.6vw, 36px);
+  font-weight: 900;
+}
+.tractor-mode .game-area {
+  display: grid;
+  grid-template: minmax(0, 1fr) 26% / 100%;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #e8f6ff;
+  touch-action: none;
+}
+.tractor-stage {
+  min-height: 0;
+  padding: 1.6vmin;
+  background: radial-gradient(ellipse at center, white, #e1f3ff);
+}
+.tractor-slot:not(.installed) * {
+  fill: white;
+  stroke: #30343a;
+  stroke-width: 5;
+}
+.tractor-slot:not(.installed) [fill="none"] { fill: none; }
+.tractor-slot.suggested:not(.installed) :not([fill="none"]) { fill: #ffea87; }
+.tractor-slot.near { filter: drop-shadow(0 0 9px #27b557); }
+
+.tractor-mode [data-assembly="rocketAssembly"] { grid-template-rows: minmax(0,1fr) 36%; }
+[data-assembly="rocketAssembly"] .tractor-stage {
+  overflow: hidden;
+  background:
+    radial-gradient(2px 2px at 31px 41px, #fff 60%, transparent) 0 0 / 147px 119px,
+    radial-gradient(2px 2px at 72px 22px, #ffe9aa 60%, transparent) 0 0 / 233px 153px,
+    radial-gradient(ellipse at center, #4563a2, #17234c);
+}
+[data-assembly="rocketAssembly"] .tractor-tray {
+  grid-template-rows: repeat(2, minmax(0,1fr));
+  background: #425883;
+  border-color: #7d9eca;
+  padding: 1.5vmin;
+  gap: 1.35vmin;
+}
+[data-assembly="rocketAssembly"] .tractor-tray button {
+  box-shadow: 0 .45vmin #213155;
+  padding: .6vmin;
+}
+@media (max-aspect-ratio: 6/5) {
+  .tractor-mode [data-assembly="rocketAssembly"] { grid-template-rows: minmax(0,1fr) 52%; }
+  [data-assembly="rocketAssembly"] .tractor-tray { grid-template-rows: repeat(4, minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-assembly="rocketAssembly"].assembled .tractor-stage svg {
+    animation: rocket-depart 1.25s 1s ease-in forwards;
+  }
+}
+@keyframes rocket-depart {
+  25% { transform: translateX(-3%) rotate(-3deg); }
+  100% { transform: translate(110%, -30%) rotate(-10deg); }
+}
+.tractor-tray {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: 100%;
+  align-items: stretch;
+  gap: .75vw;
+  padding: 2vmin 1.2vw 2.5vmin;
+  background: #ffdf97;
+  border-top: .65vmin solid #dc984e;
+}
+.tractor-tray button {
+  min-height: 0;
+  min-width: 0;
+  padding: .5vw;
+  cursor: grab;
+  background: #fffcf3;
+  border-radius: 2vmin;
+  box-shadow: 0 .65vmin #ce924b;
+  touch-action: none;
+}
+.tractor-tray button:enabled:hover, .tractor-tray button.suggested {
+  background: #fff298;
+  outline: .5vmin solid #ffab1b;
+}
+.tractor-tray button.dragging { opacity: .25; cursor: grabbing; }
+.tractor-tray button:disabled { visibility: hidden; }
+.tractor-tray .front-wheel svg { transform: scale(.68); }
+.tractor-ghost {
+  position: fixed;
+  z-index: 40;
+  overflow: visible;
+  opacity: .9;
+  filter: drop-shadow(0 5px 5px #1c344f44);
+}
+@media (max-aspect-ratio: 6/5) {
+  .tractor-mode .game-area { grid-template-rows: minmax(0, 1fr) 36%; }
+  .tractor-tray { grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 2vmin; }
+  .tractor-tray button { padding: .8vmin; }
+}

@@ -18,6 +18,7 @@ const FOREST_GAMES = [
 ];
 
 const FARM_GAMES = [
+  { id: "tractor", name: "Синий трактор" },
   { id: "cow", name: "Коровка. Пазл и раскраска" },
   { id: "catPuzzle", name: "Кошка. Пазл и раскраска" },
   { id: "henPuzzle", name: "Курочка. Пазл и раскраска" },
@@ -33,6 +34,7 @@ const SEA_GAMES = [
 ];
 
 const SPACE_GAMES = [
+  { id: "rocketAssembly", name: "Собери ракету" },
   { id: "spaceRockets", name: "Ракеты" },
   { id: "spaceConstellation", name: "Созвездие" },
   { id: "spacePlanets", name: "Планеты" },

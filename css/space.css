@@ -17,7 +17,14 @@
 .space-map {
   position: relative;
   flex: 1;
-  overflow: hidden;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: safe center;
+  justify-content: center;
+  padding: 3vmin max(3vw, (100vw - 1060px) / 2) 12vh;
+  gap: 3vmin;
   background:
     radial-gradient(ellipse at 24% 24%, rgba(93, 189, 255, 0.34), transparent 34%),
     radial-gradient(ellipse at 75% 70%, rgba(255, 213, 102, 0.22), transparent 36%),
@@ -104,6 +111,32 @@
 .game-spot--space {
   background: rgba(255, 255, 255, 0.94);
   color: #26356d;
+}
+
+.space-map .game-spot--space {
+  position: static;
+  transform: none;
+  width: 21%;
+  min-height: 98px;
+  justify-content: center;
+  padding: 1.4vmin 4px;
+}
+.space-map .game-spot--space:hover:not(:disabled) { transform: scale(1.05); }
+.space-map .game-spot__icon { font-size: clamp(32px, 7vmin, 62px); line-height: 1.2; }
+.space-map .game-spot__name { font-size: clamp(15px, 2.6vmin, 26px); }
+.space-map [data-game="rocketAssembly"] .game-spot__icon {
+  width: min(80%, 16vmin);
+  min-width: 76px;
+}
+.space-map [data-game="rocketAssembly"] { background: #fff3bf; }
+@media (max-width: 700px), (max-height: 520px) {
+  .space-map { padding: 3vmin; }
+  .space-map .guide--space { display: none; }
+}
+@media (max-width: 700px) {
+  .space-map .game-spot--space { width: 44%; }
+  .top-bar--space .space-title h2 { font-size: 1rem; }
+  .top-bar--space { gap: 6px; padding-inline: 8px; }
 }
 
 .guide--space {

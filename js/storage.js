@@ -24,6 +24,7 @@ const DEFAULT_STATE = {
     seaFish: false,
   },
   space: {
+    rocketAssembly: false,
     spaceRockets: false,
     spaceConstellation: false,
     spacePlanets: false,
