@@ -1,4 +1,6 @@
 import { Storage } from "./storage.js";
+import { dinosaurs } from "./games/dinosaurs.js";
+import { dragons } from "./games/dragons.js";
 
 const FOREST_GAMES = [
   { id: "counting", name: "Счёт" },
@@ -15,23 +17,45 @@ const FOREST_GAMES = [
   { id: "buildForest", name: "Собери" },
 ];
 
+const FARM_GAMES = [
+  { id: "cow", name: "Коровка. Пазл и раскраска" },
+  { id: "catPuzzle", name: "Кошка. Пазл и раскраска" },
+  { id: "henPuzzle", name: "Курочка. Пазл и раскраска" },
+  { id: "fishPuzzle", name: "Рыбка. Пазл и раскраска" },
+  { id: "farmTrain", name: "Паровозик с числами" },
+  { id: "farmLetterTrain", name: "Паровозик с буквами" },
+  ...[...dinosaurs, ...dragons].map(({ id, name }) => ({ id, name: `${name}. Соедини точки` })),
+];
+
 const SEA_GAMES = [
   { id: "seaBoats", name: "Кораблики" },
   { id: "seaFish", name: "Рыбки" },
 ];
 
+const SPACE_GAMES = [
+  { id: "spaceRockets", name: "Ракеты" },
+  { id: "spaceConstellation", name: "Созвездие" },
+  { id: "spacePlanets", name: "Планеты" },
+  { id: "spaceStarCount", name: "Звёзды" },
+  { id: "spaceNumberPlanets", name: "Числа" },
+  { id: "spaceLetterPairs", name: "Буквы" },
+];
+
 const ACTIVE_FOREST = FOREST_GAMES.map((g) => g.id);
 const ACTIVE_SEA = SEA_GAMES.map((g) => g.id);
+const ACTIVE_SPACE = SPACE_GAMES.map((g) => g.id);
 
 const WORLD_OF = Object.fromEntries([
+  ...FARM_GAMES.map(({ id }) => [id, "farm"]),
   ...ACTIVE_FOREST.map((id) => [id, "forest"]),
   ...ACTIVE_SEA.map((id) => [id, "sea"]),
+  ...ACTIVE_SPACE.map((id) => [id, "space"]),
 ]);
 
 let state = Storage.load();
 
 function bucket(world) {
-  return world === "sea" ? state.sea : state.forest;
+  return state[world];
 }
 
 export const Progress = {
@@ -95,12 +119,60 @@ export const Progress = {
     return ACTIVE_SEA;
   },
 
+  spaceStars() {
+    return ACTIVE_SPACE.filter((id) => state.space[id]).length;
+  },
+
+  spaceTotal() {
+    return ACTIVE_SPACE.length;
+  },
+
+  spaceGames() {
+    return SPACE_GAMES;
+  },
+
+  activeSpaceIds() {
+    return ACTIVE_SPACE;
+  },
+
+  farmGames() {
+    return FARM_GAMES;
+  },
+
+  savePuzzle(id, draft) {
+    state.puzzleDrafts[id] = draft;
+    Storage.save(state);
+  },
+
+  drawingSteps({ id, points }) {
+    const steps = state.dinoSteps[id];
+    return Number.isInteger(steps) && steps > 0 && steps < points.length ? steps : 0;
+  },
+
+  saveDrawingSteps({ id, points }, steps) {
+    if (steps === points.length) {
+      state.farm[id] = true;
+      delete state.dinoSteps[id];
+    } else {
+      state.dinoSteps[id] = steps;
+    }
+    Storage.save(state);
+  },
+
+  resetDrawings(drawings) {
+    for (const { id } of drawings) {
+      state.farm[id] = false;
+      delete state.dinoSteps[id];
+    }
+    Storage.save(state);
+  },
+
   islandStars() {
-    return this.forestStars() + this.seaStars();
+    return Object.keys(WORLD_OF).filter((id) => this.isComplete(id)).length;
   },
 
   islandTotal() {
-    return this.forestTotal() + this.seaTotal();
+    return Object.keys(WORLD_OF).length;
   },
 
   starsDisplay(filled, total) {

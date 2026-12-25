@@ -15,8 +15,37 @@ import { OddOneOutGame } from "./games/oddOneOut.js";
 import { BuildForestGame } from "./games/buildForest.js";
 import { SeaBoatsGame } from "./games/seaBoats.js";
 import { SeaFishGame } from "./games/seaFish.js";
+import { SpaceRocketsGame } from "./games/spaceRockets.js";
+import { SpaceConstellationGame } from "./games/spaceConstellation.js";
+import { SpacePlanetsGame } from "./games/spacePlanets.js";
+import { SpaceStarCountGame } from "./games/spaceStarCount.js";
+import { SpaceNumberPlanetsGame } from "./games/spaceNumberPlanets.js";
+import { SpaceLetterPairsGame } from "./games/spaceLetterPairs.js";
+
+import { FarmTrainGame, FarmLetterTrainGame } from "./games/farmTrain.js";
+import { DotGame, albumCard } from "./games/diplodocus.js";
+import { dinosaurs } from "./games/dinosaurs.js";
+import { dragons } from "./games/dragons.js";
+import { PicturePuzzle } from "./games/cow.js";
+import { cowPieces, meadow } from "./games/cowPicture.js";
+import { catPieces, room, henPieces, yard, fishPieces, reef } from "./games/animalPictures.js";
+
+const albums = [
+  { button: "open-album", title: "По точкам", drawings: dinosaurs },
+  { button: "open-dragons", title: "Драконы", drawings: dragons },
+];
+let currentAlbum;
 
 const GAMES = {
+  cow: new PicturePuzzle("cow", "Коровка", "коровку", "коровке", cowPieces, meadow),
+  catPuzzle: new PicturePuzzle("catPuzzle", "Кошка", "кошку", "кошке", catPieces, room),
+  henPuzzle: new PicturePuzzle("henPuzzle", "Курочка", "курочку", "курочке", henPieces, yard),
+  fishPuzzle: new PicturePuzzle("fishPuzzle", "Рыбка", "рыбку", "рыбке", fishPieces, reef),
+  ...Object.fromEntries(albums.flatMap(({ drawings }) =>
+    drawings.map((drawing) => [drawing.id, new DotGame(drawing)])
+  )),
+  farmTrain: FarmTrainGame,
+  farmLetterTrain: FarmLetterTrainGame,
   counting: CountingGame,
   dragonCount: DragonCountGame,
   dragonBasket: DragonBasketGame,
@@ -31,11 +60,19 @@ const GAMES = {
   buildForest: BuildForestGame,
   seaBoats: SeaBoatsGame,
   seaFish: SeaFishGame,
+  spaceRockets: SpaceRocketsGame,
+  spaceConstellation: SpaceConstellationGame,
+  spacePlanets: SpacePlanetsGame,
+  spaceStarCount: SpaceStarCountGame,
+  spaceNumberPlanets: SpaceNumberPlanetsGame,
+  spaceLetterPairs: SpaceLetterPairsGame,
 };
 
 const WORLD_LABEL = {
+  farm: "фермы",
   forest: "леса",
   sea: "моря",
+  space: "космоса",
 };
 
 let currentScreen = "island";
@@ -57,42 +94,27 @@ function showScreen(id) {
 }
 
 function refreshUI() {
-  const forestStars = Progress.forestStars();
-  const forestTotal = Progress.forestTotal();
-  const seaStars = Progress.seaStars();
-  const seaTotal = Progress.seaTotal();
-  const islandStars = Progress.islandStars();
-  const islandTotal = Progress.islandTotal();
+  for (const { button, drawings } of albums) {
+    const collected = drawings.filter(({ id }) => Progress.isComplete(id)).length;
+    $(button).querySelector(".album-count").textContent = `⭐ ${collected} / ${drawings.length}`;
+  }
+  const stars = Progress.islandStars();
+  const total = Progress.islandTotal();
+  $("island-stars").textContent = Progress.starsDisplay(stars, total);
+  $("island-count").textContent = `${stars} / ${total}`;
 
-  const islandStarsEl = $("island-stars");
-  if (islandStarsEl) islandStarsEl.textContent = Progress.starsDisplay(islandStars, islandTotal);
-
-  const islandCount = $("island-count");
-  if (islandCount) islandCount.textContent = `${islandStars} / ${islandTotal}`;
-
-  const forestLabel = $("forest-stars-label");
-  if (forestLabel) forestLabel.textContent = `⭐ ${forestStars} / ${forestTotal}`;
-
-  const seaLabel = $("sea-stars-label");
-  if (seaLabel) seaLabel.textContent = `⭐ ${seaStars} / ${seaTotal}`;
-
-  const worldStars = currentWorld === "sea" ? seaStars : forestStars;
-  const worldTotal = currentWorld === "sea" ? seaTotal : forestTotal;
-  const gameLabel = $("game-stars-label");
-  if (gameLabel) gameLabel.textContent = `⭐ ${worldStars} / ${worldTotal}`;
-
-  const forestLoc = $("forest-loc-stars");
-  if (forestLoc) forestLoc.textContent = `⭐ ${forestStars}/${forestTotal}`;
-
-  const seaLoc = $("sea-loc-stars");
-  if (seaLoc) seaLoc.textContent = `⭐ ${seaStars}/${seaTotal}`;
+  for (const world of Object.keys(WORLD_LABEL)) {
+    const games = Progress[`${world}Games`]();
+    const count = games.filter(({ id }) => Progress.isComplete(id)).length;
+    const label = `⭐ ${count} / ${games.length}`;
+    $(`${world}-stars-label`).textContent = label;
+    $(`${world}-loc-stars`).textContent = `⭐ ${count}/${games.length}`;
+    if (world === currentWorld) $("game-stars-label").textContent = label;
+  }
 
   document.querySelectorAll(".game-spot[data-game]").forEach((spot) => {
     const id = spot.dataset.game;
-    const world = spot.dataset.world || Progress.worldOf(id);
-    const active =
-      world === "sea" ? Progress.activeSeaIds().includes(id) : Progress.activeForestIds().includes(id);
-    if (!active) return;
+    if (!GAMES[id]) return;
     const starEl = spot.querySelector(".game-spot__star");
     if (Progress.isComplete(id)) {
       spot.classList.add("game-spot--done");
@@ -136,17 +158,18 @@ function showConfetti() {
   }
 }
 
-function onGameComplete(gameId) {
-  const wasNew = !Progress.isComplete(gameId);
-  Progress.complete(gameId);
+function onGameComplete(gameId, wasNew) {
+  if (!Progress.isComplete(gameId)) Progress.complete(gameId);
   Audio.star();
   showConfetti();
   $("success-text").textContent = wasNew
-    ? "Ты выполнил задание! Получай звёздочку!"
+    ? "Задание выполнено! Получай звёздочку!"
     : "Снова получилось! Ты молодец!";
-  $("btn-success-ok").textContent = `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
+  $("btn-success-ok").textContent = currentGame instanceof DotGame
+    ? "К рисункам"
+    : `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
   openOverlay("overlay-success");
-  Speech.say("Ура! Ты выполнил задание! Получай звёздочку!");
+  Speech.say(currentWorld === "farm" ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
   refreshUI();
 }
 
@@ -167,13 +190,25 @@ function startGame(gameId) {
   refreshUI();
   const area = $("game-area");
   area.innerHTML = "";
-  game.start(area, () => onGameComplete(gameId));
+  const wasNew = !Progress.isComplete(gameId);
+  game.start(area, () => onGameComplete(gameId, wasNew));
+}
+
+function openAlbum() {
+  const { title, drawings } = currentAlbum;
+  $("album-title").textContent = title;
+  $("album-clear").textContent = `↻ Очистить все ${drawings.length}`;
+  $("dino-cards").innerHTML = drawings.map(albumCard).join("");
+  showScreen("album");
+  refreshUI();
 }
 
 function leaveGame() {
   Speech.stop();
+  const returnToAlbum = currentGame instanceof DotGame;
   if (currentGame?.destroy) currentGame.destroy();
   currentGame = null;
+  if (returnToAlbum) return openAlbum();
   showScreen(currentWorld);
   refreshUI();
 }
@@ -194,6 +229,15 @@ function enterSea() {
   refreshUI();
   $("sea-guide-text").textContent = "Выбери игру на карте моря!";
   Speech.say("Море! Давай пойдём исследовать море!");
+}
+
+function enterSpace() {
+  Audio.whoosh();
+  currentWorld = "space";
+  showScreen("space");
+  refreshUI();
+  $("space-guide-text").textContent = "Выбери игру на карте космоса!";
+  Speech.say("Космос! Давай искать буквы среди звёзд!");
 }
 
 function backToIsland() {
@@ -222,11 +266,44 @@ function fillParentsList() {
   };
 
   addSection("Лес", Progress.forestGames());
+  addSection("Ферма", Progress.farmGames());
   addSection("Море", Progress.seaGames());
+  addSection("Космос", Progress.spaceGames());
   $("parents-total").textContent = `${Progress.islandStars()} / ${Progress.islandTotal()} игр`;
 }
 
 function bindEvents() {
+  for (const album of albums) {
+    $(album.button).addEventListener("click", () => {
+      currentAlbum = album;
+      openAlbum();
+      Speech.say("Выбери яйцо и соедини точки!");
+    });
+  }
+  $("album-back").addEventListener("click", () => {
+    Speech.stop();
+    showScreen("farm");
+  });
+  $("dino-cards").addEventListener("click", (event) => {
+    const card = event.target.closest(".dino-card");
+    if (card) startGame(card.dataset.game);
+  });
+  $("album-clear").addEventListener("click", () => {
+    Speech.stop();
+    Progress.resetDrawings(currentAlbum.drawings);
+    Audio.whoosh();
+    openAlbum();
+  });
+  $("loc-farm").addEventListener("mouseenter", () => Audio.click());
+  $("loc-farm").addEventListener("click", () => {
+    Audio.whoosh();
+    currentWorld = "farm";
+    showScreen(currentWorld);
+    refreshUI();
+    Speech.say("Ферма! Выбери игру!");
+  });
+  $("btn-back-island-farm").addEventListener("click", backToIsland);
+
   $("loc-forest").addEventListener("mouseenter", () => {
     Audio.click();
   });
@@ -236,6 +313,11 @@ function bindEvents() {
     Audio.click();
   });
   $("loc-sea").addEventListener("click", enterSea);
+
+  $("loc-space").addEventListener("mouseenter", () => {
+    Audio.click();
+  });
+  $("loc-space").addEventListener("click", enterSpace);
 
   document.querySelectorAll(".location--locked").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -250,9 +332,12 @@ function bindEvents() {
   $("btn-back-island-sea").addEventListener("mouseenter", () => Speech.say("Назад", { interrupt: false }));
   $("btn-back-island-sea").addEventListener("click", backToIsland);
 
+  $("btn-back-island-space").addEventListener("mouseenter", () => Speech.say("Назад", { interrupt: false }));
+  $("btn-back-island-space").addEventListener("click", backToIsland);
+
   $("btn-back-world").addEventListener("click", leaveGame);
 
-  document.querySelectorAll(".game-spot").forEach((spot) => {
+  document.querySelectorAll(".game-spot[data-game]").forEach((spot) => {
     spot.addEventListener("click", () => {
       if (spot.disabled || spot.classList.contains("game-spot--locked")) {
         Speech.say("Эта игра скоро откроется!");

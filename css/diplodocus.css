@@ -1,0 +1,173 @@
+.dino-mode .game-prompt { display: none; }
+.dino-mode .game-area {
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  container: dino-area / size;
+  overflow: hidden;
+  padding: 0;
+  background: #fffdf6;
+}
+.dino-board {
+  width: min(98cqw, 196cqh);
+  height: min(98cqh, 67cqw);
+  position: relative;
+  container-type: size;
+}
+.dino-board svg { width: 100%; height: 100%; display: block; }
+.dino-task, .dino-dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #203d56;
+  font-weight: 900;
+  line-height: 1;
+  background: white;
+  border: min(.36cqw, .7cqh) solid #428b91;
+  box-shadow: 0 .45cqw 0 #22635d35;
+}
+.dino-task {
+  margin-inline: auto;
+  gap: .55em;
+  font-size: clamp(16px, 2vw, 28px);
+  border-radius: 2em;
+  padding: .23em .35em .23em .8em;
+  border-color: #efae36;
+}
+.dino-task b {
+  display: grid;
+  place-items: center;
+  height: 1.45em;
+  min-width: 1.45em;
+  background: #ffda61;
+  border-radius: 50%;
+  font-size: 1.55em;
+}
+.dino-task:disabled { padding: .6em 1em; }
+.dino-board { --dot-scale: 1; }
+.small-dots { --dot-scale: .5; }
+.small-dots .dino-dot {
+  border-width: min(.18cqw, .35cqh);
+  box-shadow: 0 .22cqw 0 #22635d35;
+}
+.small-dots .dino-dot:enabled::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+}
+.dino-dot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: calc(min(7.5cqw, 13cqh, 88px) * var(--dot-scale));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: calc(min(3.7cqw, 6.5cqh, 44px) * var(--dot-scale));
+  transition: scale .15s, background .15s, opacity .25s;
+}
+.dino-dot:enabled:is(:hover, :focus-visible), .dino-hint {
+  background: #ffea86;
+  border-color: #e48a12;
+  box-shadow: 0 0 0 .45cqw white, 0 0 1.5cqw #ffa531;
+  z-index: 1;
+}
+.dino-dot:disabled {
+  font-size: 0;
+  color: transparent;
+  cursor: default;
+  background: var(--stroke);
+  border: none;
+  box-shadow: none;
+  width: calc(1.7cqw * var(--dot-scale));
+}
+.dino-lines path {
+  stroke-dasharray: 1;
+  animation: dino-draw .3s ease-out;
+}
+@keyframes dino-draw { from { stroke-dashoffset: 1; } }
+.dino-board .dino-color { opacity: 0; }
+.finished .dino-color { opacity: 1; transition: opacity .65s .3s; }
+.finished .dino-dot { opacity: 0; }
+.finished .dino-lines path:last-child { animation-delay: .3s; animation-fill-mode: backwards; }
+@container dino-area (aspect-ratio < 1) {
+  .dino-board { height: min(94cqh, 90cqw); }
+  .dino-dot:enabled {
+    width: calc(8.3cqw * var(--dot-scale));
+    font-size: calc(4.7cqw * var(--dot-scale));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dino-lines path { animation: none; }
+  .finished .dino-color { transition: none; }
+}
+
+#screen-game:has(.dino-task) .progress-mini { display: none; }
+#screen-game:has(.dino-task) .top-bar { gap: 5px; }
+.album-count { font-weight: 800; font-size: clamp(16px, 1.6vw, 23px); }
+#screen-album { background: linear-gradient(#fff8dc, #ffdb9a); }
+#screen-album h2 { font-size: clamp(20px, 3vw, 40px); color: #794127; }
+#album-clear {
+  margin-left: auto;
+  border-radius: 2em;
+  padding: .6em 1em;
+  font-size: clamp(15px, 1.6vw, 24px);
+  font-weight: 800;
+  color: #854228;
+  background: #fffdf9;
+  box-shadow: 0 3px 0 #e4ad76;
+}
+#album-clear:hover { background: #ffe6cb; }
+#dino-cards {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  width: min(100%, 1350px);
+  margin: auto;
+  padding: 4vmin;
+  gap: 3vmin;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(112px, 1fr);
+  overflow-y: auto;
+}
+.dino-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1vmin;
+  border-radius: 4vmin;
+  color: #304158;
+  background: #fffdf7;
+  box-shadow: 0 .8vmin #e3a756;
+  font-size: clamp(14px, 2vw, 30px);
+  font-weight: 900;
+  container-type: size;
+  transition: transform .18s;
+}
+.dino-card:hover { transform: translateY(-.6vmin); }
+.dino-card svg { height: 68%; width: 92%; }
+.dino-card span:not(.dino-egg) { font-size: min(8cqw, 15cqh); }
+.dino-egg {
+  display: grid;
+  place-items: center;
+  height: min(72cqh, 78cqw);
+  aspect-ratio: .79;
+  border-radius: 50% 50% 48% 48% / 63% 63% 37% 37%;
+  color: var(--egg-text);
+  font-size: min(31cqh, 34cqw);
+  background:
+    radial-gradient(circle at 30% 23%, #ffffffab 0 6%, transparent 7%),
+    radial-gradient(circle at 78% 32%, #ffffff83 0 8%, transparent 9%),
+    radial-gradient(circle at 18% 74%, #ffffff85 0 9%, transparent 10%),
+    radial-gradient(circle at 74% 84%, #ffffff75 0 6%, transparent 7%),
+    var(--egg);
+  box-shadow: inset -.4cqw -2cqh #50325e24, 0 2cqh 0 #68422914;
+}
+@media (max-width: 600px) {
+  #dino-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dino-card:last-child:nth-child(odd) { grid-column: span 2; width: 49%; justify-self: center; }
+}
+@media (max-width: 600px) {
+  #screen-album h2 { display: none; }
+  .dino-task:disabled { font-size: 13px; padding: .65em .4em; }
+}

@@ -1,6 +1,9 @@
 const STORAGE_KEY = "discovery_island_v1";
 
 const DEFAULT_STATE = {
+  farm: { farmTrain: false, farmLetterTrain: false },
+  dinoSteps: {},
+  puzzleDrafts: {},
   forest: {
     counting: false,
     dragonCount: false,
@@ -20,6 +23,14 @@ const DEFAULT_STATE = {
     seaBoats: false,
     seaFish: false,
   },
+  space: {
+    spaceRockets: false,
+    spaceConstellation: false,
+    spacePlanets: false,
+    spaceStarCount: false,
+    spaceNumberPlanets: false,
+    spaceLetterPairs: false,
+  },
   settings: {
     sound: true,
     music: true,
@@ -35,7 +46,11 @@ export const Storage = {
       const parsed = JSON.parse(raw);
       return {
         forest: { ...DEFAULT_STATE.forest, ...parsed.forest },
+        farm: { ...DEFAULT_STATE.farm, ...parsed.farm },
+        dinoSteps: { ...parsed.dinoSteps },
+        puzzleDrafts: { cow: parsed.cowDraft || null, ...parsed.puzzleDrafts },
         sea: { ...DEFAULT_STATE.sea, ...(parsed.sea || {}) },
+        space: { ...DEFAULT_STATE.space, ...(parsed.space || {}) },
         settings: { ...DEFAULT_STATE.settings, ...parsed.settings },
       };
     } catch {

@@ -224,34 +224,22 @@
   box-shadow: 0 2px 6px var(--shadow);
 }
 
-.location--forest {
-  left: 28%;
-  top: 38%;
-}
-
-.location--farm {
-  left: 55%;
-  top: 32%;
-}
-
-.location--city {
-  left: 62%;
-  top: 52%;
-}
-
-.location--sea {
-  left: 18%;
-  top: 58%;
-}
-
-.location--space {
-  left: 45%;
-  top: 18%;
-}
-
-@media (max-width: 900px) {
+@media (min-width: 701px) {
   .location {
-    min-width: 140px;
-    padding: 14px 16px;
+    translate: -50% -50%;
+    min-width: 0;
+    width: min(16vw, 200px);
+    padding: min(2vh, 20px) 6px;
   }
+  .location__icon { font-size: min(7vw, 10vh, 90px); }
+  .location__name { font-size: min(2.5vw, 4vh, 34px); }
+  .location__stars, .location__hint { font-size: min(2vw, 3.4vh, 28px); }
+  .location--sea { left: 13%; top: 50%; }
+  .location--forest { left: 31.5%; top: 36%; }
+  .location--space { left: 50%; top: 25%; }
+  .location--farm { left: 68.5%; top: 36%; }
+  .location--city { left: 87%; top: 50%; }
+  .guide--island { width: max-content; max-width: 90%; }
+  .guide--island .guide__text { font-size: min(2.5vw, 4vh, 32px); }
+  .guide--island .guide__face { font-size: min(5vw, 8vh, 64px); }
 }

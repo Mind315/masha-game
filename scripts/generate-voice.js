@@ -62,7 +62,130 @@ function buildPhrases() {
     "Попробуй ещё раз.",
     "Хм... Давай посмотрим внимательно.",
     "Сколько драконов?",
+    "Космос! Давай искать буквы среди звёзд!",
   ].forEach(add);
+
+  // Space letters. Use spoken letter names so TTS does not read isolated symbols oddly.
+  const spaceLetters = [
+    { letter: "А", voice: "а" },
+    { letter: "О", voice: "о" },
+    { letter: "У", voice: "у" },
+    { letter: "И", voice: "и" },
+    { letter: "М", voice: "эм" },
+    { letter: "С", voice: "эс" },
+    { letter: "К", voice: "ка" },
+    { letter: "Т", voice: "тэ" },
+    { letter: "П", voice: "пэ" },
+    { letter: "Р", voice: "эр" },
+    { letter: "Л", voice: "эль" },
+    { letter: "В", voice: "вэ" },
+    { letter: "Д", voice: "дэ" },
+    { letter: "Я", voice: "я" },
+  ];
+  const letterVoice = Object.fromEntries(spaceLetters.map((item) => [item.letter, item.voice]));
+  spaceLetters.forEach(({ voice }) => {
+    add(`Найди букву ${voice}!`);
+    add(`Найди такую же букву ${voice}!`);
+    add(`Попробуй ещё раз. Найди букву ${voice}.`);
+    add(`Буква ${voice}! Ракета взлетает!`);
+    add(`Сейчас нужна буква ${voice}.`);
+    add(`Такая же буква ${voice}!`);
+  });
+
+  const constellationRounds = ["МА", "АМ", "СО", "ОС", "РА", "УР"];
+  constellationRounds.forEach((word) => {
+    const letters = word.split("");
+    const spoken = letters.map((letter) => letterVoice[letter]).join(", ");
+    add(`Собери ${word}. Нажми ${spoken}.`);
+    add(`Получилось ${word}!`);
+    add(`Буква ${letterVoice[letters[0]]}. Теперь ${letterVoice[letters[1]]}.`);
+  });
+  add("Найди такую же букву!");
+
+  const spaceWords = [
+    { letter: "М", name: "машина" },
+    { letter: "М", name: "мяч" },
+    { letter: "К", name: "кот" },
+    { letter: "К", name: "кукла" },
+    { letter: "Д", name: "дом" },
+    { letter: "Д", name: "дерево" },
+    { letter: "С", name: "солнце" },
+    { letter: "С", name: "сок" },
+    { letter: "Р", name: "рыба" },
+    { letter: "Р", name: "ракета" },
+    { letter: "Я", name: "яблоко" },
+    { letter: "У", name: "утка" },
+  ];
+  [...new Set(spaceWords.map((word) => word.letter))].forEach((letter) => {
+    add(`Что начинается на букву ${letterVoice[letter]}?`);
+    add(`Попробуй ещё раз. Что начинается на букву ${letterVoice[letter]}?`);
+  });
+  spaceWords.forEach((word) => {
+    add(`${word.name}. Начинается на букву ${letterVoice[word.letter]}!`);
+  });
+
+  // Space counting 10-20
+  add("Ферма! Давай поиграем в паровозик!");
+  add("Ферма! Выбери игру!");
+  for (const [name, object, location] of [
+    ["Кошка", "кошку", "кошке"],
+    ["Курочка", "курочку", "курочке"],
+    ["Рыбка", "рыбку", "рыбке"],
+  ]) {
+    add(`Собери ${object}! Нажми на белый кусочек.`);
+    add(`Сначала выбери белый кусочек на ${location}.`);
+    add(`${name} готова! Теперь выбери краску и раскрась картинку.`);
+  }
+  [
+    "Собери коровку! Нажми на белый кусочек.",
+    "А теперь найди такой же цветной кусочек!",
+    "Сначала выбери белый кусочек на коровке.",
+    "Поищи ещё. У кусочка должна быть такая же форма.",
+    "Коровка готова! Теперь выбери краску и раскрась картинку.",
+    "Выбери краску и нажми туда, где хочешь раскрасить.",
+    "Когда закончишь, нажми на галочку!",
+  ].forEach(add);
+  add("Соедини точки по порядку. Начни с единицы!");
+  add("Получился диплодок!");
+  add("Выбери яйцо и соедини точки!");
+  for (const color of ["чёрный", "синий", "зелёный", "жёлтый", "красный", "фиолетовый"]) {
+    add(`Получился ${color} дракон!`);
+  }
+  for (const tens of ["двадцать", "тридцать"]) {
+    for (const unit of NUM_WORDS.masc.slice(1, 10)) add(`Найди число ${tens} ${unit}!`);
+  }
+  add("Найди число тридцать!");
+  add("Найди число сорок!");
+  for (const name of [
+    "стегозавр", "трицератопс", "тираннозавр", "анкилозавр", "паразауролоф",
+    "спинозавр", "пахицефалозавр", "брахиозавр",
+  ]) {
+    add(`Получился ${name}!`);
+  }
+  ["а", "бэ", "вэ", "гэ", "дэ", "е"].forEach((voice) => add(`Найди букву ${voice}!`));
+  ["ноль", ...NUM_WORDS.masc.slice(1, 10)].forEach((word) => add(`Найди число ${word}!`));
+  const spaceNumberWords = {
+    10: "десять",
+    11: "одиннадцать",
+    12: "двенадцать",
+    13: "тринадцать",
+    14: "четырнадцать",
+    15: "пятнадцать",
+    16: "шестнадцать",
+    17: "семнадцать",
+    18: "восемнадцать",
+    19: "девятнадцать",
+    20: "двадцать",
+  };
+  add("Сколько звёзд в созвездии?");
+  add("Попробуй ещё раз. Сколько звёзд?");
+  Object.entries(spaceNumberWords).forEach(([num, word]) => {
+    add(`${word} звёзд! Правильно!`);
+    add(`Найди число ${word}!`);
+    add(`Найди число ${word}.`);
+    add(`Попробуй ещё раз. Найди число ${word}.`);
+    add(`Число ${word}! Правильно!`);
+  });
 
   // Sea boats — color / color+anchors / collect
   const boatColors = [

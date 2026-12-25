@@ -14,8 +14,12 @@
   <link rel="stylesheet" href="css/map.css" />
   <link rel="stylesheet" href="css/forest.css" />
   <link rel="stylesheet" href="css/sea.css" />
+  <link rel="stylesheet" href="css/space.css" />
   <link rel="stylesheet" href="css/games.css" />
   <link rel="stylesheet" href="css/mobile.css" />
+  <link rel="stylesheet" href="css/farm.css" />
+  <link rel="stylesheet" href="css/diplodocus.css" />
+  <link rel="stylesheet" href="css/cow.css" />
 </head>
 <body>
   <div id="app">
@@ -55,11 +59,10 @@
           <span class="location__stars" id="forest-loc-stars">⭐ 0/5</span>
         </button>
 
-        <button class="location location--farm location--locked" data-location="farm" disabled>
-          <span class="location__lock">🔒</span>
+        <button class="location location--farm location--open" data-location="farm" id="loc-farm">
           <span class="location__icon">🚜</span>
           <span class="location__name">Ферма</span>
-          <span class="location__hint">Скоро!</span>
+          <span class="location__stars" id="farm-loc-stars">⭐ 0/21</span>
         </button>
 
         <button class="location location--city location--locked" data-location="city" disabled>
@@ -75,11 +78,10 @@
           <span class="location__stars" id="sea-loc-stars">⭐ 0/2</span>
         </button>
 
-        <button class="location location--space location--locked" data-location="space" disabled>
-          <span class="location__lock">🔒</span>
+        <button class="location location--space location--open" data-location="space" id="loc-space">
           <span class="location__icon">🚀</span>
           <span class="location__name">Космос</span>
-          <span class="location__hint">Скоро!</span>
+          <span class="location__stars" id="space-loc-stars">⭐ 0/6</span>
         </button>
 
         <div class="guide guide--island">
@@ -193,6 +195,73 @@
     </section>
 
     <!-- Карта моря -->
+    <section id="screen-farm" class="screen">
+      <header class="top-bar top-bar--game">
+        <button class="btn-back" id="btn-back-island-farm" aria-label="Назад">← Назад</button>
+        <h2 class="farm-title">🚜 Ферма</h2>
+        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 21</span></div>
+      </header>
+      <div class="farm-field">
+        <button class="game-spot" data-game="farmTrain" data-world="farm" aria-label="Паровозик с числами">
+          <img src="assets/engine.svg" alt="" />
+          <span class="farm-symbols">1 2 3</span>
+          <span class="game-spot__name">Числа</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="farmLetterTrain" data-world="farm" aria-label="Паровозик с буквами">
+          <img src="assets/engine.svg" alt="" />
+          <span class="farm-symbols">А Б В</span>
+          <span class="game-spot__name">Буквы</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" id="open-album" aria-label="Соедини точки">
+          <span class="dino-icon" aria-hidden="true">🥚</span>
+          <span class="farm-symbols">1–20</span>
+          <span class="game-spot__name">По точкам</span>
+          <span class="album-count"></span>
+        </button>
+        <button class="game-spot" id="open-dragons" aria-label="Драконы. Соедини точки от 1 до 40">
+          <span class="dino-icon" aria-hidden="true">🐉</span>
+          <span class="farm-symbols">1–40</span>
+          <span class="game-spot__name">Драконы</span>
+          <span class="album-count"></span>
+        </button>
+        <button class="game-spot" data-game="cow" data-world="farm" aria-label="Коровка. Пазл и раскраска">
+          <span class="dino-icon" aria-hidden="true">🐮</span>
+          <span class="farm-symbols" aria-hidden="true">🧩 🎨</span>
+          <span class="game-spot__name">Коровка</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="catPuzzle" data-world="farm" aria-label="Кошка. Пазл и раскраска">
+          <span class="dino-icon" aria-hidden="true">🐱</span>
+          <span class="farm-symbols" aria-hidden="true">🧩 🎨</span>
+          <span class="game-spot__name">Кошка</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="henPuzzle" data-world="farm" aria-label="Курочка. Пазл и раскраска">
+          <span class="dino-icon" aria-hidden="true">🐔</span>
+          <span class="farm-symbols" aria-hidden="true">🧩 🎨</span>
+          <span class="game-spot__name">Курочка</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="fishPuzzle" data-world="farm" aria-label="Рыбка. Пазл и раскраска">
+          <span class="dino-icon" aria-hidden="true">🐠</span>
+          <span class="farm-symbols" aria-hidden="true">🧩 🎨</span>
+          <span class="game-spot__name">Рыбка</span>
+          <span class="game-spot__star"></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="screen-album" class="screen">
+      <header class="top-bar top-bar--game">
+        <button class="btn-back" id="album-back">← Назад</button>
+        <h2 id="album-title">По точкам</h2>
+        <button id="album-clear">↻ Очистить все</button>
+      </header>
+      <div id="dino-cards"></div>
+    </section>
+
     <section id="screen-sea" class="screen">
       <header class="top-bar top-bar--sea">
         <button class="btn-back" id="btn-back-island-sea" aria-label="Назад">← Назад</button>
@@ -228,6 +297,73 @@
         <div class="guide guide--sea">
           <span class="guide__face">🐬</span>
           <p class="guide__text" id="sea-guide-text">Выбери игру на карте моря!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Карта космоса -->
+    <section id="screen-space" class="screen">
+      <header class="top-bar top-bar--space">
+        <button class="btn-back" id="btn-back-island-space" aria-label="Назад">← Назад</button>
+        <div class="space-title">
+          <span>🚀</span>
+          <h2>Космос</h2>
+        </div>
+        <div class="progress-mini">
+          <img src="assets/avatar.svg" alt="" class="avatar avatar--sm" />
+          <span id="space-stars-label">⭐ 0 / 6</span>
+        </div>
+      </header>
+
+      <div class="space-map">
+        <div class="space-bg">
+          <div class="space-star space-star--1">✦</div>
+          <div class="space-star space-star--2">✧</div>
+          <div class="space-star space-star--3">✦</div>
+          <div class="space-planet space-planet--1"></div>
+          <div class="space-planet space-planet--2"></div>
+          <div class="space-orbit"></div>
+        </div>
+
+        <button class="game-spot game-spot--space" data-game="spaceRockets" data-world="space" style="--x: 28%; --y: 38%;">
+          <span class="game-spot__icon">🚀</span>
+          <span class="game-spot__name">Ракеты</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <button class="game-spot game-spot--space" data-game="spaceConstellation" data-world="space" style="--x: 50%; --y: 24%;">
+          <span class="game-spot__icon">✨</span>
+          <span class="game-spot__name">Созвездие</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <button class="game-spot game-spot--space" data-game="spacePlanets" data-world="space" style="--x: 72%; --y: 46%;">
+          <span class="game-spot__icon">🪐</span>
+          <span class="game-spot__name">Планеты</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <button class="game-spot game-spot--space" data-game="spaceStarCount" data-world="space" style="--x: 34%; --y: 62%;">
+          <span class="game-spot__icon">🌟</span>
+          <span class="game-spot__name">Звёзды</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <button class="game-spot game-spot--space" data-game="spaceNumberPlanets" data-world="space" style="--x: 66%; --y: 68%;">
+          <span class="game-spot__icon">🔢</span>
+          <span class="game-spot__name">Числа</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <button class="game-spot game-spot--space" data-game="spaceLetterPairs" data-world="space" style="--x: 18%; --y: 56%;">
+          <span class="game-spot__icon">🛰️</span>
+          <span class="game-spot__name">Буквы</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <div class="guide guide--space">
+          <span class="guide__face">👩‍🚀</span>
+          <p class="guide__text" id="space-guide-text">Выбери игру на карте космоса!</p>
         </div>
       </div>
     </section>

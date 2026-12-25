@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 720" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#72d5fa"/><stop offset=".58" stop-color="#fffdd5"/>
+    </linearGradient>
+    <linearGradient id="grass" x2="0" y2="1">
+      <stop stop-color="#b9e762"/><stop offset="1" stop-color="#69bf50"/>
+    </linearGradient>
+    <g id="tree">
+      <path d="M0 0v-99" stroke="#9d593c" stroke-width="21"/>
+      <path d="M-50-88Q-55-168 0-177Q45-179 53-95Q58-48 0-46Q-52-43-50-88" fill="#309957"/>
+      <ellipse cx="-9" cy="-121" rx="39" ry="55" fill="#71c64a"/>
+      <path d="M-31-132q3-17 14-22" stroke="#ade465" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <g id="cloud" fill="white">
+      <rect width="175" height="42" rx="21"/><circle cx="53" r="29"/><circle cx="100" cy="-6" r="42"/>
+    </g>
+    <g id="blade">
+      <path d="M0 0V-116" stroke="#975039" stroke-width="9"/>
+      <path d="M0-120h31L17-35H0Z" fill="#fff9db" stroke="#d69450" stroke-width="4"/>
+    </g>
+    <pattern id="fence" width="96" height="84" patternUnits="userSpaceOnUse">
+      <path d="M0 38H96M0 66H96" stroke="#e5aa66" stroke-width="15"/>
+      <path d="M10 84V16L22 5L34 16V84" fill="#fff0b5"/>
+    </pattern>
+    <pattern id="flowers" width="230" height="115" patternUnits="userSpaceOnUse">
+      <path d="M12 39l7 12 6-16M137 92l8 13 9-17" fill="none" stroke="#529f44" stroke-width="5" stroke-linecap="round"/>
+      <path d="M74 63h19m-10-10v20" stroke="#fffde8" stroke-width="11" stroke-linecap="round"/>
+      <circle cx="83" cy="63" r="6" fill="#ffb430"/>
+      <circle cx="185" cy="23" r="6" fill="#ffe26a"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1400V720H0Z"/>
+  <circle cx="185" cy="104" r="71" fill="#fff4ae" opacity=".55"/>
+  <circle cx="185" cy="104" r="55" fill="#ffdb52"/>
+  <use href="#cloud" x="30" y="125"/><use href="#cloud" x="340" y="86"/>
+  <use href="#cloud" x="930" y="110"/><use href="#cloud" x="1240" y="68"/>
+  <path d="M0 327Q175 141 490 286T943 283T1400 237V720H0Z" fill="#75c982"/>
+  <path d="M0 320Q322 223 720 322T1400 280V720H0Z" fill="#dbe85c"/>
+  <path d="M0 361Q274 302 677 362T1400 314V720H0Z" fill="url(#grass)"/>
+  <use href="#tree" x="75" y="377"/><use href="#tree" x="402" y="357"/>
+  <use href="#tree" x="1000" y="383"/><use href="#tree" x="1356" y="366"/>
+  <g stroke="#fff5ce" stroke-width="9" stroke-linejoin="round">
+    <path d="M136 376V277L170 217L241 183L313 217L346 277V376Z" fill="#ec5444"/>
+    <path d="M117 281L158 207L241 168L323 207L365 281" fill="none" stroke="#43537a" stroke-width="23"/>
+    <rect x="215" y="221" width="52" height="40" fill="#7ad2ed"/>
+    <path d="M190 379V286H292V379M191 287l100 91m0-91-100 91" fill="#b63639"/>
+  </g>
+  <g transform="translate(1170 222)">
+    <path d="M-78 147-48 0H48L78 147" fill="#fff2bc"/>
+    <path d="M-70 8Q0-135 70 8" fill="#dd493c"/>
+    <rect x="-18" y="89" width="36" height="58" rx="14" fill="#a6643a"/>
+    <g transform="rotate(32)">
+      <use href="#blade"/><use href="#blade" transform="rotate(90)"/>
+      <use href="#blade" transform="rotate(180)"/><use href="#blade" transform="rotate(270)"/>
+    </g>
+    <circle r="16" fill="#c14532"/>
+  </g>
+  <path fill="url(#fence)" d="M0 336H460V420H0ZM930 336H1400V420H930Z"/>
+  <path fill="url(#flowers)" d="M0 430H1400V720H0Z"/>
+</svg>

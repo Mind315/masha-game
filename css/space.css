@@ -1,0 +1,684 @@
+.top-bar--space {
+  background: linear-gradient(180deg, rgba(234, 240, 255, 0.96), rgba(205, 217, 255, 0.86));
+}
+
+.space-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.6rem;
+}
+
+.space-title h2 {
+  font-weight: 900;
+  color: #26356d;
+}
+
+.space-map {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 24% 24%, rgba(93, 189, 255, 0.34), transparent 34%),
+    radial-gradient(ellipse at 75% 70%, rgba(255, 213, 102, 0.22), transparent 36%),
+    linear-gradient(180deg, #18254f 0%, #2c2865 52%, #10172d 100%);
+}
+
+.space-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.space-star {
+  position: absolute;
+  color: #fff6b0;
+  font-size: 2rem;
+  text-shadow: 0 0 14px rgba(255, 246, 176, 0.8);
+  animation: space-twinkle 2.8s ease-in-out infinite;
+}
+
+.space-star--1 {
+  top: 16%;
+  left: 16%;
+}
+
+.space-star--2 {
+  top: 30%;
+  right: 18%;
+  animation-delay: -1s;
+}
+
+.space-star--3 {
+  bottom: 24%;
+  left: 42%;
+  animation-delay: -1.8s;
+}
+
+@keyframes space-twinkle {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+}
+
+.space-planet {
+  position: absolute;
+  border-radius: 50%;
+  box-shadow: inset -12px -12px 0 rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.space-planet--1 {
+  width: 92px;
+  height: 92px;
+  left: 8%;
+  bottom: 18%;
+  background: linear-gradient(135deg, #ffd166, #ef476f);
+}
+
+.space-planet--2 {
+  width: 68px;
+  height: 68px;
+  right: 10%;
+  top: 16%;
+  background: linear-gradient(135deg, #80ffdb, #5390d9);
+}
+
+.space-orbit {
+  position: absolute;
+  width: 240px;
+  height: 70px;
+  right: 4%;
+  top: 15%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  transform: rotate(-18deg);
+}
+
+.game-spot--space {
+  background: rgba(255, 255, 255, 0.94);
+  color: #26356d;
+}
+
+.guide--space {
+  bottom: 10px;
+  gap: 10px;
+  padding: 10px 18px;
+  max-width: min(640px, 90vw);
+  border-radius: 20px;
+}
+
+.guide--space .guide__face {
+  font-size: 1.75rem;
+}
+
+.guide--space .guide__text {
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+
+.space-game {
+  width: 100%;
+  max-width: 1100px;
+  height: 100%;
+  min-height: 360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.space-game__meta {
+  align-self: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 3px 10px var(--shadow);
+  color: #26356d;
+}
+
+.space-rockets__sky,
+.space-constellation__board,
+.space-planets__grid,
+.space-star-count__board,
+.space-number-planets__grid,
+.space-letter-pairs__board {
+  flex: 1;
+  min-height: 280px;
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 20% 22%, rgba(255, 246, 176, 0.2), transparent 34%),
+    radial-gradient(ellipse at 78% 72%, rgba(116, 192, 252, 0.22), transparent 36%),
+    linear-gradient(180deg, #1d2754, #151b37);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.16);
+}
+
+.space-rockets__sky {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 18px;
+  padding: 18px;
+}
+
+.space-rocket {
+  position: relative;
+  width: min(190px, 40vw);
+  min-height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 20px var(--shadow);
+  border: 4px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.35s ease;
+}
+
+.space-rocket:hover {
+  transform: scale(1.05);
+}
+
+.space-rocket__svg {
+  width: min(130px, 28vw);
+  height: auto;
+  display: block;
+  pointer-events: none;
+}
+
+.space-rocket__letter {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 64px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+  background: #fff;
+  color: #1b1b2f;
+  font-size: 2.5rem;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.space-rocket--fly {
+  border-color: var(--gold);
+  transform: translateY(-70px) scale(0.75);
+  opacity: 0;
+}
+
+.space-rocket--bad {
+  border-color: #ef9a9a;
+}
+
+.space-constellation__board {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  padding: 22px;
+}
+
+.space-constellation__slots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+}
+
+.space-constellation__slot {
+  width: 112px;
+  height: 112px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 4px dashed rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 2.9rem;
+  font-weight: 900;
+}
+
+.space-constellation__slot--filled {
+  background: #fff8c7;
+  border-color: var(--gold);
+  color: #26356d;
+  box-shadow: 0 0 22px rgba(255, 215, 0, 0.5);
+}
+
+.space-constellation__field {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.space-star-btn {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: #fff;
+  color: #26356d;
+  font-size: 2.7rem;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #ffd43b, 0 10px 20px var(--shadow);
+  border: 4px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+
+.space-star-btn:hover:not(.space-star-btn--used) {
+  transform: scale(1.08);
+}
+
+.space-star-btn--used {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.space-star-btn--bad {
+  border-color: #ef9a9a;
+}
+
+.space-planets__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: center;
+  gap: 18px;
+  padding: 22px;
+}
+
+.space-word-planet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 250px;
+  padding: 16px 12px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 20px var(--shadow);
+  border: 4px solid transparent;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.space-word-planet:hover {
+  transform: scale(1.04);
+}
+
+.space-word-planet__body {
+  width: min(150px, 32vw);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--planet-color);
+  box-shadow: inset -16px -16px 0 rgba(0, 0, 0, 0.14), 0 8px 18px rgba(0, 0, 0, 0.18);
+}
+
+.space-word-planet__emoji {
+  font-size: 3.3rem;
+  line-height: 1;
+}
+
+.space-word-planet__name {
+  max-width: 100%;
+  color: #26356d;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.space-word-planet--correct {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, #fffde7, #fff9c4);
+}
+
+.space-word-planet--bad {
+  border-color: #ef9a9a;
+}
+
+.space-star-count__board {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 22px;
+}
+
+.space-star-count__sky {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(42px, 1fr));
+  gap: 12px;
+  width: min(680px, 100%);
+  margin: 0 auto;
+}
+
+.space-count-star {
+  --delay: 0s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #fff7bd;
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  line-height: 1;
+  text-shadow: 0 0 14px rgba(255, 246, 176, 0.9);
+  background: rgba(255, 255, 255, 0.09);
+  border: 3px solid rgba(255, 255, 255, 0.16);
+  animation: star-pop 0.28s ease backwards;
+  animation-delay: var(--delay);
+}
+
+.space-count-star--base {
+  color: #fff2a6;
+}
+
+@keyframes star-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.space-number-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+}
+
+.space-number-choice {
+  width: 120px;
+  height: 96px;
+  border-radius: 24px;
+  background: #fff;
+  color: #26356d;
+  font-size: 2.6rem;
+  font-weight: 900;
+  box-shadow: 0 6px 0 #ffd43b, 0 10px 20px var(--shadow);
+  border: 4px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.space-number-choice:hover {
+  transform: scale(1.06);
+}
+
+.space-number-choice--correct {
+  border-color: var(--gold);
+  background: #fffde7;
+}
+
+.space-number-choice--bad {
+  border-color: #ef9a9a;
+}
+
+.space-number-planets__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 24px;
+}
+
+.space-number-planet {
+  --planet-color: #74c0fc;
+  position: relative;
+  width: min(190px, 36vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--planet-color);
+  color: #172047;
+  box-shadow: inset -18px -18px 0 rgba(0, 0, 0, 0.16), 0 10px 22px rgba(0, 0, 0, 0.24);
+  border: 5px solid rgba(255, 255, 255, 0.82);
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.space-number-planet:hover {
+  transform: scale(1.06);
+}
+
+.space-number-planet__ring {
+  position: absolute;
+  left: -14%;
+  right: -14%;
+  top: 43%;
+  height: 20%;
+  border: 6px solid rgba(255, 255, 255, 0.62);
+  border-left-color: transparent;
+  border-right-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-16deg);
+  pointer-events: none;
+}
+
+.space-number-planet__num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(2.7rem, 8vw, 4.5rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.space-number-planet--correct {
+  border-color: var(--gold);
+  box-shadow: inset -18px -18px 0 rgba(0, 0, 0, 0.12), 0 0 26px rgba(255, 215, 0, 0.72);
+}
+
+.space-number-planet--bad {
+  border-color: #ef9a9a;
+}
+
+.space-letter-pairs__board {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 26px;
+  padding: 24px;
+}
+
+.space-letter-satellite {
+  position: relative;
+  width: min(240px, 58vw);
+  aspect-ratio: 1.2;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.space-letter-satellite__dish {
+  position: absolute;
+  left: 4%;
+  top: 18%;
+  width: 28%;
+  height: 40%;
+  border: 8px solid rgba(255, 255, 255, 0.78);
+  border-right: 0;
+  border-radius: 50% 0 0 50%;
+  transform: rotate(-14deg);
+}
+
+.space-letter-satellite__body {
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34px;
+  background: linear-gradient(145deg, #fff8c7, #74c0fc);
+  color: #172047;
+  font-size: 4.8rem;
+  font-weight: 900;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24), inset -10px -10px 0 rgba(0, 0, 0, 0.08);
+  border: 5px solid rgba(255, 255, 255, 0.85);
+}
+
+.space-letter-pairs__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
+.space-letter-choice {
+  width: 118px;
+  height: 118px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28px;
+  background: var(--letter-color, #fff);
+  color: #172047;
+  font-size: 3.4rem;
+  font-weight: 900;
+  border: 5px solid rgba(255, 255, 255, 0.86);
+  box-shadow: 0 7px 0 rgba(255, 255, 255, 0.52), 0 12px 22px rgba(0, 0, 0, 0.24);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.space-letter-choice:hover {
+  transform: scale(1.08);
+}
+
+.space-letter-choice--correct {
+  border-color: var(--gold);
+  background: #fffde7;
+}
+
+.space-letter-choice--bad {
+  border-color: #ef9a9a;
+}
+
+@media (max-width: 760px) {
+  .space-game {
+    min-height: 300px;
+  }
+
+  .space-rockets__sky {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .space-rocket {
+    width: min(145px, 42vw);
+    min-height: 185px;
+    border-radius: 18px;
+  }
+
+  .space-rocket__letter {
+    bottom: 18px;
+    min-width: 52px;
+    min-height: 52px;
+    font-size: 2rem;
+  }
+
+  .space-constellation__slot,
+  .space-star-btn {
+    width: 82px;
+    height: 82px;
+    font-size: 2.1rem;
+  }
+
+  .space-planets__grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .space-star-count__board {
+    padding: 14px;
+  }
+
+  .space-star-count__sky {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 7px;
+  }
+
+  .space-number-choice {
+    width: 92px;
+    height: 76px;
+    font-size: 2rem;
+    border-radius: 18px;
+  }
+
+  .space-number-planets__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .space-number-planet {
+    width: min(132px, 40vw);
+  }
+
+  .space-letter-pairs__board {
+    gap: 18px;
+    padding: 16px;
+  }
+
+  .space-letter-satellite__body {
+    width: 118px;
+    height: 118px;
+    border-radius: 26px;
+    font-size: 3.8rem;
+  }
+
+  .space-letter-choice {
+    width: 88px;
+    height: 88px;
+    border-radius: 22px;
+    font-size: 2.7rem;
+  }
+
+  .space-word-planet {
+    min-height: 150px;
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 16px;
+  }
+
+  .space-word-planet__body {
+    width: 92px;
+    flex: 0 0 92px;
+  }
+
+  .space-word-planet__emoji {
+    font-size: 2.4rem;
+  }
+}
