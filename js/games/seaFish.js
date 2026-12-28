@@ -54,7 +54,7 @@ function makeRound(color, tail) {
   ];
 }
 
-function fishSvg({body, tail}) {
+export function fishSvg({body, tail}) {
   return `<svg class="sea-fish__svg" viewBox="0 0 220 160" aria-hidden="true"
     fill="${body.hex}" stroke="#183452" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
     <g class="fish-tail" fill="${tail.hex}">
@@ -64,7 +64,7 @@ function fishSvg({body, tail}) {
     <path d="M61 42Q80 2 122 13Q106 35 123 55M66 119Q91 154 121 142L115 108"/>
     <path class="fish-body" d="M8 80C8 28 92 2 150 80C92 158 8 132 8 80Z"/>
     <path d="M33 53Q56 35 84 47" fill="none" stroke="white" opacity=".46" stroke-width="7"/>
-    <path d="M82 82Q99 65 119 79Q111 106 82 90" stroke-opacity=".45" fill="#ffffff38"/>
+    <path class="fish-fin" d="M82 82Q99 65 119 79Q111 106 82 90" stroke-opacity=".45" fill="#ffffff38"/>
     <circle cx="45" cy="72" r="15" fill="white"/>
     <circle cx="42" cy="73" r="8" fill="#183452" stroke="none"/>
     <circle cx="45" cy="70" r="3" fill="white" stroke="none"/>

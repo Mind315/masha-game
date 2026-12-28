@@ -35,6 +35,7 @@ const SEA_GAMES = [
   { id: "seaSubmarine", name: "Собери подводную лодку" },
   { id: "seaBoats", name: "Кораблики" },
   { id: "seaFish", name: "Рыбки" },
+  { id: "nursery", name: "Подводный детский сад" },
 ];
 
 const SPACE_GAMES = [
@@ -179,10 +180,6 @@ export const Progress = {
 
   islandTotal() {
     return Object.keys(WORLD_OF).length;
-  },
-
-  starsDisplay(filled, total) {
-    return Array.from({ length: total }, (_, i) => (i < filled ? "⭐" : "☆")).join("");
   },
 
   reset() {

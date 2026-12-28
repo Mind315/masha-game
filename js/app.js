@@ -15,6 +15,7 @@ import { SequenceGame } from "./games/sequence.js";
 import { OddOneOutGame } from "./games/oddOneOut.js";
 import { BuildForestGame } from "./games/buildForest.js";
 import { SeaBoatsGame } from "./games/seaBoats.js";
+import { Nursery } from "./games/nursery.js";
 import { SeaFishGame } from "./games/seaFish.js";
 import { seaAssembly } from "./games/seaAssembly.js";
 import { SpaceRocketsGame } from "./games/spaceRockets.js";
@@ -69,6 +70,7 @@ const GAMES = {
   buildForest: BuildForestGame,
   seaBoats: SeaBoatsGame,
   seaFish: SeaFishGame,
+  nursery: Nursery,
   spaceRockets: SpaceRocketsGame,
   spaceConstellation: SpaceConstellationGame,
   spacePlanets: SpacePlanetsGame,
@@ -109,7 +111,8 @@ function refreshUI() {
   }
   const stars = Progress.islandStars();
   const total = Progress.islandTotal();
-  $("island-stars").textContent = Progress.starsDisplay(stars, total);
+  $("island-stars").max = total;
+  $("island-stars").value = stars;
   $("island-count").textContent = `${stars} / ${total}`;
 
   for (const world of Object.keys(WORLD_LABEL)) {
@@ -178,7 +181,7 @@ function onGameComplete(gameId, wasNew) {
     ? "К рисункам"
     : `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
   openOverlay("overlay-success");
-  Speech.say(currentWorld === "forest" ? "Ура! Получай звёздочку!" :
+  Speech.say(currentWorld === "forest" || gameId === "nursery" ? "Ура! Получай звёздочку!" :
     currentWorld === "farm" || gameId === "rocketAssembly" || seaAssembly[gameId]
     ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
   refreshUI();
@@ -462,6 +465,7 @@ function bindEvents() {
 }
 
 export async function init() {
+  document.querySelector('[data-game="nursery"] .game-spot__icon').innerHTML = Nursery.icon;
   for (const [id, game] of Object.entries(seaAssembly)) {
     document.querySelector(`[data-game="${id}"] .game-spot__icon`).innerHTML = game.icon;
   }

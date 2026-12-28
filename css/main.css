@@ -148,11 +148,59 @@ button {
   opacity: 0.7;
 }
 
-.stars-row {
-  display: flex;
-  gap: 2px;
-  font-size: 1rem;
-  letter-spacing: -2px;
+#island-progress {
+  min-width: 0;
+  gap: 10px;
+}
+#island-progress .progress-card__info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  min-width: 0;
+  width: clamp(180px, 23vw, 320px);
+}
+#island-progress .progress-card__label {
+  font-size: clamp(15px, 1.4vw, 22px);
+}
+#island-count {
+  grid-column: 2;
+  grid-row: 1;
+  white-space: nowrap;
+  font-size: clamp(16px, 1.8vw, 26px);
+}
+#island-count::before {content: "⭐ "}
+#island-stars {
+  grid-column: 1/-1;
+  width: 100%;
+  min-width: 0;
+  height: 12px;
+  appearance: none;
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #e4dcc7;
+}
+#island-stars::-webkit-progress-bar {background: #e4dcc7}
+#island-stars::-webkit-progress-value {background: linear-gradient(#ffdf56,#ffa92a)}
+#island-stars::-moz-progress-bar {background: #ffbd32}
+#screen-island .brand {min-width: 0; gap: 6px}
+#screen-island .brand__title {font-size: clamp(16px, 3.4vw, 48px)}
+#screen-island .brand__emoji {font-size: clamp(25px, 4vw, 60px)}
+@media (max-width: 1000px) {
+  #screen-island .top-bar {column-gap: 8px; padding-inline: 8px}
+  #island-progress .progress-card__info {width: 100%}
+  #island-progress .progress-card__label {display: inline; font-size: 14px}
+  #island-progress {padding-right: 10px}
+  #island-progress .avatar-wrap {width: 44px; height: 44px}
+}
+@media (max-width: 700px) {
+  #screen-island .top-bar {flex-wrap: wrap}
+  #screen-island #island-progress {flex: 1 1 100%}
+}
+@media (max-width: 360px) {
+  #island-progress .progress-card__label {font-size: 12px}
+  #screen-island .brand__emoji {display: none}
 }
 
 .progress-card__count {
