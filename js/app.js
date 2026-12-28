@@ -28,6 +28,7 @@ import { DotGame, albumCard } from "./games/diplodocus.js";
 import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 import { PicturePuzzle } from "./games/cow.js";
+import { ChickenYard } from "./games/chickenYard.js";
 import { TractorGame } from "./games/tractor.js";
 import { RocketAssemblyGame } from "./games/rocketAssembly.js";
 import { cowPieces, meadow } from "./games/cowPicture.js";
@@ -41,6 +42,7 @@ let currentAlbum;
 
 const GAMES = {
   ...seaAssembly,
+  chickenYard: ChickenYard,
   tractor: TractorGame,
   rocketAssembly: RocketAssemblyGame,
   cow: new PicturePuzzle("cow", "Коровка", "коровку", "коровке", cowPieces, meadow),
@@ -301,6 +303,7 @@ function bindEvents() {
     Audio.whoosh();
     openAlbum();
   });
+  document.querySelector(".yard-icon").innerHTML = ChickenYard.icon;
   $("loc-farm").addEventListener("mouseenter", () => Audio.click());
   $("loc-farm").addEventListener("click", () => {
     Audio.whoosh();

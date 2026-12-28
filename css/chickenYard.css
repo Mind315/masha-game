@@ -1,0 +1,277 @@
+/* Ten farm games, with the entire last row reachable on short screens. */
+#screen-farm .farm-field {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(114px, 1fr));
+  padding: 3cqh 2vw;
+  gap: min(2.5cqh, 1.5vw);
+  justify-items: center;
+  align-content: safe center;
+}
+#screen-farm .game-spot {
+  width: 100%;
+  max-width: 290px;
+  min-height: 0;
+  height: min(41cqh, 310px);
+  display: grid;
+  grid-template: minmax(0, 1fr) auto auto / 100%;
+  gap: 2px;
+  place-items: center;
+  border-radius: min(4vmin, 28px);
+  border-width: 3px;
+  padding: 6px;
+  box-shadow: 0 4px #c87934, 0 8px 18px #54361942;
+  position: relative;
+  inset: auto;
+}
+#screen-farm .game-spot > :first-child {
+  grid-area: 1/1;
+  width: 86%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  font-size: min(11vw, 19cqh);
+  object-fit: contain;
+}
+#screen-farm .game-spot svg {width: 100%; height: 100%; min-height: 0}
+#screen-farm .game-spot .farm-symbols {font-size: clamp(14px, min(2.7vw, 6cqh), 40px)}
+#screen-farm .game-spot .game-spot__name {font-size: clamp(13px, min(2vw, 4.5cqh), 30px); line-height: 1.2}
+#screen-farm :is(.game-spot__star,.album-count) {
+  position: absolute;
+  right: 4%;
+  top: 4%;
+  background: #fff9e6;
+  border-radius: 2em;
+  font-size: clamp(12px,1.4vw,24px);
+}
+@media (orientation: portrait) {
+  #screen-farm .farm-field {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(84px, 1fr));
+    gap: min(1.7vh, 12px) 3vw;
+    padding: 10px 4vw 14px;
+  }
+  #screen-farm .game-spot {height: 100%; max-width: 420px; padding: 3px}
+  #screen-farm .game-spot > :first-child {font-size: min(7cqh, 15vw)}
+  #screen-farm .game-spot .game-spot__name {font-size: clamp(14px, min(4vw, 3cqh), 25px)}
+}
+.yard-mode .game-prompt, .top-bar:has(.yard-title) .progress-mini {display: none}
+.top-bar:has(.yard-title) {
+  background: #fff9e9;
+  padding: 6px 2vw;
+  gap: 6px;
+  justify-content: space-between;
+}
+.top-bar:has(.yard-title) :is(.btn-back,.btn-icon) {
+  height: clamp(44px, 7vh, 64px);
+  width: auto;
+  min-width: 44px;
+  font-size: clamp(16px,2.4vw,26px);
+  padding: 4px 10px;
+}
+.yard-title {
+  color: #724328;
+  text-align: center;
+  font-size: clamp(16px,min(4.5vw,4.6vh),36px);
+  font-weight: 900;
+  line-height: 1.05;
+}
+.yard-mode #game-area {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  min-height: 0;
+}
+.yard {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  container-type: size;
+  background: #bfdf69 url("../assets/chickenYard.svg") center/100% 100% no-repeat;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.yard svg {width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible}
+.yard button {touch-action: none; border-radius: 45%}
+.yard button:focus-visible {outline: 4px solid #0678a5}
+.yard-track {
+  position: absolute;
+  top: 1.5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  background: #fff9e9;
+  box-shadow: 0 4px #87532b40;
+  border-radius: 99px;
+  padding: 4px 12px;
+  gap: min(2cqw, 2cqh);
+}
+.yard-track > span {
+  position: relative;
+  width: clamp(26px,min(8.8cqh,11cqw),76px);
+  aspect-ratio: 1;
+  opacity: .46;
+}
+.yard-track > span > svg {position: absolute; inset: 0}
+.yard-track .current {
+  opacity: 1;
+  background: #ffe085;
+  box-shadow: 0 0 0 3px #f4a32b;
+  border-radius: 50%;
+}
+.yard-track .past {opacity: 1}
+.yard-track .past::after, .yard-hen.satisfied::after {
+  content: "✓";
+  background: #248a52;
+  border: 2px solid white;
+  color: white;
+  font-weight: 900;
+  position: absolute;
+  display: grid;
+  place-items: center;
+  right: -6%;
+  top: -4%;
+  border-radius: 50%;
+  width: 1.42em;
+  height: 1.42em;
+  font-size: clamp(11px,2.4cqmin,20px);
+}
+.yard-score {
+  white-space: nowrap;
+  font-size: clamp(18px,4.6cqmin,37px);
+  color: #74442e;
+  font-weight: 900;
+  padding: 0 6px;
+}
+.yard-plot {
+  position: absolute;
+  inset: 20% 3% 22%;
+  container-type: size;
+}
+.yard-hen {
+  --bird: min(21cqw, 40cqh, 210px);
+  width: var(--bird);
+  aspect-ratio: 1;
+  position: absolute;
+  transform: translate(-50%,-50%);
+  transition: left var(--travel,0s) linear, top var(--travel,0s) linear;
+  pointer-events: none;
+}
+.yard-hen::before, .yard-hatch::before {
+  content: "";
+  position: absolute;
+  inset: 83% 10% 0;
+  background: #53883a55;
+  border-radius: 50%;
+}
+.yard-bird, .yard-nest, .yard-chick, .yard-shell {position: absolute; inset: 0}
+.yard-bird {transform-origin: 50% 85%}
+.leftward .yard-bird {transform: scaleX(-1)}
+.yard-plumage, .yard-legs path {transform-origin: 50% 75%}
+.yard-hen:not(.satisfied,.pecking) .yard-plumage {animation: yard-bob .45s ease-in-out infinite alternate}
+.yard-hen:not(.satisfied,.pecking) .yard-legs path {animation: yard-step .23s ease-in-out infinite alternate}
+.yard-legs path:nth-child(2) {animation-delay: -.23s !important}
+.yard-hen.running {z-index: 3}
+.yard-hen.running .yard-legs path {animation-duration: .12s}
+.yard-hen.pecking {z-index: 3}
+.yard-hen.pecking .yard-plumage {animation: yard-peck .34s ease 2}
+.yard-hen.satisfied::after {content:"♥"; background:#e54a59; top: 2%; right: 0; animation: yard-pop .4s}
+.yard-dock, .yard-ghost, .yard-serving {
+  position: absolute;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 2px #64441b45);
+}
+.yard-dock {
+  width: min(23cqh,36cqw,216px);
+  bottom: 1.2%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: #fff5cd;
+  border: 3px solid #fffdf0;
+  box-shadow: 0 4px #bf733e;
+  cursor: grab;
+}
+.yard-dock > svg, .yard-dock span, .yard-shell > svg {position: absolute; inset: 0}
+.yard-dock span {width: 26%; aspect-ratio: 1; bottom: auto}
+.yard-dock.chosen, .yard-egg.chosen, .yard-dock.receiving {box-shadow: 0 0 0 5px #ffae21,0 0 20px 10px #ffffbc}
+.yard .dragging {opacity: .48}
+.yard-ghost {
+  width: min(15cqh,21cqw);
+  transform: translate(-50%,-78%);
+  pointer-events: none;
+  z-index: 10;
+}
+.yard-serving {
+  width: min(13cqw,23cqh,120px);
+  transform: translate(-50%,-62%);
+  z-index: 4;
+  pointer-events: none;
+}
+.yard-serving.consumed .yard-water {opacity: 0; transition: opacity .32s}
+.yard-serving.consumed {opacity: 0; transition: opacity .24s .55s}
+.yard[data-step="1"] .consumed {scale: .2; transition: scale .62s, opacity .62s}
+.yard[data-step="3"] .yard-hen {width: min(24cqw,46cqh,240px)}
+.yard[data-step="3"] .yard-bird {inset: 0 19% 10% -9%}
+.yard[data-step="3"] .yard-legs {display: none}
+.yard[data-step="3"] .yard-plumage {animation-duration: 1.3s}
+.yard-egg {
+  pointer-events: auto;
+  position: absolute;
+  width: max(47%,44px);
+  aspect-ratio: 1;
+  right: -15%;
+  bottom: 2%;
+  filter: drop-shadow(0 4px 2px #80502650);
+  animation: yard-pop .45s;
+  cursor: grab;
+}
+.yard-egg.collected {visibility: hidden}
+.yard-crack {display: none}
+.yard-crack.visible {display: block}
+.yard[data-step="4"] .yard-plot {
+  bottom: 3%;
+  display: grid;
+  grid-template: repeat(2,1fr) / repeat(3,1fr);
+  place-items: center;
+}
+.yard-hatch {
+  position: relative;
+  width: min(28cqw,40cqh,260px);
+  aspect-ratio: 1;
+}
+.yard-shell {inset: 0 9% 18%; filter: drop-shadow(0 4px 2px #83371438)}
+.yard-hatch > * {pointer-events: none}
+.yard-chick {visibility: hidden}
+.yard-hatch.hatched .yard-chick {visibility: visible; animation: yard-pop .5s}
+.yard-hatch.hatched .yard-shell svg {animation: yard-fall .82s both}
+.yard-hatch.hatched .yard-shell svg + svg {animation-name: yard-fall-right}
+.yard-taps {position: absolute; top: 103%; left: 6%; width: 88%; display: flex; justify-content: space-between}
+.yard-taps i {width: 13%; aspect-ratio: 1; border-radius: 50%; background: #fffbe4; border: 2px solid #97804f}
+.yard-taps i.filled {background: #ffba26; border-color: #a55612}
+.hatched .yard-taps {display: none}
+@container (aspect-ratio < 1) {
+  .yard-hen {--bird: min(34cqw,26cqh)}
+  .yard-serving {width: min(21cqw,18cqh)}
+  .yard[data-step="3"] .yard-hen {width: min(36cqw,31cqh)}
+  .yard[data-step="4"] .yard-plot {grid-template: repeat(3,1fr) / repeat(2,1fr)}
+  .yard-hatch {width: min(40cqw,26cqh)}
+}
+@media (hover: hover) {
+  .yard :is(.yard-hatch,.yard-dock,.yard-egg):enabled:hover {filter: drop-shadow(0 0 10px #fff); scale: 1.04}
+}
+.yard .yard-hatch:enabled:active {scale: .95}
+@keyframes yard-bob {to {transform: translateY(3%) rotate(3deg)}}
+@keyframes yard-step {from {transform: rotate(-17deg)} to {transform: rotate(17deg)}}
+@keyframes yard-peck {50% {transform: rotate(46deg)}}
+@keyframes yard-pop {from {scale: .3; opacity: 0} 65% {scale: 1.1} to {scale: 1}}
+@keyframes yard-fall {40% {transform: translate(-45%,-40%) rotate(-40deg)} to {transform: translate(-85%,100%) rotate(-120deg); opacity: 0}}
+@keyframes yard-fall-right {40% {transform: translate(40%,5%) rotate(35deg)} to {transform: translate(88%,100%) rotate(110deg); opacity: 0}}
+@media (prefers-reduced-motion: reduce) {
+  .yard * {animation-duration: .01s !important; animation-iteration-count: 1 !important}
+}

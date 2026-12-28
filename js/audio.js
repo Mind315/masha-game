@@ -57,6 +57,22 @@ export const Audio = {
     tone(240, 0.2, "triangle", 0.04, 0.1);
   },
 
+  peck() {
+    tone(415, 0.075, "triangle", 0.07);
+    tone(820, 0.045, "sine", 0.035);
+  },
+
+  gulp() {
+    tone(325, 0.12, "sine", 0.06);
+    tone(520, 0.13, "sine", 0.05, 0.075);
+  },
+
+  chirp() {
+    tone(1380, 0.085, "sine", 0.035);
+    tone(1820, 0.1, "sine", 0.026, 0.045);
+    tone(1550, 0.12, "sine", 0.032, 0.17);
+  },
+
   star() {
     tone(523, 0.1, "sine", 0.08);
     tone(659, 0.1, "sine", 0.08, 0.08);

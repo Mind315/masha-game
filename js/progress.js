@@ -18,6 +18,7 @@ const FOREST_GAMES = [
 ];
 
 const FARM_GAMES = [
+  { id: "chickenYard", name: "Курочки и цыплята" },
   { id: "tractor", name: "Синий трактор" },
   { id: "cow", name: "Коровка. Пазл и раскраска" },
   { id: "catPuzzle", name: "Кошка. Пазл и раскраска" },
