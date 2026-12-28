@@ -1,0 +1,481 @@
+/* Forest map and shared game chrome */
+#screen-forest, .forest-play {
+  --ink: #214e42;
+  --paper: linear-gradient(160deg, #fffefa, #fff6db);
+  --lift: 0 4px #dbb878, 0 9px 14px #214c3326;
+  color: var(--ink);
+  background: #b6e783 url("../assets/forest-glade.svg") center/100% 100% no-repeat;
+}
+:is(#screen-forest,.forest-play) .top-bar {
+  padding: 6px clamp(8px,3vw,48px);
+  background: #fffcf0f5;
+  min-height: 0;
+  gap: 5px;
+  box-shadow: 0 3px 12px #2244331a;
+}
+:is(#screen-forest,.forest-play) :is(.progress-mini,.btn-back,.btn-icon,.forest-title,.forest-title h2) {
+  font-size: clamp(16px,2.1vw,25px);
+  font-weight: 900;
+  line-height: 1.15;
+  color: var(--ink);
+}
+:is(#screen-forest,.forest-play) :is(.btn-back,.btn-icon) {
+  min-height: 44px;
+  height: clamp(44px,7vh,60px);
+  width: auto;
+  min-width: 46px;
+  padding: 4px 12px;
+  background: #ffedb5;
+  border-radius: 18px;
+  box-shadow: 0 3px #e4b465;
+}
+#screen-forest .forest-title {position: absolute; left: 50%; transform: translateX(-50%)}
+#screen-forest .avatar {width: 38px; height: 38px}
+#screen-forest .forest-map {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  grid-template-rows: repeat(3,minmax(72px,1fr)) auto;
+  justify-content: center;
+  align-content: center;
+  gap: clamp(10px,2.6vh,26px) clamp(10px,1.8vw,26px);
+  margin: auto;
+  width: min(81%,1080px);
+  max-height: 930px;
+  padding: clamp(16px,4vh,44px) 10px 12px;
+  background: none;
+  overflow-y: auto;
+}
+#screen-forest .game-spot {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  min-height: 0;
+  border: 3px solid #fffef3;
+  border-radius: clamp(17px,2vw,30px);
+  background: var(--paper);
+  box-shadow: var(--lift);
+  padding: 6px;
+  gap: 4px;
+  justify-content: center;
+  color: var(--ink);
+  container-type: size;
+}
+#screen-forest .game-spot--done {border-color: #ffcc43}
+#screen-forest .game-spot__star {
+  position: absolute;
+  top: 4%;
+  right: 6%;
+  font-size: clamp(14px,12cqw,28px);
+  line-height: 1;
+}
+#screen-forest .game-spot__star:empty::before {content: "☆"; font-size: inherit; color: #cdab6f}
+#screen-forest .game-spot__icon {
+  display: flex;
+  justify-content: center;
+  height: 64cqh;
+  width: 85%;
+  filter: drop-shadow(0 3px 1px #88582824);
+}
+#screen-forest .game-spot__icon > * {height: 100%; width: 100%; object-fit: contain; min-width: 0}
+#screen-forest [data-game="pairs"] img {width: 44%}
+#screen-forest .game-spot__name {font-size: clamp(14px,min(15cqw,22cqh),30px); line-height: 1.1; font-weight: 900}
+#screen-forest .guide {
+  grid-column: 1/-1;
+  position: static;
+  animation: none;
+  transform: none;
+  margin: auto;
+  width: fit-content;
+  padding: 5px 20px;
+  gap: 10px;
+}
+#screen-forest .guide__face {font-size: 32px}
+#screen-forest .guide__text {font-size: 20px}
+@media (max-aspect-ratio: 1) {
+  #screen-forest .forest-map {
+    width: 98%;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    grid-template-rows: repeat(4,minmax(78px,1fr)) auto;
+  }
+  #screen-forest .game-spot__icon {height: min(58cqh,70cqw)}
+  #screen-forest .game-spot__name {font-size: clamp(12px,18cqw,24px)}
+  #screen-forest .avatar {display: none}
+  #screen-forest .progress-mini {padding: 5px 8px}
+  #screen-forest,.forest-play {background-size: 130% 100%}
+}
+@media (max-height: 530px) {
+  #screen-forest .guide {display: none}
+  #screen-forest .forest-map {width: 94%; padding: 8px; grid-template-rows: repeat(3,minmax(62px,1fr))}
+  #screen-forest .game-spot {flex-direction: row; padding: 3px}
+  #screen-forest .game-spot__icon {width: 31%; height: 65cqh}
+  #screen-forest .game-spot__name {font-size: min(11cqw,18px)}
+  #screen-forest .game-spot__star {font-size: 13px}
+}
+.forest-play .game-layout {background: none; min-height: 0}
+.forest-play .game-prompt {
+  margin: clamp(4px,1.6vh,16px) auto 0;
+  padding: 6px 16px;
+  max-width: 96%;
+  gap: 10px;
+  background: #fffef4f5;
+  border-radius: 24px;
+  text-align: center;
+}
+.forest-play .game-prompt__text {font-size: clamp(17px,min(3.2vw,4.6vh),36px); line-height: 1.15}
+.forest-play .game-prompt__face {font-size: clamp(26px,6vh,52px); line-height: 1.15; animation: none}
+.forest-play #game-area {
+  container-type: size;
+  min-height: 0;
+  align-content: center;
+  align-items: center;
+  padding: 10px clamp(10px,4vw,70px) 16px;
+  gap: clamp(8px,1.5vw,26px);
+  --gap: clamp(7px,1.6vmin,22px);
+}
+:is(#screen-forest,.forest-play) button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: scale .14s, box-shadow .15s, background-color .15s;
+}
+:is(#screen-forest,.forest-play) button:focus-visible {outline: 4px solid #075b99; outline-offset: 3px}
+.forest-play :is(.shape-btn,.color-dragon-btn,.odd-item,.pairs-card,.sequence-choice,.puzzle-picker__card,.forest-keys button) {
+  background: var(--paper);
+  border: 3px solid #fff;
+  border-radius: clamp(12px,3vmin,30px);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  transform: none;
+}
+@media (hover: hover) {
+  #screen-forest .game-spot:hover:not(:disabled), .forest-play button:hover:enabled:not(.puzzle-cell,.pairs-card--matched,.memory-card--matched) {
+    scale: 1.035;
+    border-color: #ffc248;
+    z-index: 3;
+  }
+}
+:is(#screen-forest,.forest-play) button:enabled:active {scale: .93}
+.forest-play button:is(.bounce,.color-dragon-btn--correct,.odd-item--ok,.sequence-choice--ok,.memory-card--matched,.pairs-card--matched) {
+  border-color: #279450;
+  box-shadow: 0 0 0 3px #dcffaf,0 5px #258148;
+  background: #e6ffc7;
+}
+.forest-play button:is(.shake,.puzzle-tray-item--bad) {border-color: #ed835c; background: #ffe4cd}
+.forest-play :is(.pairs-card--selected,.forest-hint) {outline: 5px solid #ffab17; outline-offset: 1px; background: #fff2aa}
+.forest-play :is(.color-dragons,.odd-grid,.sequence-row,.sequence-choices) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+.forest-play :is(.shape-btn,.color-dragon-btn,.odd-item,.sequence-cell,.sequence-choice) {
+  width: var(--side);
+  height: var(--side);
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  --side: min(22cqw,66cqh,290px);
+}
+.forest-play :is(.shape-svg,.odd-svg,.color-dragon-btn__art,.color-dragon-btn__art svg) {
+  width: 88%;
+  height: 88%;
+  filter: drop-shadow(0 4px 1px #5d392425);
+}
+.forest-play .color-dragon-btn__art svg {width: 100%; height: 100%; filter: none}
+.forest-play :is(.pairs-layout,.odd-layout,.sequence-layout) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  gap: var(--gap);
+  padding: 0;
+  margin: 0;
+}
+.forest-play :is(.odd-meta,.pairs-meta,.sequence-meta,.sequence-label) {
+  margin: 0;
+  font-size: clamp(14px,3.8cqh,23px);
+  line-height: 1.15;
+  font-weight: 800;
+  padding: 4px 14px;
+  background: #fffef0ed;
+  border-radius: 18px;
+}
+.forest-play .odd-item {--side: min(17.5cqw,58cqh,230px)}
+.forest-play .pairs-grid,.forest-play .memory-grid {
+  display: grid;
+  width: fit-content;
+  max-width: none;
+  gap: var(--gap);
+  grid-template-columns: repeat(var(--columns),var(--card));
+  --columns: 5;
+  --card: min(17.6cqw,39cqh,230px);
+}
+.forest-play .memory-grid {--columns: 4; --card: min(22cqw,44cqh,245px)}
+.forest-play .memory-grid--2 {--columns: 2; --card: min(45cqw,44cqh,245px)}
+.forest-play .memory-grid--3 {--columns: 3; --card: min(30cqw,44cqh,245px)}
+.forest-play :is(.memory-card,.pairs-card) {
+  width: var(--card);
+  height: var(--card);
+  max-width: none;
+  padding: 3%;
+  font-size: calc(.55 * var(--card));
+  line-height: 1;
+  overflow: hidden;
+  border-radius: 15%;
+}
+.forest-play .pairs-card__img {width: 100%; height: 100%; border-radius: 12%; object-fit: cover}
+.forest-play .memory-card__back {font-size: inherit; font-weight: 900; color: #fff7cc}
+.forest-play .memory-card:not(.memory-card--flipped,.memory-card--matched) {
+  background: radial-gradient(#ffffff25 12%,transparent 14%) 0 0/14px 14px,linear-gradient(140deg,#44b995,#147266);
+  border: 4px solid #fffde2;
+  box-shadow: 0 5px #166657;
+}
+.forest-play :is(.sequence-row-block,.sequence-choices-block) {display: grid; justify-items: center; gap: var(--gap); width: 100%; padding: 0; background: none; box-shadow: none}
+.forest-play .sequence-row {flex-wrap: nowrap}
+.forest-play .sequence-cell {--side: min(17.5cqw,25cqh,160px); font-size: calc(.65 * var(--side))}
+.forest-play .sequence-choice {--side: min(27cqw,29cqh,185px); font-size: calc(.65 * var(--side))}
+@container (aspect-ratio < 1.15) {
+  .forest-play :is(.shape-btn,.color-dragon-btn) {--side: min(44cqw,44cqh,320px)}
+  .forest-play .odd-item {--side: min(30cqw,37cqh,220px)}
+  .forest-play .pairs-grid {--columns: 3; --card: min(30cqw,19.5cqh,200px)}
+  .forest-play .pairs-card:last-child {grid-column: 2}
+  .forest-play .memory-grid--4 {--columns: 2; --card: min(43cqw,22cqh,200px)}
+}
+@container (height < 350px) {
+  .forest-play .sequence-label {display: none}
+}
+
+/* Search and counting fields */
+.forest-play :is(.dragon-basket,.search-scene) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
+}
+.forest-play #game-area:has(.counting-basket) {flex-flow: column nowrap; gap: var(--gap)}
+.forest-play :is(.counting-basket,.dragon-basket__basket,.search-targets) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  position: static;
+  transform: none;
+  width: fit-content;
+  gap: 8px;
+  padding: 3px 18px;
+  background: #fffbe8;
+  box-shadow: var(--lift);
+  border-radius: 40px;
+  font-size: clamp(24px,9cqh,58px);
+  line-height: 1.1;
+}
+.forest-play :is(.counting-basket,.dragon-basket__basket,.search-targets) > * {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  padding: 0;
+  font-size: inherit;
+  width: auto;
+  height: auto;
+}
+.forest-play :is(.counting-basket__count,.dragon-basket__basket-count) {font-size: .73em}
+.forest-play .forest-grid {
+  position: static;
+  display: grid;
+  flex: 1 1 0;
+  width: 100%;
+  max-width: 1200px;
+  min-height: 0;
+  min-width: 0;
+  grid-template-columns: repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows: repeat(var(--rows),minmax(0,1fr));
+  place-items: center;
+  border-radius: 28px;
+  padding: 1%;
+  background: #fffbe7a6;
+  box-shadow: inset 0 0 0 3px #ffffff90;
+  gap: 0;
+  container-type: size;
+}
+@container (aspect-ratio < 1.1) {
+  .forest-play .forest-grid {--cols: var(--narrow) !important; --rows: var(--tall) !important}
+}
+.forest-play .forest-grid > * {
+  --tile: min(91cqw / var(--cols),91cqh / var(--rows),180px);
+  position: static;
+  transform: none;
+  display: grid;
+  place-items: center;
+  width: var(--tile);
+  height: var(--tile);
+  padding: 0;
+  font-size: calc(.77 * var(--tile));
+  line-height: 1;
+  box-shadow: none;
+  border-radius: 30%;
+  animation: none;
+  opacity: 1;
+  transition: opacity .25s,scale .2s,background .18s;
+}
+.forest-play .forest-grid > :is(.dragon-basket__dragon,.dragon-count__item) {
+  position: relative;
+  color: var(--dragon-color);
+  background: radial-gradient(ellipse at 50% 86%,#35563635 5%,transparent 42%), #fffffff0;
+  border: 2px solid #fff;
+}
+.forest-play :is(.dragon-basket__basket-icon,.counting-basket__icon) svg {width: 1.15em; height: 1em; display: block}
+.forest-play .dragon-count__item[data-number]::after {
+  content: attr(data-number);
+  position: absolute;
+  right: 3%;
+  top: 3%;
+  font-size: calc(.33 * var(--tile));
+  font-weight: 900;
+  background: #136b53;
+  color: white;
+  padding: .08em .23em;
+  border-radius: .6em;
+  box-shadow: 0 0 0 2px white;
+}
+.forest-play .forest-grid :is(img,svg) {width: 95%; height: 95%; object-fit: contain; mix-blend-mode: normal; pointer-events: none}
+.forest-play :is(.search-item,.counting-item,.search-target-chip) svg {width: 1em; height: 1em}
+.forest-play .forest-grid button:disabled {opacity: 0; scale: .35; pointer-events: none}
+.forest-play .forest-grid .search-item--found {opacity: .45; scale: .7}
+.forest-play .search-target-chip {opacity: 1}
+.forest-play .search-target-chip--done {opacity: .3}
+@media (hover: hover) {
+  .forest-play .forest-grid button:enabled:hover {transform: none; background-color: #fff7bc}
+}
+
+/* Number entry */
+.forest-play :is(.feed-layout,.dragon-count) {
+  display: flex;
+  flex-flow: row nowrap;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  padding: 0;
+}
+.forest-play :is(.feed-animal-card,.dragon-count__field) {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  height: 96%;
+  width: 100%;
+  max-width: none;
+  padding: 1%;
+  background: #ffffeeaa;
+}
+.forest-play .feed-animal-img {width: 100%; height: 100%; object-fit: contain; max-height: none}
+.forest-play :is(.feed-task,.dragon-count__panel) {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  place-items: center;
+  gap: var(--gap);
+  padding: var(--gap);
+  width: min(46cqw,500px);
+  min-width: 0;
+  background: #fffdf1f5;
+  border-radius: 24px;
+}
+.forest-play :is(.feed-input,.dragon-count__input,.feed-task-text) {
+  width: min(100%,135px);
+  height: clamp(45px,16cqh,98px);
+  margin: 0;
+  font-size: clamp(30px,11cqh,68px);
+  line-height: 1;
+  border-radius: 18px;
+  box-shadow: none;
+  text-align: center;
+  padding: 0;
+}
+.forest-play .feed-task-text {display: grid; place-items: center; color: #15598a}
+.forest-play :is(.dragon-count__input,.feed-round,.dragon-count__stage,.forest-keys) {grid-column: 1/-1}
+.forest-play :is(.feed-round,.dragon-count__stage) {font-size: clamp(14px,3.8cqh,21px); color: var(--ink); margin: 0}
+.forest-keys {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(5,1fr);
+  gap: clamp(6px,1vmin,14px);
+}
+.forest-keys button {
+  height: clamp(40px,15cqh,82px);
+  font-size: clamp(22px,min(5cqw,9cqh),42px);
+  font-weight: 900;
+  padding: 0;
+  line-height: 1;
+}
+.forest-play .forest-keys button:last-child {grid-column: 2/5; height: clamp(36px,10cqh,56px); font-size: 24px; background: #ffecbf}
+@container (aspect-ratio < 1.12) {
+  .forest-play :is(.feed-layout,.dragon-count) {flex-direction: column}
+  .forest-play :is(.feed-task,.dragon-count__panel) {width: min(100%,480px)}
+  .forest-play :is(.feed-input,.dragon-count__input,.feed-task-text) {height: 10cqh; font-size: 7cqh}
+  .forest-keys button {height: min(10cqh,74px); font-size: clamp(22px,6cqh,38px)}
+  .forest-play .forest-keys button:last-child {height: clamp(36px,7cqh,54px)}
+}
+@container (height < 340px) {
+  .forest-play :is(.feed-round,.dragon-count__stage) {display: none}
+  .forest-play :is(.feed-task,.dragon-count__panel) {gap: 5px; padding: 6px}
+}
+
+/* Picture puzzles */
+.forest-play .puzzle-picker {padding: 4px 6px 12px; align-items: safe center}
+.forest-play .puzzle-picker__grid {grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--gap)}
+.forest-play .puzzle-picker__card {padding: 5px; gap: 3px}
+.forest-play .puzzle-picker__thumb {max-height: min(29cqh,190px)}
+.forest-play .puzzle-picker__title {font-size: clamp(15px,2.2cqw,23px)}
+.forest-play .puzzle-picker__meta {font-size: 14px}
+.forest-play .puzzle-layout {padding: 0; gap: 6px}
+.forest-play .puzzle-main {flex-direction: row; align-items: center; gap: 8px}
+.forest-play .puzzle-board {flex: 1; width: auto; height: auto; max-width: 100%; max-height: 100%}
+.forest-play .puzzle-cell--dim {opacity: .6; filter: saturate(.35)}
+.forest-play .puzzle-cell--selected {opacity: 1 !important; filter: none; outline: 4px solid #ffbd24; outline-offset: -4px}
+.forest-play .puzzle-side {height: 100%; flex: 0 0 36%; max-width: none; min-height: 0}
+.forest-play :is(.puzzle-back,.puzzle-meta,.puzzle-tray-title) {font-size: clamp(14px,2cqw,21px); padding: 6px 10px}
+.forest-play .puzzle-tray {grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: minmax(0,1fr); align-content: stretch; min-height: 0}
+.forest-play .puzzle-tray-item {height: 100%; min-height: 0; aspect-ratio: auto !important}
+.forest-play .puzzle-tray-item img {object-fit: contain}
+@container (aspect-ratio < 1.3) {
+  .forest-play .puzzle-main {flex-direction: column}
+  .forest-play .puzzle-board {width: 100%; max-height: 52%; flex: 0 1 auto}
+  .forest-play .puzzle-side {flex: 1; width: 100%}
+  .forest-play .puzzle-tray {grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px}
+  .forest-play .puzzle-picker__grid {grid-template-columns: repeat(2,minmax(0,1fr))}
+  .forest-play .puzzle-picker__thumb {max-height: clamp(65px,12cqh,155px)}
+}
+@container (height < 310px) {
+  .forest-play .puzzle-picker__thumb {max-height: calc(44cqh - 48px)}
+  .forest-play .puzzle-picker__meta,.forest-play .puzzle-tray-title {display: none}
+  .forest-play .puzzle-tray {gap: 3px; padding: 4px; grid-template-columns: repeat(5,minmax(0,1fr))}
+  .forest-play .puzzle-top {gap: 4px}
+}
+@container (width < 490px) {
+  .forest-play .puzzle-picker__meta,.forest-play .puzzle-tray-title {display: none}
+  .forest-play .puzzle-picker__thumb {max-height: min(14cqh,105px)}
+  .forest-play .puzzle-top {gap: 4px}
+  .forest-play .puzzle-board {max-height: 47%}
+  .forest-play .puzzle-tray:has(:nth-child(18)) {grid-template-columns: repeat(6,minmax(0,1fr))}
+  .forest-play .pairs-meta {font-size: 15px}
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#screen-forest,.forest-play) * {animation: none !important; transition: none !important}
+}

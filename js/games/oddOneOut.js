@@ -1,3 +1,4 @@
+import { highlight, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -85,7 +86,7 @@ function startRound() {
   const { items } = buildRound();
 
   document.getElementById("game-character").textContent = "🦊";
-  document.getElementById("game-instruction").textContent = "Что здесь лишнее?";
+  document.getElementById("game-instruction").textContent = "Найди фигуру другого цвета.";
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -112,29 +113,29 @@ function startRound() {
 
   wrap.appendChild(grid);
   area.appendChild(wrap);
-  Speech.say("Что здесь лишнее?");
+  Speech.say("Найди фигуру другого цвета.");
 }
 
 function onPick(btn, item) {
   if (busy) return;
   busy = true;
-  Audio.click();
 
   if (item.isOdd) {
     btn.classList.add("bounce", "odd-item--ok");
     Audio.correct();
-    Speech.say("Правильно! Молодец!");
-    round++;
-    if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 700);
-    } else {
-      setTimeout(() => startRound(), 900);
-    }
+    feedback("Правильно! Молодец!", () => {
+      round++;
+      if (round >= ROUNDS_NEEDED) onComplete?.();
+      else {
+        busy = false;
+        startRound();
+      }
+    });
   } else {
     btn.classList.add("shake", "odd-item--bad");
     Audio.wrong();
-    Speech.say("Попробуй ещё раз. Какая фигура другого цвета?");
-    setTimeout(() => {
+    Speech.say("Найди фигуру другого цвета.");
+    later(() => {
       btn.classList.remove("shake", "odd-item--bad");
       busy = false;
     }, 500);
@@ -150,7 +151,9 @@ export const OddOneOutGame = {
   },
 
   help() {
-    Speech.say("Найди фигуру другого цвета. Она лишняя.");
+    if (busy) return;
+    highlight(area.querySelector('[aria-label="лишний"]'));
+    Speech.say("Найди фигуру другого цвета.");
   },
 
   destroy() {

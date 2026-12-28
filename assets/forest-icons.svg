@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="shapes" viewBox="0 0 100 100"><rect x="7" y="35" width="52" height="52" rx="9" fill="#438de5"/><path d="M56 8L90 67H21Z" stroke="#f8ae22" stroke-width="7" stroke-linejoin="round" fill="#ffc738"/><circle cx="71" cy="68" r="25" fill="#f35f55"/><path d="M55 65q3-10 12-12" stroke="white" opacity=".6" stroke-width="6" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="search" viewBox="0 0 100 100"><path d="M58 57L87 87" stroke="#9e5533" stroke-width="19" stroke-linecap="round"/><circle cx="40" cy="39" r="32" fill="#b9f4f6" stroke="#276778" stroke-width="10"/><path d="M20 39Q22 21 41 19" fill="none" stroke="white" stroke-width="7" stroke-linecap="round"/></symbol>
+  <symbol id="colors" viewBox="0 0 100 100"><path d="M64 83C51 70 95 73 94 44 91-8 10-1 6 50 0 94 76 107 64 83" fill="#db9149"/><circle cx="43" cy="68" r="10" fill="#fff6d8"/><circle cx="22" cy="43" r="10" fill="#4284ee"/><circle cx="42" cy="25" r="10" fill="#61cf63"/><circle cx="67" cy="26" r="10" fill="#ffdf4f"/><circle cx="78" cy="48" r="10" fill="#f2494f"/></symbol>
+  <symbol id="memory" viewBox="0 0 100 100"><rect x="10" y="11" width="55" height="74" rx="10" fill="#ee9659" transform="rotate(-12 36 50)"/><g transform="rotate(10 60 56)"><rect x="34" y="15" width="56" height="76" rx="11" fill="#347f80" stroke="white" stroke-width="4"/><text x="62" y="72" font-size="55" fill="white" font-weight="bold" text-anchor="middle">?</text></g></symbol>
+  <symbol id="buildForest" viewBox="0 0 100 100"><path d="M12 24H36C22-6 78-6 63 24H86V48C57 32 57 86 86 72V92H12V70C-6 76-5 41 12 47Z" fill="#9571db"/><path d="M21 32H65" stroke="#cdb3fc" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="counting" viewBox="0 0 100 100"><g text-anchor="middle" font-weight="900" font-family="Arial" font-size="55"><text x="18" y="79" fill="#4981e0">1</text><text x="49" y="59" fill="#e65451">2</text><text x="81" y="79" fill="#459455">3</text></g></symbol>
+  <symbol id="dragonBasket" viewBox="0 0 100 100"><path d="M23 51C21-3 79-3 78 51" stroke="#9c5232" stroke-width="9" fill="none"/><path d="M7 43H93L80 89H20Z" fill="#dc873a"/><path d="M16 58H85M19 74H80M35 44L38 85M64 44L61 86" stroke="#ffbf5d" stroke-width="7"/><rect x="3" y="37" width="94" height="13" rx="6" fill="#aa5a2e"/></symbol>
+  <symbol id="oddOneOut" viewBox="0 0 100 100"><circle cx="26" cy="26" r="21" fill="#60ac69"/><circle cx="74" cy="26" r="21" fill="#60ac69"/><circle cx="26" cy="74" r="21" fill="#60ac69"/><circle cx="74" cy="74" r="21" fill="#f16458"/></symbol>
+  <symbol id="sequence" viewBox="0 0 100 100"><circle cx="16" cy="52" r="15" fill="#ef6256"/><rect x="36" y="37" width="30" height="30" rx="6" fill="#4886d9"/><circle cx="85" cy="52" r="15" fill="#ef6256"/></symbol>
+  <symbol id="acorn" viewBox="0 0 100 100"><g transform="rotate(25 50 50)"><path d="M18 42Q17 84 50 94 82 82 82 42" fill="#c87a31"/><path d="M31 49Q30 66 40 74" fill="none" stroke="#ffbe67" stroke-width="8" stroke-linecap="round"/><path d="M11 45Q8 19 46 18L47 4H59L55 18Q92 20 89 45Z" fill="#84472a"/><path d="M23 37L31 29 39 37 47 29 55 37 63 29 71 37" fill="none" stroke="#b66a36" stroke-width="5"/></g></symbol>
+  <symbol id="dragon" viewBox="0 0 110 110">
+    <g stroke="#34354a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M56 65Q76 26 101 34L91 45Q100 43 103 58Q90 50 85 64Q78 56 69 72" fill="#ffb745"/>
+      <path d="M63 77Q94 92 101 67Q106 101 57 97" fill="currentColor"/>
+      <path d="M32 47Q19 70 28 90Q36 105 63 97Q87 83 61 47Z" fill="currentColor"/>
+      <ellipse cx="46" cy="79" rx="15" ry="19" fill="#ffedac"/>
+      <path d="M33 76h22m-21 9h23" fill="none" stroke="#ebac5d"/>
+      <path d="M28 66Q8 71 20 80Q28 85 34 71M62 67Q42 74 53 81Q64 86 69 72" fill="currentColor"/>
+      <ellipse cx="29" cy="95" rx="12" ry="8" fill="currentColor"/>
+      <ellipse cx="63" cy="95" rx="12" ry="8" fill="currentColor"/>
+      <path d="M21 25Q13 17 20 5L33 19M49 18L61 4Q68 18 59 26" fill="#ffce61"/>
+      <path d="M16 39Q10 19 36 16Q57 14 65 28L78 23Q78 38 68 39Q76 64 39 63Q9 63 7 50Q6 42 16 39" fill="currentColor"/>
+      <ellipse cx="25" cy="36" rx="6" ry="9" fill="#fff"/><ellipse cx="48" cy="35" rx="8" ry="11" fill="#fff"/>
+      <circle cx="23" cy="38" r="3" fill="#34354a"/><circle cx="45" cy="37" r="4" fill="#34354a"/>
+      <path d="M10 49Q11 41 28 43Q47 44 45 56Q24 68 10 54" stroke="none" fill="#ffe5ae"/>
+      <path d="M18 48v1m10-1v1m1 6q6 3 12-2" fill="none"/>
+      <ellipse cx="59" cy="48" rx="6" ry="3" fill="#ffac94" stroke="none"/>
+    </g>
+  </symbol>
+</svg>

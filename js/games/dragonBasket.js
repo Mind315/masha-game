@@ -1,7 +1,7 @@
+import { feedback, fieldGrid } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
-const DRAGON_SRC = "assets/drago-transparent.png";
 const ROUNDS_NEEDED = 5;
 
 const COLORS = [
@@ -82,30 +82,14 @@ function updateBasket() {
 
 function placeDragons(total) {
   fieldEl.innerHTML = "";
-  const positions = [];
-
+  fieldGrid(fieldEl, total);
   for (let i = 0; i < total; i++) {
-    let x;
-    let y;
-    let ok = false;
-    let tries = 0;
-    do {
-      x = rand(4, 88);
-      y = rand(4, 78);
-      ok = positions.every((p) => Math.hypot(p.x - x, p.y - y) > 11);
-      tries++;
-    } while (!ok && tries < 40);
-    positions.push({ x, y });
-
     const btn = document.createElement("button");
     btn.className = "dragon-basket__dragon";
     btn.type = "button";
-    btn.style.left = `${x}%`;
-    btn.style.top = `${y}%`;
+    btn.setAttribute("aria-label", "Дракон");
     btn.style.setProperty("--dragon-color", color);
-    btn.style.setProperty("--rot", `${rand(-12, 12)}deg`);
-    btn.style.setProperty("--delay", `${i * 0.03}s`);
-    btn.innerHTML = `<img src="${DRAGON_SRC}" alt="" draggable="false" />`;
+    btn.innerHTML = `<svg aria-hidden="true"><use href="assets/forest-icons.svg#dragon"/></svg>`;
     btn.addEventListener("click", () => onDragonClick(btn));
     fieldEl.appendChild(btn);
   }
@@ -133,7 +117,7 @@ function startRound() {
   const basket = document.createElement("div");
   basket.className = "dragon-basket__basket";
   basket.innerHTML = `
-    <span class="dragon-basket__basket-icon">🧺</span>
+    <span class="dragon-basket__basket-icon"><svg aria-hidden="true"><use href="assets/forest-icons.svg#dragonBasket"/></svg></span>
     <span class="dragon-basket__basket-count" id="dragon-basket-count">0 / ${target}</span>
   `;
 
@@ -154,14 +138,7 @@ function startRound() {
 function onDragonClick(btn) {
   if (busy || btn.classList.contains("dragon-basket__dragon--gone")) return;
 
-  if (collected >= target) {
-    btn.classList.add("shake");
-    Audio.wrong();
-    setTimeout(() => btn.classList.remove("shake"), 400);
-    return;
-  }
-
-  Audio.click();
+  btn.disabled = true;
   collected++;
   updateBasket();
   btn.classList.add("dragon-basket__dragon--gone");
@@ -169,18 +146,13 @@ function onDragonClick(btn) {
   if (collected >= target) {
     busy = true;
     Audio.correct();
-    Speech.sayNumber(collected)
-      .then(() => Speech.say("Правильно! Молодец!"))
-      .then(() => {
-        round++;
-        if (round >= ROUNDS_NEEDED) {
-          setTimeout(() => onComplete?.(), 400);
-        } else {
-          setTimeout(() => startRound(), 700);
-        }
-      });
+    feedback(Speech.numberWord(collected), () => {
+      round++;
+      if (round >= ROUNDS_NEEDED) onComplete?.();
+      else startRound();
+    });
   } else {
-    // Don't await — kids can tap quickly; voice interrupts previous number
+    Audio.click();
     Speech.sayNumber(collected);
   }
 }
@@ -195,6 +167,7 @@ export const DragonBasketGame = {
   },
 
   help() {
+    if (busy) return;
     if (target) Speech.say(instruction(target));
   },
 

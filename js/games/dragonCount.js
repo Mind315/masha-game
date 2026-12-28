@@ -1,7 +1,7 @@
+import { later, fieldGrid, keypad } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
-const DRAGON_SRC = "assets/drago.png";
 const ROUNDS_NEEDED = 3;
 
 const COLORS = [
@@ -45,7 +45,7 @@ function startRound() {
 
   document.getElementById("game-character").textContent = "🐉";
   document.getElementById("game-instruction").textContent =
-    "Сколько драконов? Напиши число!";
+    "Сколько драконов?";
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -56,31 +56,40 @@ function startRound() {
   const field = document.createElement("div");
   field.className = "dragon-count__field";
 
+  let counted = 0;
+  fieldGrid(field, target);
   for (let i = 0; i < target; i++) {
-    const item = document.createElement("div");
+    const item = document.createElement("button");
     item.className = "dragon-count__item";
     item.style.setProperty("--dragon-color", color.hex);
-    item.style.setProperty("--rot", `${rand(-8, 8)}deg`);
-    item.style.setProperty("--delay", `${i * 0.04}s`);
-    item.innerHTML = `<img src="${DRAGON_SRC}" alt="" draggable="false" />`;
+    item.innerHTML = `<svg aria-hidden="true"><use href="assets/forest-icons.svg#dragon"/></svg>`;
+    item.setAttribute("aria-label", "Дракон");
+    item.addEventListener("click", () => {
+      if (busy) return;
+      if (!item.dataset.number) {
+        item.dataset.number = String(++counted);
+        item.setAttribute("aria-label", "Дракон " + counted);
+      }
+      Audio.click();
+      Speech.sayNumber(Number(item.dataset.number));
+      inputEl?.focus({ preventScroll: true });
+    });
     field.appendChild(item);
   }
 
   const panel = document.createElement("div");
   panel.className = "dragon-count__panel";
   panel.innerHTML = `
-    <p class="dragon-count__ask">Сколько драконов?</p>
     <input
       class="dragon-count__input"
       type="text"
-      inputmode="numeric"
+      inputmode="none"
       pattern="[0-9]*"
       maxlength="2"
       autocomplete="off"
       aria-label="Введи число"
       placeholder="?"
     />
-    <p class="dragon-count__hint">Нажми цифры на клавиатуре</p>
     <p class="dragon-count__stage">Этап ${round + 1} из ${ROUNDS_NEEDED}</p>
   `;
 
@@ -93,7 +102,7 @@ function startRound() {
   inputEl.addEventListener("keydown", (e) => {
     if (e.key === "Enter") checkAnswer();
   });
-  requestAnimationFrame(() => inputEl?.focus());
+  keypad(inputEl, () => busy);
 
   Speech.say("Сколько драконов?");
 }
@@ -117,7 +126,6 @@ async function checkAnswer() {
 
   const num = Number(value);
   busy = true;
-  Audio.click();
 
   if (num === target) {
     inputEl.classList.add("dragon-count__input--ok");
@@ -125,15 +133,17 @@ async function checkAnswer() {
     Audio.correct();
     round++;
     if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 400);
+      later(() => onComplete?.(), 400);
     } else {
-      setTimeout(() => startRound(), 600);
+      later(() => startRound(), 600);
     }
   } else {
     inputEl.classList.add("shake", "dragon-count__input--bad");
+    inputEl.readOnly = true;
     Audio.wrong();
-    setTimeout(() => {
+    later(() => {
       inputEl.classList.remove("shake", "dragon-count__input--bad");
+      inputEl.readOnly = false;
       inputEl.value = "";
       inputEl.focus();
       busy = false;
@@ -151,6 +161,7 @@ export const DragonCountGame = {
   },
 
   help() {
+    if (busy) return;
     Speech.say("Сколько драконов?");
   },
 

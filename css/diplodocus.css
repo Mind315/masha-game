@@ -46,6 +46,9 @@
 .dino-task:disabled { padding: .6em 1em; }
 .dino-board { --dot-scale: 1; }
 .small-dots { --dot-scale: .5; }
+@media (max-width: 700px), (max-width: 960px) and (max-height: 500px) {
+  .small-dots { --dot-scale: .75; }
+}
 .small-dots .dino-dot {
   border-width: min(.18cqw, .35cqh);
   box-shadow: 0 .22cqw 0 #22635d35;

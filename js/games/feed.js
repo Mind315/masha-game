@@ -1,3 +1,4 @@
+import { feedback, later, keypad } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -49,7 +50,7 @@ function shuffle(arr) {
 
 function pickUniqueNumbers(count) {
   const pool = shuffle(Array.from({ length: 16 }, (_, i) => i));
-  return pool.slice(0, count);
+  return [...pool.filter(n => n < 6).slice(0, 3), ...pool.filter(n => n >= 6).slice(0, count - 3)];
 }
 
 let round = 0;
@@ -63,19 +64,10 @@ let busy = false;
 let inputEl = null;
 let lastInstruction = "";
 
-function hungryText(a) {
-  const title = a.name[0].toUpperCase() + a.name.slice(1);
-  return `Ой! ${title} очень ${a.hungry} и хочет кушать!`;
-}
-
 function fedText(a) {
   const title = a.name[0].toUpperCase() + a.name.slice(1);
   const done = a.hungry === "голодная" ? "накормлена" : "накормлен";
   return `${title} ${done}! Молодец!`;
-}
-
-function taskText(a, n) {
-  return `Чтобы накормить ${a.feed}, напиши ${n}`;
 }
 
 function taskVoice(a, n) {
@@ -87,12 +79,10 @@ function startRound() {
   animal = animals[round];
   target = numbers[round];
 
-  const hungry = hungryText(animal);
-  const task = taskText(animal, target);
   lastInstruction = taskVoice(animal, target);
 
   document.getElementById("game-character").textContent = "🥕";
-  document.getElementById("game-instruction").textContent = hungry;
+  document.getElementById("game-instruction").textContent = `Накорми ${animal.feed}!`;
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -102,21 +92,19 @@ function startRound() {
   wrap.innerHTML = `
     <div class="feed-animal-card">
       <img class="feed-animal-img" src="${animal.img}" alt="${animal.name}" />
-      <p class="feed-hungry">${hungry}</p>
     </div>
     <div class="feed-task">
-      <p class="feed-task-text">${task}</p>
+      <p class="feed-task-text">${target}</p>
       <input
         class="feed-input"
         type="text"
-        inputmode="numeric"
+        inputmode="none"
         pattern="[0-9]*"
         maxlength="2"
         autocomplete="off"
         aria-label="Введи число"
         placeholder="?"
       />
-      <p class="feed-hint">Нажми цифры на клавиатуре</p>
       <p class="feed-round">Угощение ${round + 1} из ${ROUNDS_NEEDED}</p>
     </div>
   `;
@@ -128,10 +116,9 @@ function startRound() {
     if (e.key === "Enter") checkAnswer();
   });
 
-  // Focus after paint so keyboard works immediately
-  requestAnimationFrame(() => inputEl?.focus());
+  keypad(inputEl, () => busy);
 
-  Speech.say(hungry).then(() => Speech.say(lastInstruction));
+  Speech.say(lastInstruction);
 }
 
 function onInput() {
@@ -162,20 +149,24 @@ function checkAnswer() {
     inputEl.classList.add("feed-input--ok");
     inputEl.blur();
 
-    Speech.say(fedText(animal)).then(() => {
+    feedback(fedText(animal), () => {
       round++;
       if (round >= ROUNDS_NEEDED) {
-        setTimeout(() => onComplete?.(), 400);
+        later(() => onComplete?.(), 400);
       } else {
-        setTimeout(() => startRound(), 600);
+        later(() => startRound(), 600);
       }
     });
   } else {
+    busy = true;
+    inputEl.readOnly = true;
     Audio.wrong();
     inputEl.classList.add("shake", "feed-input--bad");
     Speech.say(`Попробуй ещё раз. Напиши ${NUMBER_WORDS[target]}.`);
-    setTimeout(() => {
+    later(() => {
       inputEl.classList.remove("shake", "feed-input--bad");
+      busy = false;
+      inputEl.readOnly = false;
       inputEl.value = "";
       inputEl.focus();
     }, 450);
@@ -194,6 +185,7 @@ export const FeedGame = {
   },
 
   help() {
+    if (busy) return;
     if (lastInstruction) {
       Speech.say(lastInstruction);
       inputEl?.focus();

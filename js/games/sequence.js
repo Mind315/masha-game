@@ -1,3 +1,4 @@
+import { highlight, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -120,7 +121,6 @@ function startRound() {
 function onPick(btn, icon) {
   if (busy) return;
   busy = true;
-  Audio.click();
 
   if (icon === answer) {
     btn.classList.add("bounce", "sequence-choice--ok");
@@ -131,18 +131,19 @@ function onPick(btn, icon) {
       q.classList.add("bounce");
     }
     Audio.correct();
-    Speech.say("Правильно! Молодец!");
-    round++;
-    if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 700);
-    } else {
-      setTimeout(() => startRound(), 900);
-    }
+    feedback("Правильно! Молодец!", () => {
+      round++;
+      if (round >= ROUNDS_NEEDED) onComplete?.();
+      else {
+        busy = false;
+        startRound();
+      }
+    });
   } else {
     btn.classList.add("shake", "sequence-choice--bad");
     Audio.wrong();
     Speech.say("Попробуй ещё раз.");
-    setTimeout(() => {
+    later(() => {
       btn.classList.remove("shake", "sequence-choice--bad");
       busy = false;
     }, 500);
@@ -159,6 +160,8 @@ export const SequenceGame = {
   },
 
   help() {
+    if (busy) return;
+    highlight([...area.querySelectorAll(".sequence-choice")].find(btn => btn.textContent === answer));
     Speech.say("Какой картинки не хватает в конце?");
   },
 

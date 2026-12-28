@@ -1,3 +1,4 @@
+import { feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -54,7 +55,7 @@ function startLevel() {
     card.dataset.symbol = symbol;
     card.dataset.idx = String(idx);
     card.innerHTML = `
-      <span class="memory-card__back">❓</span>
+      <span class="memory-card__back">?</span>
       <span class="memory-card__face">${symbol}</span>
     `;
     card.addEventListener("click", () => onCardClick(card));
@@ -65,21 +66,23 @@ function startLevel() {
 
   // Preview phase
   revealing = true;
+  document.getElementById("game-instruction").textContent = "Запомни картинки!";
   grid.querySelectorAll(".memory-card").forEach((c) => c.classList.add("memory-card--flipped"));
   Speech.say("Запомни картинки!");
 
-  setTimeout(() => {
+  later(() => {
     grid.querySelectorAll(".memory-card").forEach((c) => {
       if (!c.classList.contains("memory-card--matched")) {
         c.classList.remove("memory-card--flipped");
       }
     });
     revealing = false;
+    document.getElementById("game-instruction").textContent = "Найди одинаковые картинки!";
     Speech.say("Найди одинаковые картинки!");
-  }, 2500);
+  }, 2000 + pairs * 450);
 }
 
-async function onCardClick(card) {
+function onCardClick(card) {
   if (busy || revealing) return;
   if (card.classList.contains("memory-card--flipped") || card.classList.contains("memory-card--matched")) return;
   if (flipped.length >= 2) return;
@@ -102,23 +105,22 @@ async function onCardClick(card) {
     busy = false;
 
     if (matched >= totalPairs) {
-      await Speech.say("Ура! Ты всё нашёл!");
-      level++;
-      if (level >= PAIR_COUNTS.length) {
-        setTimeout(() => onComplete?.(), 400);
-      } else {
-        setTimeout(() => startLevel(), 700);
-      }
+      busy = true;
+      feedback("Все пары найдены!", () => {
+        level++;
+        if (level >= PAIR_COUNTS.length) onComplete?.();
+        else startLevel();
+      });
     }
   } else {
     Audio.wrong();
-    await Speech.say("Попробуй ещё раз.");
-    setTimeout(() => {
+    Speech.say("Попробуй ещё раз.");
+    later(() => {
       a.classList.remove("memory-card--flipped");
       b.classList.remove("memory-card--flipped");
       flipped = [];
       busy = false;
-    }, 600);
+    }, 950);
   }
 }
 
@@ -131,7 +133,8 @@ export const MemoryGame = {
   },
 
   help() {
-    Speech.say("Найди две одинаковые картинки.");
+    if (busy) return;
+    Speech.say(document.getElementById("game-instruction").textContent);
   },
 
   destroy() {

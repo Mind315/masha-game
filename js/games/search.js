@@ -1,3 +1,4 @@
+import { highlight, later, fieldGrid } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -9,7 +10,7 @@ const OBJECTS = [
   { id: "hedgehog", emoji: "🦔", name: "ёжика" },
   { id: "bird", emoji: "🐦", name: "птичку" },
   { id: "butterfly", emoji: "🦋", name: "бабочку" },
-  { id: "acorn", emoji: "🌰", name: "жёлудь" },
+  { id: "acorn", emoji: '<svg aria-hidden="true"><use href="assets/forest-icons.svg#acorn"/></svg>', name: "жёлудь" },
   { id: "bee", emoji: "🐝", name: "пчёлку" },
   { id: "bunny", emoji: "🐰", name: "зайчика" },
 ];
@@ -54,7 +55,7 @@ function startRound() {
   busy = false;
 
   const shuffled = shuffle(OBJECTS);
-  targets = shuffled.slice(0, cfg.targets);
+  targets = shuffled.slice(0, cfg.targets).sort((a, b) => OBJECTS.indexOf(a) - OBJECTS.indexOf(b));
   const targetIds = new Set(targets.map((t) => t.id));
 
   const decoyObjects = shuffled.filter((o) => !targetIds.has(o.id)).slice(0, Math.min(4, cfg.decoys));
@@ -91,34 +92,23 @@ function startRound() {
     const chip = document.createElement("span");
     chip.className = "search-target-chip";
     chip.dataset.id = t.id;
-    chip.textContent = t.emoji;
+    chip.innerHTML = t.emoji;
     chips.appendChild(chip);
   });
   scene.appendChild(chips);
 
-  const positions = [];
-  allItems.forEach((obj) => {
-    let x, y, ok;
-    let tries = 0;
-    do {
-      x = 8 + Math.random() * 80;
-      y = 18 + Math.random() * 65;
-      ok = positions.every((p) => Math.hypot(p.x - x, p.y - y) > 12);
-      tries++;
-    } while (!ok && tries < 50);
-    positions.push({ x, y });
-
+  const field = document.createElement("div");
+  fieldGrid(field, allItems.length);
+  scene.append(field);
+  shuffle(allItems).forEach(obj => {
     const btn = document.createElement("button");
     btn.className = `search-item${obj.isTarget ? "" : " search-item--decoy"}`;
-    btn.textContent = obj.emoji;
-    btn.style.left = `${x}%`;
-    btn.style.top = `${y}%`;
-    btn.style.fontSize = `${2.2 + Math.random() * 1.2}rem`;
+    btn.innerHTML = obj.emoji;
     btn.dataset.id = obj.id;
     btn.dataset.target = obj.isTarget ? "1" : "0";
     btn.setAttribute("aria-label", obj.name || "предмет");
     btn.addEventListener("click", () => onItemClick(btn, obj));
-    scene.appendChild(btn);
+    field.appendChild(btn);
   });
 
   area.appendChild(scene);
@@ -127,10 +117,10 @@ function startRound() {
 
 function onItemClick(btn, obj) {
   if (busy) return;
-  Audio.click();
 
   if (obj.isTarget && !foundIds.has(obj.id)) {
     busy = true;
+    btn.disabled = true;
     foundIds.add(obj.id);
     btn.classList.add("search-item--found", "bounce");
     Audio.correct();
@@ -141,9 +131,9 @@ function onItemClick(btn, obj) {
     if (foundIds.size >= targets.length) {
       round++;
       if (round >= ROUNDS.length) {
-        setTimeout(() => onComplete?.(), 400);
+        later(() => onComplete?.(), 400);
       } else {
-        setTimeout(() => startRound(), 500);
+        later(() => startRound(), 500);
       }
     } else {
       busy = false;
@@ -153,8 +143,9 @@ function onItemClick(btn, obj) {
   } else {
     btn.classList.add("shake");
     Audio.wrong();
-    Speech.say("Хм... Давай посмотрим внимательно.");
-    setTimeout(() => btn.classList.remove("shake"), 500);
+    busy = true;
+    later(() => { busy = false; }, 350);
+    later(() => btn.classList.remove("shake"), 500);
   }
 }
 
@@ -167,7 +158,8 @@ export const SearchGame = {
   },
 
   help() {
-    if (!targets.length) return;
+    if (busy) return;
+    area.querySelectorAll('[data-target="1"]:enabled').forEach(highlight);
     const names = targets.filter((t) => !foundIds.has(t.id)).map((t) => t.name);
     if (names.length === 1) Speech.say(`Найди ${names[0]}.`);
     else if (names.length > 1) Speech.say(`Найди ${names[0]} и ${names[1]}.`);

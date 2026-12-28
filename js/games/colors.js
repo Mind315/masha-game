@@ -1,3 +1,4 @@
+import { highlight, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -88,30 +89,29 @@ function startRound() {
   Speech.say(`Найди ${target.acc} дракона.`);
 }
 
-async function onPick(btn, color) {
+function onPick(btn, color) {
   if (busy) return;
   busy = true;
-  Audio.click();
 
   if (color.id === target.id) {
     btn.classList.add("bounce", "color-dragon-btn--correct");
     Audio.correct();
-    await Speech.say(`${capitalize(color.name)}! Молодец!`);
-    round++;
-    if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 300);
-    } else {
-      setTimeout(() => {
+    feedback(`${capitalize(color.name)}! Молодец!`, () => {
+      round++;
+      if (round >= ROUNDS_NEEDED) onComplete?.();
+      else {
         busy = false;
         startRound();
-      }, 500);
-    }
+      }
+    });
   } else {
     btn.classList.add("shake");
     Audio.wrong();
-    await Speech.say(`Попробуй ещё раз. Найди ${target.acc} дракона.`);
-    setTimeout(() => btn.classList.remove("shake"), 500);
-    busy = false;
+    Speech.say(`Найди ${target.acc} дракона.`);
+    later(() => {
+      btn.classList.remove("shake");
+      busy = false;
+    }, 410);
   }
 }
 
@@ -125,17 +125,22 @@ export const ColorsGame = {
     document.getElementById("game-instruction").textContent = "Готовим драконов…";
     area.innerHTML = `<p class="color-dragons-loading">Готовим драконов…</p>`;
 
+    const loading = area.firstElementChild;
     try {
       await ensureDragon();
+      if (!loading.isConnected) return;
       busy = false;
       startRound();
     } catch {
+      if (!loading.isConnected) return;
       area.innerHTML = `<p class="color-dragons-loading">Не удалось загрузить дракона</p>`;
       Speech.say("Ой, дракон не загрузился.");
     }
   },
 
   help() {
+    if (busy) return;
+    highlight(area.querySelector(`[aria-label="${target.name}"]`));
     if (target) Speech.say(`Найди ${target.acc} дракона.`);
   },
 

@@ -1,3 +1,4 @@
+import { highlight, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -77,7 +78,7 @@ function startRound() {
   const others = shuffle(SHAPES.filter((s) => s.id !== target.id)).slice(0, 3);
   const options = shuffle([target, ...others]);
 
-  const instruction = `Найди ${target.name}!`;
+  const instruction = target.name === "звезда" ? "Найди звезду!" : `Найди ${target.name}!`;
   document.getElementById("game-character").textContent = "🦊";
   document.getElementById("game-instruction").textContent = instruction;
 
@@ -93,33 +94,32 @@ function startRound() {
     area.appendChild(btn);
   });
 
-  Speech.say(`Посмотри! Где спрятался ${target.name}?`);
+  Speech.say(instruction);
 }
 
-async function onPick(btn, shape) {
+function onPick(btn, shape) {
   if (busy) return;
   busy = true;
-  Audio.click();
 
   if (shape.id === target.id) {
     btn.classList.add("bounce");
     Audio.correct();
-    await Speech.say(`${shape.voice}! Правильно!`);
-    round++;
-    if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 300);
-    } else {
-      setTimeout(() => {
+    feedback(`${shape.voice}! Правильно!`, () => {
+      round++;
+      if (round >= ROUNDS_NEEDED) onComplete?.();
+      else {
         busy = false;
         startRound();
-      }, 500);
-    }
+      }
+    });
   } else {
     btn.classList.add("shake");
     Audio.wrong();
-    await Speech.say(`Попробуй найти ${target.name}.`);
-    setTimeout(() => btn.classList.remove("shake"), 500);
-    busy = false;
+    Speech.say(document.getElementById("game-instruction").textContent);
+    later(() => {
+      btn.classList.remove("shake");
+      busy = false;
+    }, 410);
   }
 }
 
@@ -133,7 +133,9 @@ export const ShapesGame = {
   },
 
   help() {
-    if (target) Speech.say(`Найди ${target.name}.`);
+    if (busy) return;
+    highlight(area.querySelector(`[aria-label="${target.voice}"]`));
+    if (target) Speech.say(document.getElementById("game-instruction").textContent);
   },
 
   destroy() {

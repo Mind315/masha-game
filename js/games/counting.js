@@ -1,10 +1,11 @@
+import { feedback, fieldGrid } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
 const ITEMS = [
   { id: "apple", emoji: "🍎", gender: "neuter" },
   { id: "mushroom", emoji: "🍄", gender: "masc" },
-  { id: "acorn", emoji: "🌰", gender: "masc" },
+  { id: "acorn", emoji: '<svg aria-hidden="true"><use href="assets/forest-icons.svg#acorn"/></svg>', gender: "masc" },
   { id: "flower", emoji: "🌸", gender: "masc" },
   { id: "berry", icon: "assets/objects/berry.svg", gender: "fem" },
 ];
@@ -36,7 +37,7 @@ let area = null;
 let busy = false;
 
 function buildRound() {
-  target = rand(1, 15);
+  target = rand(1 + round * 2, 3 + round * 3);
   collected = 0;
   item = pick(ITEMS);
   const character = pick(CHARACTERS);
@@ -73,20 +74,10 @@ function updateBasket() {
 }
 
 function placeItems(total) {
-  const positions = [];
-  for (let i = 0; i < total; i++) {
-    let x, y, ok;
-    let tries = 0;
-    do {
-      x = 6 + Math.random() * 70;
-      y = 8 + Math.random() * 75;
-      ok = positions.every((p) => Math.hypot(p.x - x, p.y - y) > 10);
-      tries++;
-    } while (!ok && tries < 40);
-    positions.push({ x, y });
-  }
-
-  positions.forEach((pos, idx) => {
+  const field = document.createElement("div");
+  fieldGrid(field, total);
+  area.append(field);
+  for (let idx = 0; idx < total; idx++) {
     const btn = document.createElement("button");
     btn.className = "counting-item";
     if (item.icon) {
@@ -96,41 +87,38 @@ function placeItems(total) {
       img.className = "counting-item__img";
       btn.appendChild(img);
     } else {
-      btn.textContent = item.emoji;
+      btn.innerHTML = item.emoji;
     }
-    btn.style.left = `${pos.x}%`;
-    btn.style.top = `${pos.y}%`;
-    btn.style.animationDelay = `${idx * 0.04}s`;
     btn.setAttribute("aria-label", Speech.objectName(item.id));
     btn.addEventListener("click", () => onItemClick(btn));
-    area.appendChild(btn);
-  });
+    field.appendChild(btn);
+  }
 }
 
 function onItemClick(btn) {
   if (busy || btn.classList.contains("counting-item--collected")) return;
   if (collected >= target) return;
 
-  Audio.click();
   btn.classList.add("counting-item--collected");
+  btn.disabled = true;
   collected++;
   updateBasket();
-  // Don't wait for speech — allow fast tapping
-  Speech.sayNumber(collected);
-
-  if (collected >= target) {
-    busy = true;
-    Audio.correct();
-    round++;
-    if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 500);
-    } else {
-      setTimeout(() => {
-        busy = false;
-        startRound();
-      }, 700);
-    }
+  if (collected < target) {
+    Audio.click();
+    Speech.sayNumber(collected);
+    return;
   }
+
+  busy = true;
+  Audio.correct();
+  feedback(Speech.numberWord(collected), () => {
+    round++;
+    if (round >= ROUNDS_NEEDED) onComplete?.();
+    else {
+      busy = false;
+      startRound();
+    }
+  });
 }
 
 function startRound() {
@@ -147,7 +135,7 @@ function startRound() {
   const basket = document.createElement("div");
   basket.className = "counting-basket";
   basket.innerHTML = `
-    <span class="counting-basket__icon">🧺</span>
+    <span class="counting-basket__icon"><svg aria-hidden="true"><use href="assets/forest-icons.svg#dragonBasket"/></svg></span>
     <span class="counting-basket__count">0 / ${target}</span>
   `;
   area.appendChild(basket);
@@ -169,6 +157,7 @@ export const CountingGame = {
   },
 
   help() {
+    if (busy) return;
     const text = document.getElementById("game-instruction")?.textContent;
     if (text) Speech.say(text);
   },

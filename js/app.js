@@ -1,3 +1,4 @@
+import { clearForest } from "./games/forest.js";
 import { Progress } from "./progress.js";
 import { Speech } from "./speech.js";
 import { Audio } from "./audio.js";
@@ -177,7 +178,8 @@ function onGameComplete(gameId, wasNew) {
     ? "К рисункам"
     : `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
   openOverlay("overlay-success");
-  Speech.say(currentWorld === "farm" || gameId === "rocketAssembly" || seaAssembly[gameId]
+  Speech.say(currentWorld === "forest" ? "Ура! Получай звёздочку!" :
+    currentWorld === "farm" || gameId === "rocketAssembly" || seaAssembly[gameId]
     ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
   refreshUI();
 }
@@ -189,11 +191,13 @@ function startGame(gameId) {
     return;
   }
 
+  clearForest();
   if (currentGame?.destroy) currentGame.destroy();
   Speech.stop();
   Audio.whoosh();
 
   currentWorld = Progress.worldOf(gameId);
+  $("screen-game").classList.toggle("forest-play", currentWorld === "forest");
   currentGame = game;
   showScreen("game");
   refreshUI();
@@ -215,6 +219,7 @@ function openAlbum() {
 function leaveGame() {
   Speech.stop();
   const returnToAlbum = currentGame instanceof DotGame;
+  clearForest();
   if (currentGame?.destroy) currentGame.destroy();
   currentGame = null;
   if (returnToAlbum) return openAlbum();
@@ -227,7 +232,7 @@ function enterForest() {
   currentWorld = "forest";
   showScreen("forest");
   refreshUI();
-  $("forest-guide-text").textContent = "Выбери игру на карте леса!";
+  $("forest-guide-text").textContent = "Выбери игру!";
   Speech.say("Лес! Давай пойдём исследовать лес!");
 }
 
@@ -336,7 +341,7 @@ function bindEvents() {
     });
   });
 
-  $("btn-back-island").addEventListener("mouseenter", () => Speech.say("Назад", { interrupt: false }));
+
   $("btn-back-island").addEventListener("click", backToIsland);
 
   $("btn-back-island-sea").addEventListener("mouseenter", () => Speech.say("Назад", { interrupt: false }));

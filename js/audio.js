@@ -1,3 +1,5 @@
+import { Speech } from "./speech.js";
+
 let soundEnabled = true;
 let musicEnabled = true;
 let audioCtx = null;
@@ -14,6 +16,7 @@ function tone(freq, duration, type = "sine", gain = 0.08, delay = 0) {
   if (!soundEnabled) return;
   try {
     const c = ctx();
+    if (c.state === "suspended") c.resume().catch(() => {});
     const osc = c.createOscillator();
     const g = c.createGain();
     osc.type = type;
@@ -22,7 +25,8 @@ function tone(freq, duration, type = "sine", gain = 0.08, delay = 0) {
     osc.connect(g);
     g.connect(c.destination);
     const t = c.currentTime + delay;
-    g.gain.setValueAtTime(gain, t);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(gain, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.001, t + duration);
     osc.start(t);
     osc.stop(t + duration);
@@ -43,18 +47,19 @@ export const Audio = {
   },
 
   click() {
-    tone(600, 0.06, "triangle", 0.06);
+    tone(470, 0.095, "sine", 0.065);
+    tone(940, 0.055, "sine", 0.012);
   },
 
   correct() {
-    tone(523, 0.12, "sine", 0.09);
-    tone(659, 0.12, "sine", 0.09, 0.1);
-    tone(784, 0.18, "sine", 0.09, 0.2);
+    tone(523, 0.12, "sine", 0.058);
+    tone(659, 0.12, "sine", 0.058, 0.1);
+    tone(784, 0.18, "sine", 0.058, 0.2);
   },
 
   wrong() {
-    tone(280, 0.15, "triangle", 0.05);
-    tone(240, 0.2, "triangle", 0.04, 0.1);
+    tone(335, 0.16, "sine", 0.05);
+    tone(285, 0.22, "sine", 0.04, 0.1);
   },
 
   peck() {
@@ -81,8 +86,8 @@ export const Audio = {
   },
 
   whoosh() {
-    tone(400, 0.2, "sawtooth", 0.03);
-    tone(200, 0.25, "sawtooth", 0.02, 0.05);
+    tone(380, 0.19, "sine", 0.045);
+    tone(540, 0.23, "sine", 0.035, 0.05);
   },
 
   startMusic() {
@@ -100,11 +105,11 @@ export const Audio = {
         const g = c.createGain();
         osc.type = "sine";
         osc.frequency.value = notes[i % notes.length];
-        g.gain.value = 0.015;
+        const level = Speech.speaking ? 0.004 : 0.015;
         osc.connect(g);
         g.connect(c.destination);
         const t = c.currentTime;
-        g.gain.setValueAtTime(0.015, t);
+        g.gain.setValueAtTime(level, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
         osc.start(t);
         osc.stop(t + 0.45);

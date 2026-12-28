@@ -1,3 +1,4 @@
+import { highlight, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -59,7 +60,7 @@ function startRound() {
 
   document.getElementById("game-character").textContent = "🐰";
   document.getElementById("game-instruction").textContent =
-    "Найди одинаковые пары животных!";
+    "Найди двух одинаковых животных.";
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -128,17 +129,15 @@ function onCardClick(btn, animal) {
     selected = [];
 
     const found = currentAnimals.find((x) => x.id === a.dataset.id);
-    // Short feedback without long wait
-    if (found) Speech.say(`Пара ${found.pair}!`);
-
+    const phrase = `Пара ${found.pair}!`;
     if (pairsLeft <= 0) {
-      round++;
-      if (round >= ROUNDS_NEEDED) {
-        setTimeout(() => onComplete?.(), 600);
-      } else {
-        setTimeout(() => startRound(), 800);
-      }
+      feedback(phrase, () => {
+        round++;
+        if (round >= ROUNDS_NEEDED) onComplete?.();
+        else startRound();
+      });
     } else {
+      Speech.say(phrase);
       busy = false;
     }
   } else {
@@ -146,7 +145,7 @@ function onCardClick(btn, animal) {
     b.classList.add("shake");
     Audio.wrong();
     Speech.say("Попробуй ещё раз.");
-    setTimeout(() => {
+    later(() => {
       a.classList.remove("shake");
       b.classList.remove("shake");
       clearSelection();
@@ -165,6 +164,9 @@ export const PairsGame = {
   },
 
   help() {
+    if (busy) return;
+    const card = selected[0] || area.querySelector(".pairs-card:not(.pairs-card--matched)");
+    if (card) area.querySelectorAll(`[data-id="${card.dataset.id}"]`).forEach(highlight);
     Speech.say("Найди двух одинаковых животных.");
   },
 

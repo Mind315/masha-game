@@ -1,3 +1,4 @@
+let playback = 0;
 let voiceEnabled = true;
 let currentAudio = null;
 let preferredVoice = null;
@@ -16,8 +17,6 @@ function pickVoice() {
     ru.find((v) => /neural|natural|online|google/i.test(v.name)) ||
     ru.find((v) => /svetlana|irina|milena|elena|anna|dariya|female|woman/i.test(v.name)) ||
     ru[0] ||
-    voices.find((v) => /neural|natural/i.test(v.name)) ||
-    voices[0] ||
     null;
 }
 
@@ -142,6 +141,10 @@ function speakWeb(text) {
 }
 
 export const Speech = {
+  get speaking() {
+    return !!currentAudio || !!window.speechSynthesis?.speaking;
+  },
+
   async init() {
     await loadManifest();
   },
@@ -152,6 +155,7 @@ export const Speech = {
   },
 
   stop() {
+    playback++;
     stopAudio();
     if (typeof speechSynthesis !== "undefined") {
       speechSynthesis.cancel();
@@ -164,21 +168,14 @@ export const Speech = {
 
     if (interrupt) this.stop();
 
+    const request = playback;
     const map = await loadManifest();
-    const url = map[phrase];
-
-    if (url) {
-      const result = await playFile(url);
-      if (result !== "fallback") return;
+    if (request !== playback) return;
+    const key = map[phrase] ? phrase : Object.keys(map).find(k => k.toLowerCase() === phrase.toLowerCase());
+    if (key) {
+      const result = await playFile(map[key]);
+      if (request !== playback || result !== "fallback") return;
     }
-
-    // Try case-insensitive match
-    const found = Object.keys(map).find((k) => k.toLowerCase() === phrase.toLowerCase());
-    if (found) {
-      const result = await playFile(map[found]);
-      if (result !== "fallback") return;
-    }
-
     return speakWeb(phrase);
   },
 

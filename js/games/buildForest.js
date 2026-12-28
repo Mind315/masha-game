@@ -1,3 +1,4 @@
+import { highlight, clearForest, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
@@ -133,6 +134,7 @@ function setPuzzleMode(on) {
 }
 
 function showPicker() {
+  clearForest();
   mode = "pick";
   currentPicture = null;
   selectedBoardId = null;
@@ -142,7 +144,7 @@ function showPicker() {
 
   document.getElementById("game-character").textContent = "🧩";
   document.getElementById("game-instruction").textContent =
-    "Выбери картинку, которую хочешь собрать!";
+    "Выбери картинку!";
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -175,7 +177,7 @@ function showPicker() {
   wrap.appendChild(grid);
   area.appendChild(wrap);
 
-  Speech.say("Выбери картинку, которую хочешь собрать!");
+  Speech.say("Выбери картинку!");
 }
 
 async function startPuzzle(pic) {
@@ -187,9 +189,7 @@ async function startPuzzle(pic) {
 
   document.getElementById("game-character").textContent = "🧩";
   const voiced = Boolean(pic.regions?.length || pic.pieceNames?.length);
-  document.getElementById("game-instruction").textContent = voiced
-    ? `${pic.title}. Сначала нажми кусочек слева, потом такой же справа — услышишь название.`
-    : `${pic.title}. Собери картинку! Сначала нажми кусочек слева, потом такой же справа.`;
+  document.getElementById("game-instruction").textContent = "Нажми на кусочек картинки.";
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -204,12 +204,14 @@ async function startPuzzle(pic) {
     const sliced = pic.regions?.length
       ? await sliceRegions(pic.src, pic.regions)
       : await sliceImage(pic.src, pic.cols, pic.rows, pic.pieceNames);
+    if (!wrap.isConnected) return;
     pieces = sliced.pieces;
     aspect = sliced.aspect;
   } catch {
+    if (!wrap.isConnected) return;
     wrap.innerHTML = `<p class="puzzle-loading">Не удалось загрузить картинку</p>`;
     Speech.say("Ой, картинка не загрузилась.");
-    setTimeout(() => showPicker(), 1200);
+    later(() => showPicker(), 1200);
     return;
   }
 
@@ -300,7 +302,7 @@ async function startPuzzle(pic) {
   wrap.appendChild(main);
 
   busy = false;
-  Speech.say("Собери картинку! Сначала нажми кусочек слева, потом такой же справа.");
+  Speech.say("Нажми на кусочек картинки.");
 }
 
 function clearHighlights() {
@@ -313,6 +315,7 @@ function onBoardClick(id, cell) {
   if (busy || solved.has(id)) return;
   Audio.click();
   clearHighlights();
+  document.getElementById("game-instruction").textContent = "Теперь найди такой же кусочек.";
   selectedBoardId = id;
   cell.classList.add("puzzle-cell--selected");
 }
@@ -322,16 +325,14 @@ function onTrayClick(id, btn) {
 
   if (selectedBoardId === null) {
     Audio.wrong();
-    Speech.say("Сначала нажми кусочек на картинке слева.");
+    Speech.say("Нажми на кусочек картинки.");
     return;
   }
-
-  Audio.click();
 
   if (id !== selectedBoardId) {
     btn.classList.add("puzzle-tray-item--bad", "shake");
     Audio.wrong();
-    setTimeout(() => {
+    later(() => {
       btn.classList.remove("puzzle-tray-item--bad", "shake");
     }, 500);
     return;
@@ -348,13 +349,14 @@ function onTrayClick(id, btn) {
   selectedBoardId = null;
   Audio.correct();
 
+  document.getElementById("game-instruction").textContent = "Нажми на кусочек картинки.";
   const name = pieceName(id);
   const finish = () => {
     if (solved.size >= pieces.length) {
       const title = currentPicture?.title || "картинка";
       document.getElementById("game-instruction").textContent = `Ура! ${title} собраны!`;
-      Speech.say("Ура! Картинка собрана!").then(() => {
-        setTimeout(() => onComplete?.(), 700);
+      feedback("Ура! Картинка собрана!", () => {
+        later(() => onComplete?.(), 700);
       });
     } else {
       busy = false;
@@ -362,7 +364,7 @@ function onTrayClick(id, btn) {
   };
 
   if (name) {
-    Speech.say(name).then(finish);
+    feedback(name, finish, 400);
   } else {
     finish();
   }
@@ -377,12 +379,14 @@ export const BuildForestGame = {
   },
 
   help() {
+    if (busy) return;
+    if (selectedBoardId !== null) highlight(area.querySelector(`.puzzle-tray-item[data-id="${selectedBoardId}"]`));
     if (mode === "pick") {
-      Speech.say("Выбери картинку, которую хочешь собрать!");
+      Speech.say("Выбери картинку!");
     } else if (selectedBoardId !== null) {
-      Speech.say("Теперь найди такой же кусочек справа.");
+      Speech.say("Теперь найди такой же кусочек.");
     } else {
-      Speech.say("Сначала нажми тусклый кусочек на картинке слева.");
+      Speech.say("Нажми на кусочек картинки.");
     }
   },
 
