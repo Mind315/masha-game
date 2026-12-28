@@ -1,16 +1,13 @@
-import { Speech } from "../speech.js";
-import { Audio } from "../audio.js";
-
-const ROUNDS_NEEDED = 5;
+import { SeaChoices, shuffle } from "./seaChoices.js";
 
 const COLORS = [
-  { id: "red", name: "красный", hex: "#e74c3c", plural: "красные" },
-  { id: "yellow", name: "жёлтый", hex: "#f1c40f", plural: "жёлтые" },
-  { id: "green", name: "зелёный", hex: "#27ae60", plural: "зелёные" },
-  { id: "blue", name: "синий", hex: "#2980b9", plural: "синие" },
-  { id: "orange", name: "оранжевый", hex: "#e67e22", plural: "оранжевые" },
-  { id: "purple", name: "фиолетовый", hex: "#8e44ad", plural: "фиолетовые" },
-  { id: "pink", name: "розовый", hex: "#ff6b9d", plural: "розовые" },
+  { name: "красный", hex: "#e74c3c" },
+  { name: "жёлтый", hex: "#ffda21" },
+  { name: "зелёный", hex: "#27ae60" },
+  { name: "синий", hex: "#2374df" },
+  { name: "оранжевый", hex: "#e67e22" },
+  { name: "фиолетовый", hex: "#8e44ad" },
+  { name: "розовый", hex: "#ff6b9d" },
 ];
 
 /** "с N якорями/якорем" */
@@ -22,176 +19,66 @@ const WITH_ANCHORS = {
   5: "с пятью якорями",
 };
 
-function pick(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
+const WHITE = { name: "белый", hex: "#fffefa" };
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function rand(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function boatSvg(hex, anchors) {
-  const cargo = Array.from({ length: anchors }, () => "⚓").join("");
-  return `
-    <svg class="sea-boat__svg" viewBox="0 0 160 120" aria-hidden="true">
-      <ellipse cx="80" cy="108" rx="54" ry="8" fill="rgba(255,255,255,0.35)"/>
-      <path d="M28 78 L132 78 L118 98 L42 98 Z" fill="${hex}" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
-      <rect x="76" y="28" width="6" height="50" fill="#6d4c41" stroke="#1a1a1a" stroke-width="2"/>
-      <path d="M82 30 L82 70 L118 70 Z" fill="#fff8e7" stroke="#1a1a1a" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="40" cy="70" r="5" fill="${hex}" stroke="#1a1a1a" stroke-width="2"/>
-      <circle cx="120" cy="70" r="5" fill="${hex}" stroke="#1a1a1a" stroke-width="2"/>
-    </svg>
-    <span class="sea-boat__cargo">${cargo}</span>
-  `;
-}
-
-let round = 0;
-let busy = false;
-let onComplete = null;
-let area = null;
-let task = null;
-let lastVoice = "";
-
-function startRound() {
-  busy = false;
-  const mode = round < 2 ? "color" : round < 4 ? "colorCount" : "collectColor";
-
-  let boats = [];
-  let instruction = "";
-
-  if (mode === "color") {
-    const targetColor = pick(COLORS);
-    const others = shuffle(COLORS.filter((c) => c.id !== targetColor.id)).slice(0, 3);
-    boats = shuffle([
-      { id: "t0", color: targetColor, anchors: rand(1, 3) },
-      ...others.map((c, i) => ({ id: `o${i}`, color: c, anchors: rand(1, 4) })),
-    ]);
-    task = { type: "color", color: targetColor, remaining: 1 };
-    instruction = `Найди ${targetColor.name} кораблик!`;
-  } else if (mode === "colorCount") {
-    const targetColor = pick(COLORS);
-    const anchors = rand(2, 4);
-    const otherColor = pick(COLORS.filter((c) => c.id !== targetColor.id));
-    boats = shuffle([
-      { id: "t0", color: targetColor, anchors },
-      { id: "d1", color: targetColor, anchors: anchors === 2 ? 4 : 2 },
-      { id: "d2", color: otherColor, anchors },
-      { id: "d3", color: pick(COLORS.filter((c) => c.id !== targetColor.id)), anchors: rand(1, 5) },
-      { id: "d4", color: pick(COLORS.filter((c) => c.id !== targetColor.id)), anchors: rand(1, 5) },
-    ]);
-    task = { type: "colorCount", color: targetColor, anchors, remaining: 1 };
-    instruction = `Найди ${targetColor.name} кораблик ${WITH_ANCHORS[anchors]}!`;
-  } else {
-    const targetColor = pick(COLORS);
-    const howMany = rand(2, 3);
-    for (let i = 0; i < howMany; i++) {
-      boats.push({ id: `t${i}`, color: targetColor, anchors: rand(1, 3) });
-    }
-    const others = shuffle(COLORS.filter((c) => c.id !== targetColor.id)).slice(0, 3);
-    others.forEach((c, i) => {
-      boats.push({ id: `o${i}`, color: c, anchors: rand(1, 4) });
-    });
-    boats = shuffle(boats);
-    task = { type: "collectColor", color: targetColor, remaining: howMany };
-    instruction = `Собери все ${targetColor.plural} кораблики!`;
+function makeRound(color, anchors, sail) {
+  const others = shuffle(COLORS.filter(c => c !== color && c !== sail));
+  if (!anchors) {
+    return [color, ...others.slice(0, 3)].map(c => ({ color: c, anchors: 0, sail: WHITE }));
   }
 
-  lastVoice = instruction;
-  document.getElementById("game-character").textContent = "⛵";
-  document.getElementById("game-instruction").textContent = instruction;
-
-  area.innerHTML = "";
-  const wrap = document.createElement("div");
-  wrap.className = "sea-boats";
-
-  const meta = document.createElement("p");
-  meta.className = "sea-boats__meta";
-  meta.textContent = `Раунд ${round + 1} из ${ROUNDS_NEEDED}`;
-  wrap.appendChild(meta);
-
-  const water = document.createElement("div");
-  water.className = "sea-boats__water";
-
-  boats.forEach((boat) => {
-    const btn = document.createElement("button");
-    btn.className = "sea-boat";
-    btn.type = "button";
-    btn.setAttribute("aria-label", `${boat.color.name}, якорей ${boat.anchors}`);
-    btn.innerHTML = boatSvg(boat.color.hex, boat.anchors);
-    btn.addEventListener("click", () => onPick(btn, boat));
-    water.appendChild(btn);
-  });
-
-  wrap.appendChild(water);
-  area.appendChild(wrap);
-  Speech.say(instruction);
+  const pool = sail === WHITE ? [1, 2, 3] : [1, 2, 3, 4, 5];
+  const otherCount = shuffle(pool.filter(n => n !== anchors))[0];
+  const [other, otherSail] = others;
+  const target = { color, anchors, sail };
+  // Each new clue must matter, even after the child has matched all other clues.
+  return [
+    target,
+    { ...target, color: other },
+    { ...target, anchors: otherCount },
+    sail === WHITE ? { ...target, color: other, anchors: otherCount } : { ...target, sail: otherSail },
+  ];
 }
 
-function isMatch(boat) {
-  if (task.type === "color") return boat.color.id === task.color.id;
-  if (task.type === "colorCount") {
-    return boat.color.id === task.color.id && boat.anchors === task.anchors;
-  }
-  return boat.color.id === task.color.id;
+function describe({color, anchors, sail}) {
+  const count = anchors ? " " + WITH_ANCHORS[anchors] : "";
+  const parts = [`Найди ${color.name} кораблик${count}!`];
+  if (sail !== WHITE) parts.push(`У него ${sail.name} парус!`);
+  return parts;
 }
 
-async function onPick(btn, boat) {
-  if (busy || btn.classList.contains("sea-boat--gone")) return;
-  Audio.click();
-
-  if (!isMatch(boat)) {
-    btn.classList.add("shake");
-    Audio.wrong();
-    Speech.say("Попробуй ещё раз.");
-    setTimeout(() => btn.classList.remove("shake"), 450);
-    return;
-  }
-
-  busy = true;
-  btn.classList.add("sea-boat--gone", "bounce");
-  Audio.correct();
-  task.remaining -= 1;
-
-  if (task.remaining <= 0) {
-    await Speech.say("Правильно! Молодец!");
-    round++;
-    if (round >= ROUNDS_NEEDED) {
-      setTimeout(() => onComplete?.(), 350);
-    } else {
-      setTimeout(() => startRound(), 550);
-    }
-  } else {
-    await Speech.say("Правильно! Молодец!");
-    busy = false;
-  }
+function boatSvg({color, anchors, sail}) {
+  const cargo = Array.from({length: anchors}, (_, i) => `
+    <g transform="translate(${110 + (i - (anchors - 1) / 2) * 39} 183)" fill="none" stroke="#163d60" stroke-width="3.8">
+      <circle cy="-12" r="4"/>
+      <path d="M0-8V14M-7-4H7M-14 3Q-12 12 0 14Q12 12 14 3M-14 3l-1 6m1-6 6 3M14 3l1 6m-1-6-6 3"/>
+    </g>`).join("");
+  return `<svg class="sea-boat__svg" viewBox="0 0 220 ${anchors ? 207 : 159}" aria-hidden="true"
+      stroke="#193957" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <ellipse cx="110" cy="145" rx="90" ry="9" stroke="none" fill="#85cee7"/>
+    <path d="M73 109V11" stroke-width="8"/>
+    <path d="M72 12L37 19 72 29Z" fill="#ffb940" stroke-width="3"/>
+    <path d="M83 11Q148 37 189 95H83Z" fill="${sail.hex}"/>
+    <path d="M94 29Q129 45 150 68" stroke="white" opacity=".42" stroke-width="7" fill="none"/>
+    <path d="M64 43L22 95H64Z" fill="${sail.hex}"/>
+    <path d="M9 105H211L183 143H37Z" fill="${color.hex}"/>
+    <path d="M32 113H185" stroke="white" opacity=".42" stroke-width="5"/>
+    <path d="M19 143q15 11 30 0t30 0 30 0 30 0 30 0 30 0" fill="none" stroke="#248ebf" stroke-width="5"/>
+    ${cargo}
+  </svg>`;
 }
 
-export const SeaBoatsGame = {
-  start(gameArea, completeCb) {
-    area = gameArea;
-    onComplete = completeCb;
-    round = 0;
-    busy = false;
-    startRound();
+export const SeaBoatsGame = new SeaChoices({
+  icon: "⛵",
+  buttonClass: "sea-boat",
+  milestones: [3, 6],
+  describe,
+  draw: boatSvg,
+  rounds() {
+    const colors = shuffle(COLORS);
+    colors.push(...shuffle(colors.slice(0, 6)).slice(0, 2));
+    const counts = [0, 0, 0, ...shuffle([1, 2, 3]), ...shuffle([3, 4, 5])];
+    const sails = shuffle(COLORS.filter(c => !colors.slice(6).includes(c)));
+    return colors.map((color, i) => makeRound(color, counts[i], i < 6 ? WHITE : sails[i - 6]));
   },
-
-  help() {
-    if (lastVoice) Speech.say(lastVoice);
-  },
-
-  destroy() {
-    busy = true;
-    task = null;
-    lastVoice = "";
-    if (area) area.innerHTML = "";
-  },
-};
+});

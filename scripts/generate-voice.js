@@ -208,7 +208,7 @@ function buildPhrases() {
     add(`Число ${word}! Правильно!`);
   });
 
-  // Sea boats — color / color+anchors / collect
+  // Sea boats — hull, anchors, then sail
   const boatColors = [
     { name: "красный", plural: "красные" },
     { name: "жёлтый", plural: "жёлтые" },
@@ -226,6 +226,8 @@ function buildPhrases() {
     5: "с пятью якорями",
   };
   boatColors.forEach((c) => {
+    add(`У него ${c.name} парус!`);
+    add(`У неё ${c.name} хвост!`);
     add(`Найди ${c.name} кораблик!`);
     add(`Собери все ${c.plural} кораблики!`);
     for (let n = 1; n <= 5; n++) {
