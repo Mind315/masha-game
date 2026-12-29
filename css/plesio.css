@@ -1,0 +1,48 @@
+.sea-map [data-game="plesio"] .game-spot__icon {height: min(13vmin,110px)}
+.sea-map [data-game="plesio"] svg {width:100%;height:100%;display:block}
+.ple-sea {
+  position:absolute; inset:24% 0 0;
+  background:linear-gradient(#97fff6 0%, #2fd0d9 6%, #0c9dcc 48%, #18509c);
+  overflow:hidden;border-top:4px solid #fff9;
+}
+.ple-rays {
+  position:absolute;inset:0;
+  background:repeating-linear-gradient(118deg,transparent 0 12%,#ffffff26 14% 17%,transparent 19% 23%);
+}
+.ple-sea i {
+  position:absolute;bottom:-6%;aspect-ratio:1;border:2px solid #fffa;border-radius:50%;
+  box-shadow:inset 3px 4px #fff5;animation:ple-rise 7s linear infinite;
+}
+.ple-sea .ple-floor {position:absolute;width:100%;height:42%;bottom:0}
+.plesio-world .rex-spot:before {display:none}
+.plesio-world .flipper {transform-origin:84% 21%;animation:ple-stroke 2.2s ease-in-out infinite}
+.plesio-world .flipper.far {animation-delay:-1.1s}
+.plesio-world .rex-actor:is(.swim,.run) .flipper {animation-duration:.78s}
+.plesio-world .rex-actor:is(.swim,.run) .flipper.far {animation-delay:-.39s}
+.plesio-world .rex-actor.swim {animation:ple-swim 1.8s ease-in-out}
+.plesio-world .rex-actor.dive {animation:ple-dive 1.8s ease-in-out}
+.plesio-world .rex-actor.run svg {animation:ple-float 1.8s infinite ease-in-out}
+.plesio-world[data-step=night] .rex-head {rotate:9deg}
+.plesio-world[data-step=night] .flipper {animation-duration:5s}
+.plesio-world[data-step=night] .rex-stars {height:23%}
+.plesio-world .rex-road {background:none;border:none;box-shadow:none}
+.plesio-world[data-step=trail] .ple-floor {height:12%}
+.plesio-world .rex-road [data-lane] {
+  background-image:radial-gradient(ellipse 4px 4px at 26% 64%,#ffffff66 80%,transparent),
+    radial-gradient(ellipse 8px 7px at 77% 21%,#ffffff44 80%,transparent);
+  background-size:32cqmin 100%;animation:ple-current 1.85s linear infinite;
+}
+.plesio-world .rex-road .current {background-color:#c9ffff45}
+.plesio-world .rex-target[data-item=fish] {
+  background:#fffad9;box-shadow:0 0 0 4px #ffba37,0 0 22px #fff69a;
+}
+.plesio-world .rex-target:not([data-item=fish]) svg {filter:drop-shadow(0 1px 3px #fff8)}
+.plesio-world .rex-target[data-item=jelly] svg {animation:ple-float 1.4s infinite ease-in-out}
+.plesio-world .rex-target[data-item=weed] svg {transform-origin:bottom;animation:ple-sway 1.8s infinite alternate}
+@keyframes ple-sway {from {rotate:-8deg} to {rotate:8deg}}
+@keyframes ple-rise {to {translate:3cqmin -80cqh}}
+@keyframes ple-current {to {background-position-x:-32cqmin}}
+@keyframes ple-stroke {0%,100% {rotate:-17deg} 50% {rotate:23deg}}
+@keyframes ple-float {50% {translate:0 -6%;rotate:3deg}}
+@keyframes ple-swim {25% {translate:-5cqw -4cqh;rotate:-6deg} 65% {translate:5cqw 0;rotate:4deg}}
+@keyframes ple-dive {28% {rotate:17deg} 48% {translate:0 15cqh;scale:.63} 75% {translate:0 -5cqh;rotate:-12deg}}

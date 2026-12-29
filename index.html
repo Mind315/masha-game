@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/chickenYard.css" />
   <link rel="stylesheet" href="css/hatchlings.css" />
   <link rel="stylesheet" href="css/rex.css" />
+  <link rel="stylesheet" href="css/plesio.css" />
   <link rel="stylesheet" href="css/paint.css" />
 </head>
 <body>
@@ -45,7 +46,7 @@
           <div class="progress-card__info">
             <span class="progress-card__label">Мой прогресс</span>
             <progress id="island-stars" aria-label="Собранные звёзды"></progress>
-            <span class="progress-card__count" id="island-count">0 / 92</span>
+            <span class="progress-card__count" id="island-count">0 / 93</span>
           </div>
         </div>
         <button class="btn-icon" id="btn-settings" title="Настройки" aria-label="Настройки">⚙️</button>
@@ -88,7 +89,7 @@
         <button class="location location--sea location--open" data-location="sea" id="loc-sea">
           <span class="location__icon">🌊</span>
           <span class="location__name">Море</span>
-          <span class="location__stars" id="sea-loc-stars">⭐ 0/7</span>
+          <span class="location__stars" id="sea-loc-stars">⭐ 0/8</span>
         </button>
 
         <button class="location location--space location--open" data-location="space" id="loc-space">
@@ -317,7 +318,7 @@
         </div>
         <div class="progress-mini">
           <img src="assets/avatar.svg" alt="" class="avatar avatar--sm" />
-          <span id="sea-stars-label">⭐ 0 / 7</span>
+          <span id="sea-stars-label">⭐ 0 / 8</span>
         </div>
       </header>
 
@@ -341,6 +342,11 @@
         <button class="game-spot sea-assembly" data-game="seaSubmarine" data-world="sea">
           <span class="game-spot__icon" aria-hidden="true"></span>
           <span class="game-spot__name">Подводная лодка</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot sea-assembly" data-game="plesio" data-world="sea">
+          <span class="game-spot__icon" aria-hidden="true"></span>
+          <span class="game-spot__name">Плезиозавр</span>
           <span class="game-spot__star"></span>
         </button>
         <button class="game-spot" data-game="seaBoats" data-world="sea">

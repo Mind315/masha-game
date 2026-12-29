@@ -102,8 +102,8 @@
 .sea-map .game-spot__icon { font-size: clamp(32px, 7vmin, 64px); }
 .sea-map .sea-assembly .game-spot__icon { width: min(90%, 23vmin); }
 .sea-map .game-spot__name { font-size: clamp(15px, 2.7vmin, 26px); }
-@media (min-width: 900px) {
-  .sea-map .game-spot:not(.sea-assembly) { width: 22%; }
+@media (min-width: 701px) {
+  .sea-map .game-spot { width: 22%; }
 }
 @media (max-width: 700px), (max-height: 580px) {
   .sea-map { padding: 3vmin; }

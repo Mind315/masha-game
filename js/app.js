@@ -33,7 +33,7 @@ import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 import { PicturePuzzle } from "./games/cow.js";
 import { ChickenYard } from "./games/chickenYard.js";
-import { RexGame } from "./games/rex.js";
+import { RexGame, PlesioGame } from "./games/rex.js";
 import { hatchlings } from "./games/hatchlings.js";
 import { TractorGame } from "./games/tractor.js";
 import { RocketAssemblyGame } from "./games/rocketAssembly.js";
@@ -50,6 +50,7 @@ const GAMES = {
   ...seaAssembly,
   chickenYard: ChickenYard,
   rex: RexGame,
+  plesio: PlesioGame,
   dinoKids: hatchlings(false),
   dragonKids: hatchlings(true),
   tractor: TractorGame,
@@ -488,6 +489,7 @@ function bindEvents() {
 
 export async function init() {
   document.querySelector('[data-game="nursery"] .game-spot__icon').innerHTML = Nursery.icon;
+  document.querySelector('[data-game="plesio"] .game-spot__icon').innerHTML = PlesioGame.icon;
   for (const [id, game] of Object.entries(seaAssembly)) {
     document.querySelector(`[data-game="${id}"] .game-spot__icon`).innerHTML = game.icon;
   }
