@@ -4,6 +4,7 @@ const DEFAULT_STATE = {
   farm: { farmTrain: false, farmLetterTrain: false },
   dinoSteps: {},
   puzzleDrafts: {},
+  art: {},
   forest: {
     counting: false,
     dragonCount: false,
@@ -53,6 +54,7 @@ export const Storage = {
         farm: { ...DEFAULT_STATE.farm, ...parsed.farm },
         dinoSteps: { ...parsed.dinoSteps },
         puzzleDrafts: { cow: parsed.cowDraft || null, ...parsed.puzzleDrafts },
+        art: { ...parsed.art },
         sea: { ...DEFAULT_STATE.sea, ...(parsed.sea || {}) },
         space: { ...DEFAULT_STATE.space, ...(parsed.space || {}) },
         settings: { ...DEFAULT_STATE.settings, ...parsed.settings },

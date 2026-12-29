@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/tractor.css" />
   <link rel="stylesheet" href="css/chickenYard.css" />
   <link rel="stylesheet" href="css/hatchlings.css" />
+  <link rel="stylesheet" href="css/paint.css" />
 </head>
 <body>
   <div id="app">
@@ -43,7 +44,7 @@
           <div class="progress-card__info">
             <span class="progress-card__label">Мой прогресс</span>
             <progress id="island-stars" aria-label="Собранные звёзды"></progress>
-            <span class="progress-card__count" id="island-count">0 / 48</span>
+            <span class="progress-card__count" id="island-count">0 / 91</span>
           </div>
         </div>
         <button class="btn-icon" id="btn-settings" title="Настройки" aria-label="Настройки">⚙️</button>
@@ -62,7 +63,7 @@
         <button class="location location--forest location--open" data-location="forest" id="loc-forest">
           <span class="location__icon">🌲</span>
           <span class="location__name">Лес</span>
-          <span class="location__stars" id="forest-loc-stars">⭐ 0/5</span>
+          <span class="location__stars" id="forest-loc-stars">⭐ 0/12</span>
         </button>
 
         <button class="location location--farm location--open" data-location="farm" id="loc-farm">
@@ -71,6 +72,11 @@
           <span class="location__stars" id="farm-loc-stars">⭐ 0/25</span>
         </button>
 
+        <button class="location location--art location--open" data-location="art" id="loc-art">
+          <span class="location__icon">🎨</span>
+          <span class="location__name">Рисунки</span>
+          <span class="location__stars" id="art-loc-stars">⭐ 0/40</span>
+        </button>
         <button class="location location--city location--locked" data-location="city" disabled>
           <span class="location__lock">🔒</span>
           <span class="location__icon">🏙️</span>
@@ -97,6 +103,16 @@
       </div>
     </section>
 
+    <section id="screen-art" class="screen" aria-label="Рисунки">
+      <header class="top-bar">
+        <button class="btn-back" id="art-back">← Назад</button>
+        <h2 id="art-title">Рисунки</h2>
+        <b id="art-stars-label" aria-live="polite"></b>
+        <button class="btn-icon" id="art-help" aria-label="Подсказка">💡</button>
+      </header>
+      <div id="art-content"></div>
+    </section>
+
     <!-- Карта леса -->
     <section id="screen-forest" class="screen">
       <header class="top-bar top-bar--forest">
@@ -107,7 +123,7 @@
         </div>
         <div class="progress-mini">
           <img src="assets/avatar.svg" alt="" class="avatar avatar--sm" />
-          <span id="forest-stars-label">⭐ 0 / 5</span>
+          <span id="forest-stars-label">⭐ 0 / 12</span>
         </div>
       </header>
 
@@ -428,7 +444,7 @@
       <header class="top-bar top-bar--game">
         <button class="btn-back" id="btn-back-world" aria-label="Назад">← Назад</button>
         <div class="progress-mini">
-          <span id="game-stars-label">⭐ 0 / 5</span>
+          <span id="game-stars-label">⭐ 0 / 12</span>
         </div>
         <button class="btn-icon" id="btn-help" title="Подсказка" aria-label="Подсказка">💡</button>
       </header>

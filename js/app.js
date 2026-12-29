@@ -1,6 +1,7 @@
 import { clearForest } from "./games/forest.js";
 import { Progress } from "./progress.js";
 import { Speech } from "./speech.js";
+import { openPaint } from "./games/paint.js";
 import { Audio } from "./audio.js";
 import { CountingGame } from "./games/counting.js";
 import { DragonCountGame } from "./games/dragonCount.js";
@@ -88,6 +89,7 @@ const GAMES = {
 };
 
 const WORLD_LABEL = {
+  art: "рисунков",
   farm: "фермы",
   forest: "леса",
   sea: "моря",
@@ -295,6 +297,7 @@ function fillParentsList() {
   addSection("Ферма", Progress.farmGames());
   addSection("Море", Progress.seaGames());
   addSection("Космос", Progress.spaceGames());
+  addSection("Рисунки", Progress.artGames());
   $("parents-total").textContent = `${Progress.islandStars()} / ${Progress.islandTotal()} игр`;
 }
 
@@ -323,6 +326,11 @@ function bindEvents() {
   document.querySelector(".yard-icon").innerHTML = ChickenYard.icon;
   document.querySelectorAll(".kids-icon").forEach(icon => {
     icon.innerHTML = GAMES[icon.parentElement.dataset.game].icon;
+  });
+  $("loc-art").addEventListener("click", () => {
+    Audio.whoosh();
+    showScreen("art");
+    openPaint(backToIsland, showConfetti);
   });
   $("loc-farm").addEventListener("mouseenter", () => Audio.click());
   $("loc-farm").addEventListener("click", () => {

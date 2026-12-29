@@ -1,4 +1,5 @@
 import { Storage } from "./storage.js";
+import { pictures } from "./games/paintPictures.js";
 import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 
@@ -56,6 +57,7 @@ const ACTIVE_SEA = SEA_GAMES.map((g) => g.id);
 const ACTIVE_SPACE = SPACE_GAMES.map((g) => g.id);
 
 const WORLD_OF = Object.fromEntries([
+  ...pictures.map(({ id }) => [id, "art"]),
   ...FARM_GAMES.map(({ id }) => [id, "farm"]),
   ...ACTIVE_FOREST.map((id) => [id, "forest"]),
   ...ACTIVE_SEA.map((id) => [id, "sea"]),
@@ -147,6 +149,16 @@ export const Progress = {
 
   farmGames() {
     return FARM_GAMES;
+  },
+
+  artGames() {
+    return pictures;
+  },
+
+  savePainting(id, fills, finished) {
+    state.art[id] = finished;
+    state.puzzleDrafts[id] = fills;
+    Storage.save(state);
   },
 
   savePuzzle(id, draft) {
