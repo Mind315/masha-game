@@ -33,6 +33,7 @@ import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 import { PicturePuzzle } from "./games/cow.js";
 import { ChickenYard } from "./games/chickenYard.js";
+import { RexGame } from "./games/rex.js";
 import { hatchlings } from "./games/hatchlings.js";
 import { TractorGame } from "./games/tractor.js";
 import { RocketAssemblyGame } from "./games/rocketAssembly.js";
@@ -48,6 +49,7 @@ let currentAlbum;
 const GAMES = {
   ...seaAssembly,
   chickenYard: ChickenYard,
+  rex: RexGame,
   dinoKids: hatchlings(false),
   dragonKids: hatchlings(true),
   tractor: TractorGame,

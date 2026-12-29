@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="css/tractor.css" />
   <link rel="stylesheet" href="css/chickenYard.css" />
   <link rel="stylesheet" href="css/hatchlings.css" />
+  <link rel="stylesheet" href="css/rex.css" />
   <link rel="stylesheet" href="css/paint.css" />
 </head>
 <body>
@@ -44,7 +45,7 @@
           <div class="progress-card__info">
             <span class="progress-card__label">Мой прогресс</span>
             <progress id="island-stars" aria-label="Собранные звёзды"></progress>
-            <span class="progress-card__count" id="island-count">0 / 91</span>
+            <span class="progress-card__count" id="island-count">0 / 92</span>
           </div>
         </div>
         <button class="btn-icon" id="btn-settings" title="Настройки" aria-label="Настройки">⚙️</button>
@@ -69,7 +70,7 @@
         <button class="location location--farm location--open" data-location="farm" id="loc-farm">
           <span class="location__icon">🚜</span>
           <span class="location__name">Ферма</span>
-          <span class="location__stars" id="farm-loc-stars">⭐ 0/25</span>
+          <span class="location__stars" id="farm-loc-stars">⭐ 0/26</span>
         </button>
 
         <button class="location location--art location--open" data-location="art" id="loc-art">
@@ -214,9 +215,15 @@
       <header class="top-bar top-bar--game">
         <button class="btn-back" id="btn-back-island-farm" aria-label="Назад">← Назад</button>
         <h2 class="farm-title">🚜 Ферма</h2>
-        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 25</span></div>
+        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 26</span></div>
       </header>
       <div class="farm-field">
+        <button class="game-spot" data-game="rex" data-world="farm">
+          <span class="kids-icon" aria-hidden="true"></span>
+          <span class="farm-symbols" aria-hidden="true">🥚 🥩 🌙</span>
+          <span class="game-spot__name">Малыш Рекс</span>
+          <span class="game-spot__star"></span>
+        </button>
         <button class="game-spot" data-game="chickenYard" data-world="farm" aria-label="Курочки и цыплята">
           <span class="yard-icon" aria-hidden="true"></span>
           <span class="farm-symbols" aria-hidden="true">🥚 🐣</span>

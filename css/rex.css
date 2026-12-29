@@ -1,0 +1,126 @@
+.rex-game {
+  position:relative; isolation:isolate; overflow:hidden; width:100%;height:100%;
+  container-type:size; user-select:none; -webkit-user-select:none; color:#614030;
+  touch-action:manipulation; background:linear-gradient(#64ceff,#c2f4ff 46%,#ffecb6 68%,#9cca54 68%);
+}
+.rex-game button {touch-action:manipulation;box-shadow:none;padding:0;min-width:0;min-height:0}
+.rex-game button:disabled {opacity:1;filter:none}
+.rex-game svg {display:block;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rex-game [hidden] {display:none}
+.rex-game .rex-valley {position:absolute;inset:0;overflow:hidden}
+.rex-sun,.rex-moon {position:absolute;top:6%;right:12%;width:17cqmin;aspect-ratio:1;transition:translate 1.8s}
+.rex-sun {border-radius:50%;background:#ffed93;box-shadow:0 0 0 2cqmin #fff6ad69,0 0 56px #fff3a6;transition:opacity 1.4s,translate 1.8s}
+.rex-moon {z-index:1;translate:0 -185%;filter:drop-shadow(0 0 17px #ffff9a)}
+.rex-night,.rex-stars {position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.65s}
+.rex-night {background:linear-gradient(#140e4e,#2d296fba 68%,#171940cf)}
+.rex-stars {height:42%;background:radial-gradient(circle,#fff 1.5px,transparent 2.5px) 0 0/14cqmin 15cqmin,radial-gradient(circle,#ffdc77 2px,transparent 3px) 4cqmin 3cqmin/25cqmin 14cqmin}
+.rex-cloud {position:absolute;left:8%;top:20%;width:30cqmin;height:6cqmin;border-radius:20cqmin;background:#fff}
+.rex-cloud:before,.rex-cloud:after {content:"";position:absolute;background:inherit;width:44%;aspect-ratio:1;border-radius:50%;bottom:0;left:14%}
+.rex-cloud:after {left:52%;width:31%}
+.rex-count {
+  position:absolute;z-index:4;left:50%;top:2%;transform:translateX(-50%);white-space:nowrap;
+  display:flex;align-items:center;gap:8px;font-size:clamp(18px,4.6cqmin,40px);font-weight:900;
+  background:#fffbee;border-radius:2em;padding:.1em .74em;box-shadow:0 4px #654c3c38;
+}
+.rex-count:empty {display:none}
+.rex-count svg {width:1.55em;height:1.55em}
+.rex-spot,.rex-game .rex-egg {
+  position:absolute;left:50%;top:44%;width:min(90cqw,76cqh);
+  aspect-ratio:620/480;translate:-50% -50%;z-index:2;
+}
+.rex-spot {visibility:hidden;pointer-events:none;transition:top .34s,left .42s}
+.rex-spot.born {visibility:visible}
+.rex-spot:before,.rex-game .rex-egg:before {
+  content:"";position:absolute;bottom:0;left:26%;width:54%;height:8%;
+  border-radius:50%;background:#24453742;filter:blur(2px)
+}
+.rex-game .rex-egg {width:min(77cqw,72cqh);aspect-ratio:1;top:53%;background:transparent}
+.rex-game .rex-egg:before {bottom:5%;left:18%;width:64%}
+.rex-egg svg {position:relative}
+.rex-crack {visibility:hidden}
+.rex-egg.broken {clip-path:polygon(0 0,52% 0,44% 34%,58% 53%,47% 65%,55% 100%,0 100%);animation:rex-crumble .82s forwards}
+.rex-egg.other {clip-path:polygon(100% 0,52% 0,44% 34%,58% 53%,47% 65%,55% 100%,100% 100%);--dir:1}
+.rex-actor {position:absolute;inset:0;transform-origin:50% 95%}
+[data-step=egg] .born .rex-actor {animation:rex-born .82s both}
+.rex-actor g {transform-box:fill-box;transform-origin:center}
+.rex-actor .rex-head {transform-origin:25% 80%;animation:rex-nod 3s ease-in-out infinite}
+.rex-actor .rex-eye {animation:rex-blink 4s infinite}
+.rex-lid {display:none}
+.rex-controls {
+  position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;
+  align-items:center;gap:2cqmin;padding:1.6cqmin;border-radius:5cqmin;background:#fff8df;
+  box-shadow:0 6px #c88d50,0 9px 16px #633f3a55;z-index:3
+}
+.rex-controls:empty {display:none}
+.rex-controls button {
+  position:relative;width:min(16cqw,15cqh);aspect-ratio:1;border-radius:28%;background:#ffdfa0;
+  box-shadow:inset 0 -4px #9959312e;display:grid;place-items:center
+}
+.rex-controls [data-color] {border-radius:50%;width:min(19cqw,15cqh);border:4px solid white;box-shadow:0 3px 6px #3e284b40}
+.rex-controls [data-move] {
+  display:flex;flex-direction:column;justify-content:center;aspect-ratio:1.4;
+  width:min(28cqw,22cqh);font-weight:900;font-size:clamp(13px,min(4cqw,3.8cqh),30px);color:inherit;
+}
+.rex-controls [data-move] span {font-size:1.57em;line-height:1.35}
+.rex-controls .tried {background:#a9eb82}
+.rex-controls .tried:after {position:absolute;top:0;right:5%;content:"✓";color:#087344}
+.rex-controls button:active {scale:.93}
+.rex-controls [data-food]:disabled {pointer-events:none}
+[data-step=bed] .rex-controls button {background:#4950a2}
+.rex-actor.jump {animation:rex-hop .9s 2}
+.rex-actor.run svg {animation:rex-stride .36s infinite}
+.rex-actor.run :is(.rex-far,.rex-near) {transform-origin:50% 12%;animation:rex-leg .36s infinite}
+.rex-actor.run .rex-far {animation-delay:-.18s}
+.rex-actor.dance {animation:rex-wiggle .6s 3}
+.rex-actor.dance .rex-head {animation:rex-nod .3s infinite}
+.rex-game[data-step=night] :is(.rex-night,.rex-stars) {opacity:1}
+[data-step=night] .rex-sun {translate:0 315%;opacity:0}
+[data-step=night] .rex-moon {translate:none}
+[data-step=night] .rex-eye {display:none}
+[data-step=night] .rex-lid {display:block}
+[data-step=night] .rex-spot {top:59%;filter:brightness(.79)}
+[data-step=night] .rex-actor {animation:rex-snooze 2.1s infinite ease-in-out}
+[data-step=night] .rex-head {animation:none;rotate:14deg}
+[data-step=night] .rex-torso {translate:0 12%}
+[data-step=night] :is(.rex-near,.rex-far) {transform-origin:center bottom;scale:1 .59}
+[data-step=night] .rex-actor:after {
+  content:"Z z z";color:white;font-size:9cqmin;font-weight:900;position:absolute;top:9%;right:8%;
+  animation:rex-dream 2s infinite;
+}
+[data-step=dawn] .rex-actor,[data-step=won] .rex-actor {animation:rex-hop .86s 1s 2}
+.rex-road {
+  position:absolute;top:29%;height:67%;width:100%;display:grid;grid-template-rows:repeat(3,1fr);
+  background:linear-gradient(#efb867,#ffda93);border-block:5px solid #d39247;
+  box-shadow:0 -8px #9dd842,0 8px #82bb30;
+}
+.rex-road [data-lane] {
+  border-radius:0;background:radial-gradient(ellipse 10px 4px at 30% 31%,#c0833938 95%,transparent),
+  radial-gradient(ellipse 14px 5px at 75% 82%,#ae692732 95%,transparent);background-size:27cqmin 100%;
+  animation:rex-ground 1s linear infinite;
+}
+.rex-road [data-lane]+[data-lane] {border-top:3px dashed #fff3cb99}
+.rex-road .current {background-color:#fff8c73d}
+[data-step=trail] .rex-spot {left:18%;width:min(33cqw,30cqh)}
+.rex-game .rex-target {
+  position:absolute;z-index:3;width:min(20cqw,19cqh);aspect-ratio:1;translate:-50% -50%;
+  border-radius:50%;background:none;filter:drop-shadow(0 4px 2px #754b3945)
+}
+.rex-game .rex-target[data-item=meat] {background:#fff7c0;box-shadow:0 0 0 4px #ffae36,0 0 20px #fffab9}
+.rex-game .rex-target.waiting:enabled {animation:rex-wait .8s infinite}
+.rex-actor.leap {animation:rex-hop 1.06s both;--lift:-22cqh}
+@keyframes rex-wait {50% {scale:1.1;filter:drop-shadow(0 0 6px white)}}
+@keyframes rex-ground {to {background-position-x:-27cqmin}}
+@keyframes rex-crumble {to {transform:translate(calc(var(--dir,-1)*80%),40%) rotate(calc(var(--dir,-1)*68deg));opacity:0}}
+@keyframes rex-born {from {scale:.24;opacity:.5} 65% {scale:1.08;translate:0 -12%}}
+@keyframes rex-nod {50% {rotate:4deg}}
+@keyframes rex-blink {0%,92%,98% {scale:1} 95% {scale:1 .06}}
+@keyframes rex-hop {0%,100% {translate:0 0;animation-timing-function:ease-out} 50% {translate:0 var(--lift,-13cqh);animation-timing-function:ease-in}}
+@keyframes rex-stride {50% {translate:0 -6%}}
+@keyframes rex-leg {0%,100% {rotate:-27deg} 50% {rotate:29deg}}
+@keyframes rex-wiggle {25% {rotate:12deg;translate:6% -5%} 75% {rotate:-12deg;translate:-6% -2%}}
+@keyframes rex-dream {from {translate:0 0;opacity:0} 35% {opacity:1} to {translate:12% -140%;opacity:0}}
+@keyframes rex-snooze {0%,100% {scale:1 .93} 50% {scale:1.02 .97}}
+@container (aspect-ratio < 1) {
+  .rex-game:not([data-step=trail],[data-step=night]) .rex-spot {top:49%}
+  .rex-game .rex-valley {height:83%;top:17%}
+}
