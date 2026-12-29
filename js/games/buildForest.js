@@ -131,6 +131,7 @@ let area = null;
 let currentPicture = null;
 let mode = "pick"; // pick | play
 let jigsaw = null;
+let gallery;
 
 function setPuzzleMode(on) {
   const layout = document.querySelector(".game-layout");
@@ -161,8 +162,8 @@ function showPicker() {
   const grid = document.createElement("div");
   grid.className = "puzzle-picker__grid";
 
-  [...jigsaws, ...PICTURES].forEach((pic) => {
-    const shaped = jigsaws.includes(pic);
+  gallery.forEach((pic) => {
+    const shaped = !PICTURES.includes(pic);
     const draft = shaped && Progress.getState().puzzleDrafts[pic.id];
     const count = pic.regions?.length || pic.cols * pic.rows;
     const btn = document.createElement("button");
@@ -385,7 +386,8 @@ function onTrayClick(id, btn) {
 }
 
 export const BuildForestGame = {
-  start(gameArea, completeCb) {
+  start(gameArea, completeCb, pictures = [...jigsaws, ...PICTURES]) {
+    gallery = pictures;
     area = gameArea;
     onComplete = completeCb;
     setPuzzleMode(true);

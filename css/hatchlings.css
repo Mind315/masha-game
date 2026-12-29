@@ -1,0 +1,85 @@
+.kids {
+  position: relative; isolation: isolate; height:100%; width:100%;
+  container-type:size; overflow:hidden; touch-action:none;
+  background:linear-gradient(#5bc9fa,#fffbba 58%);
+  display:flex; flex-direction:column; align-items:center;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
+}
+.kids.magic {background:linear-gradient(#8276e7,#ffcee8 56%)}
+.kids[data-stage=light] {background:linear-gradient(#1b2458,#895eb2 65%)}
+.kids-view {position:absolute; inset:0; width:100%; height:100%; z-index:-1}
+.kids-view.tall {display:none}
+@container (aspect-ratio < 1) {
+  .kids-view.tall {display:block}
+  .kids-view.wide {display:none}
+}
+.kids[data-stage=light] .kids-view {filter:brightness(.63)}
+.kids-track {
+  display:flex; align-items:center; gap:1.4vmin; margin:1.6cqh 0;
+  padding:.2em .6em; background:#fffdf1ed; border-radius:2em;
+  font-size:clamp(18px,4.7cqmin,42px); color:#594276; box-shadow:0 4px #3a41642b;
+}
+.kids-track span {opacity:.42}
+.kids-track .now {opacity:1; scale:1.2; background:#ffdf80; border-radius:50%}
+.kids-track .past {opacity:1; background:#a1ee99; border-radius:50%}
+.kids-track b {font-size:.84em}
+.kids-field {
+  display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:100%;
+  width:98%; flex:1; min-height:0; align-items:center;
+}
+.kids button {background:none; border:none; padding:0; touch-action:none; box-shadow:none; min-width:0; min-height:0; border-radius:25%}
+.kids button:disabled {opacity:1; cursor:default; filter:none}
+.kids button svg {width:100%; height:100%; display:block; pointer-events:none; overflow:visible}
+.kids-field button {
+  position:relative; height:100%; width:100%; container-type:size;
+  display:grid; place-items:center;
+}
+.kids-field button > svg {width:96%; height:76%; filter:drop-shadow(0 6px 3px #312c4a26)}
+.kids-field button:enabled > svg {animation:kids-idle 2.4s var(--delay) infinite ease-in-out}
+.kids-field button.happy > svg {animation:kids-jump .54s}
+.kids-field button span {position:absolute; display:grid; place-items:center; pointer-events:none}
+.kids[data-stage=dig] button:not(.found) > svg {visibility:hidden}
+.kids-sand {width:90%; height:86%; transition:translate .24s, scale .24s}
+.kids-heart {top:5%; right:12%; color:#fa4262; font-size:23cqmin; -webkit-text-stroke:2px white; animation:kids-jump .52s}
+.kids-jewel {width:36%; height:35%; top:37%}
+.kids-wish {
+  top:3%; left:6%; width:34cqmin; height:34cqmin;
+  background:#fff; border:3px solid #ffc13d; border-radius:50% 50% 50% 12%;
+  font-size:23cqmin; box-shadow:0 4px 8px #0002;
+}
+.kids-mud {width:80%; height:81%; top:12%}
+.kids-rain {top:0; width:50%; height:50%; animation:kids-rain 1s forwards}
+.kids-baby {width:56%; height:44%; right:1%; bottom:0; animation:kids-jump .5s}
+.kids-tray {
+  display:flex; flex-shrink:0; padding:1.3cqmin; gap:2.5cqmin;
+  background:#ffefc0; border-radius:5cqmin; margin:1cqh 0 3cqh; box-shadow:0 5px #bf783f;
+}
+.kids [hidden], .kids .kids-ghost[hidden] {display:none}
+.kids-tray button,.kids .kids-ghost {
+  width:min(20cqw,20cqh); height:min(20cqw,20cqh); background:#fffdf3;
+  font-size:min(13cqw,13cqh); display:grid; place-items:center; cursor:grab; line-height:1;
+}
+.kids-tray button.picked {outline:5px solid #f69a20; background:#ffdf77; transform:translateY(-5%)}
+.kids-tray button:disabled {visibility:hidden}
+.kids .kids-ghost {position:absolute; pointer-events:none; transform:translate(-50%,-55%); z-index:5; background:transparent; filter:drop-shadow(0 4px 6px #0004)}
+.kids-star {top:0; width:62%; height:49%; filter:drop-shadow(0 0 12px #fff46a); animation:kids-idle 1.3s infinite}
+.kids-flier {bottom:2%; width:98%; height:50%; transition:bottom .72s ease-out}
+.kids-field .rest .kids-star {visibility:hidden}
+.kids-field .flying .kids-flier {bottom:43%; animation:kids-idle 1.7s infinite}
+.kids[data-stage=light] button:not(.lit) .kids-star {filter:grayscale(.7) brightness(.53); animation:none}
+.kids-field .lit .kids-star {filter:drop-shadow(0 0 26px #ffea61) brightness(1.22)}
+.kids-field .lit .kids-flier::after {
+  content:""; position:absolute; width:17cqmin; height:17cqmin;
+  background:radial-gradient(#fff9a4 10%,#ffb829 52%,#ff7339 64%,transparent 71%);
+  left:9%; top:36%; animation:kids-spark .58s both;
+}
+@container (aspect-ratio < 1.32) {
+  .kids-field {grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr)}
+}
+@keyframes kids-idle {50% {translate:0 -3%; rotate:2deg}}
+@keyframes kids-jump {45% {translate:0 -12%; scale:1.07}}
+@keyframes kids-rain {70% {opacity:1} to {translate:0 44%;opacity:0}}
+@keyframes kids-spark {to {left:42%; top:-63%; opacity:0}}
+@media (prefers-reduced-motion:reduce) {
+  .kids * {animation-duration:.01s!important; animation-iteration-count:1!important;transition:none!important}
+}

@@ -14,6 +14,7 @@ import { PairsGame } from "./games/pairs.js";
 import { SequenceGame } from "./games/sequence.js";
 import { OddOneOutGame } from "./games/oddOneOut.js";
 import { BuildForestGame } from "./games/buildForest.js";
+import { seaPictures } from "./games/seaPictures.js";
 import { SeaBoatsGame } from "./games/seaBoats.js";
 import { Nursery } from "./games/nursery.js";
 import { SeaFishGame } from "./games/seaFish.js";
@@ -31,6 +32,7 @@ import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 import { PicturePuzzle } from "./games/cow.js";
 import { ChickenYard } from "./games/chickenYard.js";
+import { hatchlings } from "./games/hatchlings.js";
 import { TractorGame } from "./games/tractor.js";
 import { RocketAssemblyGame } from "./games/rocketAssembly.js";
 import { cowPieces, meadow } from "./games/cowPicture.js";
@@ -45,6 +47,8 @@ let currentAlbum;
 const GAMES = {
   ...seaAssembly,
   chickenYard: ChickenYard,
+  dinoKids: hatchlings(false),
+  dragonKids: hatchlings(true),
   tractor: TractorGame,
   rocketAssembly: RocketAssemblyGame,
   cow: new PicturePuzzle("cow", "Коровка", "коровку", "коровке", cowPieces, meadow),
@@ -71,6 +75,10 @@ const GAMES = {
   seaBoats: SeaBoatsGame,
   seaFish: SeaFishGame,
   nursery: Nursery,
+  seaPuzzles: {
+    ...BuildForestGame,
+    start: (area, complete) => BuildForestGame.start(area, complete, seaPictures),
+  },
   spaceRockets: SpaceRocketsGame,
   spaceConstellation: SpaceConstellationGame,
   spacePlanets: SpacePlanetsGame,
@@ -200,7 +208,8 @@ function startGame(gameId) {
   Audio.whoosh();
 
   currentWorld = Progress.worldOf(gameId);
-  $("screen-game").classList.toggle("forest-play", currentWorld === "forest");
+  $("screen-game").classList.toggle("forest-play", currentWorld === "forest" || gameId === "seaPuzzles");
+  $("screen-game").classList.toggle("sea-puzzles", gameId === "seaPuzzles");
   currentGame = game;
   showScreen("game");
   refreshUI();
@@ -312,6 +321,9 @@ function bindEvents() {
     openAlbum();
   });
   document.querySelector(".yard-icon").innerHTML = ChickenYard.icon;
+  document.querySelectorAll(".kids-icon").forEach(icon => {
+    icon.innerHTML = GAMES[icon.parentElement.dataset.game].icon;
+  });
   $("loc-farm").addEventListener("mouseenter", () => Audio.click());
   $("loc-farm").addEventListener("click", () => {
     Audio.whoosh();

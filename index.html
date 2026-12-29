@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="css/cow.css" />
   <link rel="stylesheet" href="css/tractor.css" />
   <link rel="stylesheet" href="css/chickenYard.css" />
+  <link rel="stylesheet" href="css/hatchlings.css" />
 </head>
 <body>
   <div id="app">
@@ -67,7 +68,7 @@
         <button class="location location--farm location--open" data-location="farm" id="loc-farm">
           <span class="location__icon">🚜</span>
           <span class="location__name">Ферма</span>
-          <span class="location__stars" id="farm-loc-stars">⭐ 0/23</span>
+          <span class="location__stars" id="farm-loc-stars">⭐ 0/25</span>
         </button>
 
         <button class="location location--city location--locked" data-location="city" disabled>
@@ -80,7 +81,7 @@
         <button class="location location--sea location--open" data-location="sea" id="loc-sea">
           <span class="location__icon">🌊</span>
           <span class="location__name">Море</span>
-          <span class="location__stars" id="sea-loc-stars">⭐ 0/6</span>
+          <span class="location__stars" id="sea-loc-stars">⭐ 0/7</span>
         </button>
 
         <button class="location location--space location--open" data-location="space" id="loc-space">
@@ -197,13 +198,25 @@
       <header class="top-bar top-bar--game">
         <button class="btn-back" id="btn-back-island-farm" aria-label="Назад">← Назад</button>
         <h2 class="farm-title">🚜 Ферма</h2>
-        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 23</span></div>
+        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 25</span></div>
       </header>
       <div class="farm-field">
         <button class="game-spot" data-game="chickenYard" data-world="farm" aria-label="Курочки и цыплята">
           <span class="yard-icon" aria-hidden="true"></span>
           <span class="farm-symbols" aria-hidden="true">🥚 🐣</span>
           <span class="game-spot__name">Цыплята</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="dinoKids" data-world="farm">
+          <span class="kids-icon" aria-hidden="true"></span>
+          <span class="farm-symbols" aria-hidden="true">🥚 🌿</span>
+          <span class="game-spot__name">Динозаврики</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="dragonKids" data-world="farm">
+          <span class="kids-icon" aria-hidden="true"></span>
+          <span class="farm-symbols" aria-hidden="true">💎 ⭐</span>
+          <span class="game-spot__name">Драконята</span>
           <span class="game-spot__star"></span>
         </button>
         <button class="game-spot" data-game="tractor" data-world="farm" aria-label="Синий трактор">
@@ -281,7 +294,7 @@
         </div>
         <div class="progress-mini">
           <img src="assets/avatar.svg" alt="" class="avatar avatar--sm" />
-          <span id="sea-stars-label">⭐ 0 / 6</span>
+          <span id="sea-stars-label">⭐ 0 / 7</span>
         </div>
       </header>
 
@@ -322,6 +335,12 @@
         <button class="game-spot" data-game="nursery" data-world="sea" aria-label="Подводный детский сад">
           <span class="game-spot__icon" aria-hidden="true"></span>
           <span class="game-spot__name">Детский сад</span>
+          <span class="game-spot__star"></span>
+        </button>
+
+        <button class="game-spot" data-game="seaPuzzles" data-world="sea">
+          <span class="game-spot__icon" aria-hidden="true">🧩</span>
+          <span class="game-spot__name">Пазлы</span>
           <span class="game-spot__star"></span>
         </button>
 

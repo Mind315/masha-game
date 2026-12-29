@@ -1,7 +1,7 @@
-/* Ten farm games, with the entire last row reachable on short screens. */
+/* Keep the last row reachable on short screens. */
 #screen-farm .farm-field {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(114px, 1fr));
   padding: 3cqh 2vw;
   gap: min(2.5cqh, 1.5vw);
@@ -37,7 +37,7 @@
 }
 #screen-farm .game-spot svg {width: 100%; height: 100%; min-height: 0}
 #screen-farm .game-spot .farm-symbols {font-size: clamp(14px, min(2.7vw, 6cqh), 40px)}
-#screen-farm .game-spot .game-spot__name {font-size: clamp(13px, min(2vw, 4.5cqh), 30px); line-height: 1.2}
+#screen-farm .game-spot .game-spot__name {font-size: clamp(11px, min(1.63vw, 4.5cqh), 30px); line-height: 1.2}
 #screen-farm :is(.game-spot__star,.album-count) {
   position: absolute;
   right: 4%;
@@ -49,7 +49,7 @@
 @media (orientation: portrait) {
   #screen-farm .farm-field {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(5, minmax(84px, 1fr));
+    grid-template-rows: repeat(6, minmax(84px, 1fr));
     gap: min(1.7vh, 12px) 3vw;
     padding: 10px 4vw 14px;
   }

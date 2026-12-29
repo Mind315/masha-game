@@ -3,14 +3,8 @@ import { drawing } from "./diplodocus.js";
 import { TractorGame } from "./tractor.js";
 import { RocketAssemblyGame } from "./rocketAssembly.js";
 
-const repeat = (n, fn) => Array.from({length: n}, (_, i) => fn(i)).join("");
-const group = (x,y,k,body,angle=0) =>
-  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${k})">${body}</g>`;
-const dot = (x,y,r,color) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`;
-const path = (d,fill) => `<path d="${d}" fill="${fill}"/>`;
-const line = (d,stroke,width) => `<path d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}"/>`;
-const rect = (x,y,w,h,fill,r=0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`;
-const shadow = (x,y,w) => `<ellipse cx="${x}" cy="${y}" rx="${w}" ry="25" fill="#192139" opacity=".18"/>`;
+import { repeat, group, dot, path, line, rect, shadow, makePictures } from "./jigsawArt.js";
+
 const cloud = path("M0 50Q-5 8 44 14Q76-42 130 10Q172-8 185 29Q221 17 232 50Z","#fffdf1");
 const flower = (color) => repeat(6,i=>group(0,0,1,dot(0,-14,10,color),60*i))+dot(0,0,10,"#ffc33d");
 const fern = repeat(7,i=>group(0,0,1,
@@ -125,8 +119,4 @@ const scenes = [
     dino(8,398,80,.48)+dino(3,27,269,.6)+group(743,502,.84,fern),foliage,369)],
 ];
 
-export const jigsaws = scenes.map(([title,cols,rows,render],index) => {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700"
-    viewBox="0 0 1000 700" stroke-linecap="round" stroke-linejoin="round">${render()}</svg>`;
-  return {id: "jigsaw-" + index, title, cols, rows, src: "data:image/svg+xml," + encodeURIComponent(svg)};
-});
+export const jigsaws = makePictures(scenes, "jigsaw");

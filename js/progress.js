@@ -19,6 +19,8 @@ const FOREST_GAMES = [
 
 const FARM_GAMES = [
   { id: "chickenYard", name: "Курочки и цыплята" },
+  { id: "dinoKids", name: "Динозаврики" },
+  { id: "dragonKids", name: "Драконята" },
   { id: "tractor", name: "Синий трактор" },
   { id: "cow", name: "Коровка. Пазл и раскраска" },
   { id: "catPuzzle", name: "Кошка. Пазл и раскраска" },
@@ -36,6 +38,7 @@ const SEA_GAMES = [
   { id: "seaBoats", name: "Кораблики" },
   { id: "seaFish", name: "Рыбки" },
   { id: "nursery", name: "Подводный детский сад" },
+  { id: "seaPuzzles", name: "Морские пазлы" },
 ];
 
 const SPACE_GAMES = [

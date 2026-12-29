@@ -1,3 +1,14 @@
+.forest-play.sea-puzzles {
+  --ink: #125575;
+  background:
+    radial-gradient(circle at 8% 28%, #ffffff66 1%, transparent 1.2%),
+    radial-gradient(circle at 92% 70%, #ffffff55 2%, transparent 2.2%),
+    repeating-linear-gradient(115deg, transparent 0 12%, #ffffff12 13% 17%, transparent 19% 23%),
+    linear-gradient(#a0f4ee, #41badf 50%, #1362a3);
+}
+@media (min-width: 701px), (orientation: landscape) {
+  .sea-puzzles .puzzle-picker__grid {grid-template-columns: repeat(3,minmax(0,1fr))}
+}
 .forest-play .puzzle-picker {align-items: flex-start; overscroll-behavior: contain}
 .forest-play .puzzle-picker__card {position: relative}
 .forest-play .puzzle-picker__thumb img {object-fit: contain; background: #e0f0eb}
