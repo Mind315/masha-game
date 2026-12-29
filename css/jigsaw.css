@@ -1,0 +1,128 @@
+.forest-play .puzzle-picker {align-items: flex-start; overscroll-behavior: contain}
+.forest-play .puzzle-picker__card {position: relative}
+.forest-play .puzzle-picker__thumb img {object-fit: contain; background: #e0f0eb}
+.forest-play .puzzle-picker__card .puzzle-picker__meta {display: block; font-size: clamp(12px,2.7cqh,17px)}
+.jigsaw-star {position: absolute; right: 6%; top: 5%; font-size: clamp(16px,3vw,30px)}
+.jigsaw {
+  container: jigsaw / size;
+  height: 100%;
+  width: 100%;
+  max-width: 1700px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.jigsaw-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  text-align: center;
+  color: #174e42;
+  font-size: clamp(14px,min(2.4cqw,5cqh),28px);
+  font-weight: 900;
+  line-height: 1.12;
+}
+.jigsaw-bar > * {
+  padding: .42em .68em;
+  background: #fffcef;
+  border-radius: 20px;
+}
+.jigsaw-bar button, .jigsaw-bar b {white-space: nowrap; font: inherit; color: inherit}
+.jigsaw-bar button {min-height: 40px; box-shadow: 0 3px #d5ab62}
+.jigsaw-bar b {background: #ffe083}
+.jigsaw-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 0;
+  gap: 1.5%;
+  container-type: size;
+}
+.jigsaw-board {
+  width: min(57cqw,138cqh);
+  aspect-ratio: 10 / 7;
+  max-height: 100%;
+  background: #fffef7;
+  border-radius: 10px;
+  box-shadow: 0 0 0 4px #fff9eb,0 6px 12px #174e4266;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.jigsaw-slot {
+  stroke: #396478;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+  fill: transparent;
+  cursor: pointer;
+}
+.jigsaw-slot:is(.chosen,.suggested,:focus-visible) {
+  fill: #ffda458f;
+  stroke: #bf6510;
+  stroke-width: 9;
+  outline: none;
+}
+.jigsaw-slot.near {fill: #85ec8a; stroke: #139243; stroke-width: 10}
+.jigsaw-slot.placed {
+  fill: url(#jigsaw-paint);
+  stroke: #183c5244;
+  cursor: default;
+  animation: jigsaw-in .22s;
+}
+.jigsaw.finished .jigsaw-board rect {opacity: 1}
+.jigsaw.finished .jigsaw-slot {visibility: hidden}
+.jigsaw-tray {
+  display: grid;
+  width: 41%;
+  height: 100%;
+  padding: clamp(4px,1vmin,12px);
+  background: #e4f6edeb;
+  border-radius: 18px;
+  gap: clamp(4px,.9vmin,12px);
+  grid-template-columns: repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows: repeat(var(--rows),minmax(0,1fr));
+}
+#game-area .jigsaw-tray button {
+  min-height: 0;
+  min-width: 0;
+  padding: 6%;
+  background: #fffef8;
+  box-shadow: 0 3px 4px #143f5226;
+  border-radius: 14%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.jigsaw-tray svg {width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none}
+#game-area .jigsaw-tray button.suggested {background: #ffea8d; outline: 4px solid #ffab20}
+.jigsaw-tray button:disabled {visibility: hidden}
+.jigsaw-tray .moving {opacity: .3}
+.jigsaw-ghost {
+  position: fixed;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  z-index: 999;
+  overflow: visible;
+  filter: drop-shadow(0 5px 5px #142c4f70);
+}
+.jigsaw.finished .jigsaw-tray {display: none}
+.jigsaw.finished .jigsaw-board {width: min(98cqw,138cqh); max-height: 98%}
+@container jigsaw (aspect-ratio < 1.15) {
+  .jigsaw-play {flex-direction: column; gap: 2%}
+  .jigsaw-board {width: min(98cqw,72cqh); max-height: 51%}
+  .jigsaw-tray {width: 100%; height: 46%}
+}
+@media (max-width: 600px) {
+  .forest-play .game-layout:has(.jigsaw) #game-area {padding: 8px 8px 12px}
+  .jigsaw-bar > * {padding: 6px}
+  .jigsaw-tray {border-radius: 10px}
+}
+@media (max-height: 510px) {
+  .forest-play .game-layout:has(.jigsaw) .game-prompt {display: none}
+  .forest-play .game-layout:has(.jigsaw) #game-area {padding: 5px 9px 10px}
+  .jigsaw-bar > * {padding: 5px 9px}
+  .jigsaw-bar button {min-height: 32px}
+}
+@keyframes jigsaw-in {from {opacity: .4} to {opacity: 1}}

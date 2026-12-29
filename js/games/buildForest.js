@@ -1,6 +1,9 @@
 import { highlight, clearForest, feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
+import { Progress } from "../progress.js";
+import { jigsaws } from "./jigsawPictures.js";
+import { startJigsaw } from "./jigsaw.js";
 
 const PICTURES = [
   { id: "dino2", src: "assets/puzzle/dino2.png", cols: 6, rows: 3, title: "Динозавры" },
@@ -127,6 +130,7 @@ let onComplete = null;
 let area = null;
 let currentPicture = null;
 let mode = "pick"; // pick | play
+let jigsaw = null;
 
 function setPuzzleMode(on) {
   const layout = document.querySelector(".game-layout");
@@ -134,6 +138,8 @@ function setPuzzleMode(on) {
 }
 
 function showPicker() {
+  jigsaw?.destroy();
+  jigsaw = null;
   clearForest();
   mode = "pick";
   currentPicture = null;
@@ -155,7 +161,10 @@ function showPicker() {
   const grid = document.createElement("div");
   grid.className = "puzzle-picker__grid";
 
-  PICTURES.forEach((pic) => {
+  [...jigsaws, ...PICTURES].forEach((pic) => {
+    const shaped = jigsaws.includes(pic);
+    const draft = shaped && Progress.getState().puzzleDrafts[pic.id];
+    const count = pic.regions?.length || pic.cols * pic.rows;
     const btn = document.createElement("button");
     btn.className = "puzzle-picker__card";
     btn.type = "button";
@@ -164,10 +173,15 @@ function showPicker() {
         <img src="${pic.src}" alt="${pic.title}" draggable="false" />
       </span>
       <span class="puzzle-picker__title">${pic.title}</span>
-      <span class="puzzle-picker__meta">${(pic.regions?.length || pic.cols * pic.rows)} частей</span>
+      <span class="puzzle-picker__meta">${draft?.placed ? draft.placed.length + " / " : ""}${count} ${count % 10 >= 2 && count % 10 <= 4 ? "части" : "частей"}</span>
+      ${draft?.done ? '<span class="jigsaw-star">⭐</span>' : ""}
     `;
     btn.addEventListener("click", () => {
       Audio.click();
+      if (shaped) {
+        jigsaw = startJigsaw(area, pic, showPicker, onComplete);
+        return;
+      }
       Speech.say(pic.title);
       startPuzzle(pic);
     });
@@ -379,6 +393,7 @@ export const BuildForestGame = {
   },
 
   help() {
+    if (jigsaw) return jigsaw.help();
     if (busy) return;
     if (selectedBoardId !== null) highlight(area.querySelector(`.puzzle-tray-item[data-id="${selectedBoardId}"]`));
     if (mode === "pick") {
@@ -391,6 +406,8 @@ export const BuildForestGame = {
   },
 
   destroy() {
+    jigsaw?.destroy();
+    jigsaw = null;
     busy = true;
     selectedBoardId = null;
     currentPicture = null;

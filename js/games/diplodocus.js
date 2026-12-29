@@ -2,7 +2,7 @@ import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 import { Progress } from "../progress.js";
 
-function drawing(figure, preview = false) {
+export function drawing(figure, preview = false) {
   const { points, colors: [light, dark, ink] } = figure;
   const segments = points.map(([, , curve], i) => {
     const [x, y] = points[(i + 1) % points.length];
