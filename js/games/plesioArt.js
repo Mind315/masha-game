@@ -7,7 +7,7 @@ const icon=body=>`<svg viewBox="0 0 160 160" aria-hidden="true" stroke-linecap="
 
 export function plesio(id) {
   const coat="url(#"+id+")";
-  const fin=(x,y,scale,far=false)=>group(x,y,scale,`<g class="flipper ${far?"far":"near"}">
+  const fin=(x,y,scale,far=false)=>group(x,y,scale,`<g class="flipper ${far?"far":"near"} ${x<300?"rear":"front"}">
     ${edge("M0 0C-66 3-114 83-114 109C-112 142 30 88 41 36Q44 10 0 0Z",far?dark:coat)}
     ${line("M-81 93Q-38 50 0 31",far?skin:"var(--glow)",9)}
   </g>`);
@@ -38,6 +38,16 @@ export function plesio(id) {
 
 const kelp=repeat(3,i=>group(80,141,.9,edge("M0 0Q-43-40-21-76Q-6-88-13-122Q13-137 19-101C29-60-8-50 13-9Z",["#63d858","#b0ec52","#26c489"][i],"#086855",6),i*30-30));
 export const seaItems={
+  urchin:icon(repeat(14,i=>group(80,80,1,path("M-12-36L0-77 12-36Z","#442169"),i*360/14))+
+    dot(80,80,52,"#492268")+dot(80,77,44,"#9951ba")+
+    repeat(2,i=>dot(60+i*40,72,14,"white")+dot(62+i*40,74,8,"#331853"))+
+    line("M70 95Q80 105 90 95","#401c65",6)),
+  crab:icon(repeat(2,i=>group(i*160,0,i?"-1 1":1,
+    line("M64 96Q21 92 27 48M61 110Q29 107 16 127M67 112Q45 125 43 141","#ac302a",12)+
+    edge("M27 67Q-6 55 18 17L31 42 46 20Q66 58 27 67Z","#ff6538","#a12726",5)))+
+    oval(80,98,54,38,"#a12726")+oval(80,98,49,32,"#ff693b")+
+    repeat(2,i=>dot(59+i*42,67,16,"white")+dot(59+i*42,69,9,"#361c40"))+
+    line("M66 100Q80 115 94 100","#852333",6)),
   fish:icon(edge("M103 79Q168 1 144 81Q164 153 103 91Z","#ff9c22","#994027")+
     edge("M48 51Q84-7 108 64L95 122Q57 157 47 106Z","#ff723c","#994027")+
     edge("M10 80Q36 11 109 64L126 81Q58 157 10 80Z","#ffb822","#994027")+

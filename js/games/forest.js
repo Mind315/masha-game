@@ -44,10 +44,10 @@ export function highlight(button) {
   later(() => button.classList.remove("forest-hint"), 1600);
 }
 
-export function fieldGrid(field, count) {
+export function fieldGrid(field, count, layout) {
   field.classList.add("forest-grid");
-  const cols = Math.min(count, Math.ceil(Math.sqrt(count * 1.65)));
-  const narrow = Math.ceil(Math.sqrt(count * .72));
+  const cols = layout?.cols ?? Math.min(count, Math.ceil(Math.sqrt(count * 1.65)));
+  const narrow = layout?.narrow ?? Math.ceil(Math.sqrt(count * .72));
   field.style.setProperty("--cols", cols);
   field.style.setProperty("--rows", Math.ceil(count / cols));
   field.style.setProperty("--narrow", narrow);

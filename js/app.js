@@ -33,7 +33,7 @@ import { dinosaurs } from "./games/dinosaurs.js";
 import { dragons } from "./games/dragons.js";
 import { PicturePuzzle } from "./games/cow.js";
 import { ChickenYard } from "./games/chickenYard.js";
-import { RexGame, PlesioGame } from "./games/rex.js";
+import { RexGame, PlesioGame, PteroGame } from "./games/rex.js";
 import { hatchlings } from "./games/hatchlings.js";
 import { TractorGame } from "./games/tractor.js";
 import { RocketAssemblyGame } from "./games/rocketAssembly.js";
@@ -50,6 +50,7 @@ const GAMES = {
   ...seaAssembly,
   chickenYard: ChickenYard,
   rex: RexGame,
+  ptero: PteroGame,
   plesio: PlesioGame,
   dinoKids: hatchlings(false),
   dragonKids: hatchlings(true),

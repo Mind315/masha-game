@@ -65,6 +65,14 @@ export const shell=icon(`<defs><radialGradient id="rex-shell" cx=".35" cy=".29" 
   line("M65 28Q51 33 42 54","white",5)+
   cracks.map(d=>'<g class="rex-crack">'+line(d,"#fff3d4",6)+line(d,"#633937",3.6)+'</g>').join(""));
 export const items = {
+  cactus: icon(line("M82 137V32M82 96Q28 100 28 54M82 74Q135 79 135 40","#145746",42)+
+    line("M82 137V32M82 96Q28 100 28 54M82 74Q135 79 135 40","#53bc51",29)+
+    line("M76 133V35M24 64V52M130 53V39","#bbef77",6)+
+    repeat(5,i=>group(80,24,1,dot(0,-12,10,"#fb4880"),i*72))+dot(80,24,9,"#ffe951")),
+  stump: icon(`<path d="M29 48H130Q126 106 151 133Q89 150 10 134Q34 101 29 48Z" fill="#ab562c" stroke="#652f23" stroke-width="7"/>`+
+    line("M48 77L39 119M81 93V134M109 73L118 108","#713420",9)+
+    oval(80,47,55,29,"#6b3223")+oval(80,47,48,22,"#ffd986")+
+    oval(80,47,31,14,"#d98a47")+oval(80,47,22,8,"#ffde88")),
   meat: icon(`<path d="M17 104C5 55 74 9 119 27C170 48 138 119 94 133Q32 155 17 104" fill="#ffb57d" stroke="#873642" stroke-width="7"/>`+
     path("M24 96C15 64 79 16 117 36C158 56 113 113 72 120Q32 127 24 96","#f34649")+
     line("M39 71Q61 46 92 44","#ff9c88",9)+oval(99,76,23,20,"#fff4d2")+dot(99,76,11,"#e98b6f")),

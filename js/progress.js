@@ -20,6 +20,7 @@ const FOREST_GAMES = [
 
 const FARM_GAMES = [
   { id: "rex", name: "Малыш Рекс" },
+  { id: "ptero", name: "Птеродактиль" },
   { id: "chickenYard", name: "Курочки и цыплята" },
   { id: "dinoKids", name: "Динозаврики" },
   { id: "dragonKids", name: "Драконята" },

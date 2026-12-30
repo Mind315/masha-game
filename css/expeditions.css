@@ -1,0 +1,117 @@
+.rex-game[data-step=egg] .rex-controls {
+  bottom:2%;padding:0;background:none;box-shadow:none;
+}
+.rex-game .rex-skip {font-size:clamp(14px,4cqmin,26px);padding:.5em .72em}
+@container (height < 400px) {
+  .rex-game[data-step=egg] .rex-egg {top:48%;width:min(65cqh,77cqw)}
+}
+.rex-world[data-step=mountains][data-level="7"] {
+  --sky:#73d8cb;--rock:#735779;--turf:#c2f597;--rim:#64974e;--peak:#668993;
+}
+.rex-world[data-step=mountains][data-level="8"] {
+  --sky:#ef7a68;--rock:#6a4053;--turf:#ffc55a;--rim:#cb6142;--peak:#884550;--pine:#453750;
+}
+.rex-world[data-step=mountains][data-level="9"] {
+  --sky:#b28bf6;--rock:#785341;--turf:#ffea74;--rim:#dd8e22;--peak:#775786;--pine:#48487c;
+}
+[data-step=mountains]:is([data-level="8"],[data-level="9"]) .ridge:before {
+  content:"";position:absolute;inset:73% 0 0;background:repeating-linear-gradient(165deg,#ffc53b 0 3%,#fa6033 5% 13%,#ef3833 15% 23%);
+  z-index:1;box-shadow:0 -1cqh 3cqh #ff9a48;
+}
+.ridge-path {z-index:1}
+.ridge-arch,.ridge-spring {
+  position:absolute;display:grid;place-items:center;line-height:1;font-size:min(6cqh,8cqw);font-weight:900;color:#fff;
+}
+.ridge-arch {
+  bottom:calc(100% + var(--tile)*.93);left:3%;width:94%;height:min(9cqh,12cqw);background:var(--rock);
+  box-shadow:inset 0 1.4cqh #ffffff36,0 .9cqh #432f46;border-radius:22% 30% 16% 25%;
+  border:3px solid #553858;
+}
+.ridge-spring {
+  width:60%;left:20%;top:0;background:#058fa7;border-radius:1cqh;
+  border-block:.7cqh solid #8cf6ff;box-shadow:0 1cqh #18587d;
+}
+.ptero-world {background:linear-gradient(#69c9ff,#fff6c8)}
+.ptero-sky {position:absolute;inset:0;overflow:hidden}
+.ptero-sky>svg {position:absolute;bottom:0;height:46%}
+.ptero-sky span {position:absolute;width:24cqmin;animation:sky-drift 28s infinite linear}
+.ptero-world .rex-spot:before {display:none}
+.ptero-wing {transform-origin:98% 90%;animation:wing-beat 1.6s ease-in-out infinite}
+.ptero-world .ptero-wing.back {transform-origin:96% 90%;animation-delay:-.12s}
+.ptero-world :is(.run,.fly) .ptero-wing {animation-duration:.78s}
+.ptero-world .rex-actor.run svg {animation:air-glide 1.56s ease-in-out infinite}
+.ptero-world .rex-actor.fly {animation:wing-rise .9s 2}
+.ptero-world .rex-actor.spin {animation:wing-spin 1.65s ease-in-out}
+.ptero-world[data-step=night] .ptero-wing {animation:none;rotate:-20deg;scale:.63}
+.ptero-world .rex-road {background:#9cdff960;box-shadow:none;border-block:3px solid #fff9}
+.ptero-world .rex-road [data-lane] {
+  background-image:radial-gradient(ellipse 4cqh .6cqh at 72% 75%,#ffffffa1 60%,transparent);
+  background-size:44cqmin 100%;animation:sky-wind 1.5s linear infinite;
+}
+.ptero-world .rex-target[data-item=star] {background:#fffad5;box-shadow:0 0 15px #ffd147}
+.ptero-world .rex-target svg {animation:air-glide 2s infinite}
+@keyframes wing-beat {
+  0%,100% {rotate:9deg;scale:1 1}
+  47% {rotate:-27deg;scale:.94 .65}
+}
+@keyframes air-glide {50% {translate:0 -7%;rotate:-4deg}}
+@keyframes wing-rise {50% {translate:0 -12cqh;rotate:-8deg}}
+@keyframes wing-spin {to {rotate:360deg}}
+@keyframes sky-drift {from {translate:110cqw 0} to {translate:-120cqw 0}}
+@keyframes sky-wind {to {background-position-x:-44cqmin}}
+.rex-game[data-step=navigate] {
+  --anchor:17cqw;--spacing:min(29cqw,35cqh);--floor:68cqh;--row-gap:14cqh;
+}
+[data-step=navigate] .rex-spot {
+  width:min(30cqw,18cqh);left:var(--anchor);top:calc(var(--floor) - var(--height)*var(--row-gap));
+  transition:none;
+}
+[data-step=navigate] .ple-sea {top:14%}
+[data-step=navigate] .ple-floor {height:19%}
+[data-step=navigate] .ptero-sky>svg {height:24%}
+[data-step=navigate][data-level="5"] {background:linear-gradient(#f7969e,#ffe775)}
+[data-step=navigate][data-level="6"] {background:linear-gradient(#9c90ff,#ffcef0)}
+[data-step=navigate][data-level="7"] {background:linear-gradient(#39bdc9,#fffcba)}
+[data-step=navigate][data-level="8"] {background:linear-gradient(#7160c8,#ffb778)}
+[data-step=navigate][data-level="9"] {background:linear-gradient(#5f88d6,#edceff)}
+.plesio-world[data-step=navigate]:is([data-level="6"],[data-level="7"],[data-level="8"],[data-level="9"]) .ple-sea {background:linear-gradient(#43d6df,#215d97,#352564)}
+.passage {position:absolute;inset:0;transform:translateX(calc(var(--shift)*var(--spacing)));pointer-events:none}
+.passage-column {position:absolute;top:0;left:calc(var(--anchor) + var(--column)*var(--spacing))}
+.passage-column>div,.passage-flow {
+  position:absolute;top:calc(var(--floor) - var(--row)*var(--row-gap));
+  width:min(17cqw,11cqh);aspect-ratio:1;translate:-50% -50%;
+}
+.passage-goal {background:#fffada;border-radius:50%;box-shadow:0 0 0 3px #f99429}
+.passage-column.next .passage-goal {
+  animation:passage-pulse 1.4s infinite;outline:.6cqmin solid white;outline-offset:3px;
+  filter:drop-shadow(0 0 7px #ffcd36);
+}
+.passage-column:not(.next) {opacity:.55}
+.passage-column .passage-avoid {width:min(14cqw,9cqh);filter:drop-shadow(0 3px 4px #33285d55)}
+.passage-flow {
+  font-size:min(10cqh,15cqw);font-weight:900;color:white;text-shadow:0 1px 5px #003296;
+  background:#158cff;border-radius:50%;display:grid;place-items:center;line-height:1;
+}
+.passage-column .passage-wall {
+  background:linear-gradient(175deg,#e5f6ff 20%,transparent 21%),linear-gradient(113deg,#799bc4 50%,#435780 51%);
+  height:24cqh;width:min(22cqw,23cqh);translate:-50% -23%;
+  clip-path:polygon(0 100%,8% 55%,23% 64%,47% 0,68% 50%,79% 32%,100% 100%);
+}
+.plesio-world .passage-column .passage-wall {
+  background:linear-gradient(112deg,#ff9776 45%,#dc4e73 46%);height:26cqh;
+  clip-path:polygon(0 100%,26% 58%,7% 41%,5% 13%,20% 12%,23% 34%,41% 42%,37% 3%,54% 0,57% 33%,77% 23%,77% 8%,91% 9%,93% 30%,62% 50%,69% 63%,90% 44%,100% 50%,82% 76%,100% 100%);
+}
+@keyframes passage-pulse {50% {scale:1.1;box-shadow:0 0 0 5px #ffbf3e,0 0 30px #fff485}}
+[data-step=navigate] .rex-controls {gap:3cqmin;padding:1.3cqmin;bottom:3%}
+[data-step=navigate] .rex-controls button {
+  width:min(24cqw,16cqh);min-width:44px;background:#158ceb;border-radius:28%;border:3px solid white;
+}
+[data-step=navigate] .rex-controls button svg {width:75%;height:75%}
+[data-dir="-1"] svg {rotate:90deg}
+[data-dir="1"] svg {rotate:-90deg}
+[data-step=navigate] .rex-controls [data-dir="0"] {background:#ee9234}
+.arrived .passage:after {
+  content:"🌈";position:absolute;left:56%;top:45%;font-size:35cqmin;translate:-50% -50%;
+  animation:air-glide 1.4s infinite;
+}
+.plesio-world.arrived .passage:after {content:"💎";filter:drop-shadow(0 0 3cqmin gold)}

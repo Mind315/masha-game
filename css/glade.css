@@ -218,9 +218,20 @@
   --columns: 5;
   --card: min(17.6cqw,39cqh,230px);
 }
-.forest-play .memory-grid {--columns: 4; --card: min(22cqw,44cqh,245px)}
-.forest-play .memory-grid--2 {--columns: 2; --card: min(45cqw,44cqh,245px)}
-.forest-play .memory-grid--3 {--columns: 3; --card: min(30cqw,44cqh,245px)}
+.forest-play .memory-grid {
+  --columns: 4;
+  --rows: 2;
+  --gap: clamp(6px,1.6cqmin,18px);
+  --card: min(calc((99cqw + var(--gap)) / var(--columns) - var(--gap)),
+              calc((99cqh + var(--gap)) / var(--rows) - var(--gap)),245px);
+}
+.forest-play .memory-grid[data-pairs="2"] {--columns: 2}
+.forest-play .memory-grid[data-pairs="3"] {--columns: 3}
+.forest-play .memory-grid[data-pairs="5"] {--columns: 5}
+.forest-play .memory-grid[data-pairs="6"] {--rows: 3}
+.forest-play .memory-grid[data-pairs="8"] {--rows: 4}
+.forest-play .memory-grid[data-pairs="10"] {--columns: 5; --rows: 4}
+.forest-play .memory-card__face svg {display:block;width:1em;height:1em}
 .forest-play :is(.memory-card,.pairs-card) {
   width: var(--card);
   height: var(--card);
@@ -247,7 +258,15 @@
   .forest-play .odd-item {--side: min(30cqw,37cqh,220px)}
   .forest-play .pairs-grid {--columns: 3; --card: min(30cqw,19.5cqh,200px)}
   .forest-play .pairs-card:last-child {grid-column: 2}
-  .forest-play .memory-grid--4 {--columns: 2; --card: min(43cqw,22cqh,200px)}
+  .forest-play .memory-grid[data-pairs="4"] {--columns: 2; --rows: 4}
+  .forest-play .memory-grid[data-pairs="5"] {--columns: 2; --rows: 5}
+  .forest-play .memory-grid[data-pairs="6"] {--columns: 3; --rows: 4}
+  .forest-play .memory-grid[data-pairs="10"] {--columns: 4; --rows: 5}
+}
+@container (aspect-ratio > 2.3) {
+  .forest-play .memory-grid[data-pairs="6"] {--columns: 6; --rows: 2}
+  .forest-play .memory-grid[data-pairs="8"] {--columns: 8; --rows: 2}
+  .forest-play .memory-grid[data-pairs="10"] {--columns: 7; --rows: 3}
 }
 @container (height < 350px) {
   .forest-play .sequence-label {display: none}
@@ -356,8 +375,31 @@
 .forest-play :is(.search-item,.counting-item,.search-target-chip) svg {width: 1em; height: 1em}
 .forest-play .forest-grid button:disabled {opacity: 0; scale: .35; pointer-events: none}
 .forest-play .forest-grid .search-item--found {opacity: .45; scale: .7}
-.forest-play .search-target-chip {opacity: 1}
-.forest-play .search-target-chip--done {opacity: .3}
+.forest-play .search-targets {
+  font-size:clamp(23px,min(9.5cqw,9cqh),56px);
+  gap:min(1.6cqmin,1.3cqw);
+  padding:4px 8px;
+  flex-wrap:nowrap;
+}
+.forest-play .search-target-chip {
+  opacity:1;
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-width:min(40px,14cqw);
+  min-height:40px;
+}
+@container (aspect-ratio > 2.3) {
+  .forest-play .search-scene .forest-grid:has(> :nth-child(24)) {
+    --cols:8 !important;
+    --rows:3 !important;
+  }
+}
+.forest-play .search-target-chip--done {opacity:.55}
+.forest-play .search-target-chip--done::after {
+  content:"✓";position:absolute;right:-6%;bottom:0;background:#087346;
+  color:white;line-height:1.3;width:1.3em;border-radius:50%;font-size:.52em;
+}
 @media (hover: hover) {
   .forest-play .forest-grid button:enabled:hover {transform: none; background-color: #fff7bc}
 }

@@ -2,18 +2,9 @@ import { feedback, later } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
-const SYMBOLS = ["🐰", "🍎", "🦊", "🌸", "🍄", "🐿️", "🦔", "🦋", "🌳", "⭐", "🐻", "🐝"];
+import { objects, shuffle } from "./forestObjects.js";
 
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-const PAIR_COUNTS = [2, 3, 4]; // 4, 6, 8 cards
+const PAIR_COUNTS = [2, 3, 4, 5, 6, 8, 10];
 
 let level = 0;
 let onComplete = null;
@@ -24,10 +15,10 @@ let matched = 0;
 let totalPairs = 0;
 let revealing = false;
 
-function colsFor(pairs) {
-  if (pairs <= 2) return 2;
-  if (pairs <= 3) return 3;
-  return 4;
+function prompt(text) {
+  document.getElementById("game-instruction").textContent =
+    `${level+1}/${PAIR_COUNTS.length} · ${text}`;
+  Speech.say(text);
 }
 
 function startLevel() {
@@ -37,26 +28,27 @@ function startLevel() {
   flipped = [];
   busy = false;
 
-  const chosen = shuffle(SYMBOLS).slice(0, pairs);
+  const chosen = shuffle(objects).slice(0, pairs);
   const cards = shuffle([...chosen, ...chosen]);
 
   document.getElementById("game-character").textContent = "🦉";
-  document.getElementById("game-instruction").textContent = "Найди одинаковые картинки!";
 
   area.innerHTML = "";
   area.style.position = "relative";
 
   const grid = document.createElement("div");
-  grid.className = `memory-grid memory-grid--${colsFor(pairs)}`;
+  grid.className = "memory-grid";
+  grid.dataset.pairs = pairs;
 
   cards.forEach((symbol, idx) => {
     const card = document.createElement("button");
     card.className = "memory-card";
-    card.dataset.symbol = symbol;
+    card.dataset.symbol = symbol.id;
+    card.setAttribute("aria-label", `Карточка ${idx+1}`);
     card.dataset.idx = String(idx);
     card.innerHTML = `
       <span class="memory-card__back">?</span>
-      <span class="memory-card__face">${symbol}</span>
+      <span class="memory-card__face">${symbol.emoji}</span>
     `;
     card.addEventListener("click", () => onCardClick(card));
     grid.appendChild(card);
@@ -64,22 +56,19 @@ function startLevel() {
 
   area.appendChild(grid);
 
-  // Preview phase
-  revealing = true;
-  document.getElementById("game-instruction").textContent = "Запомни картинки!";
-  grid.querySelectorAll(".memory-card").forEach((c) => c.classList.add("memory-card--flipped"));
-  Speech.say("Запомни картинки!");
+  preview(2000 + pairs * 450);
+}
 
+function preview(duration) {
+  revealing = true;
+  const hidden = area.querySelectorAll(".memory-card:not(.memory-card--flipped,.memory-card--matched)");
+  hidden.forEach(card => card.classList.add("memory-card--flipped"));
+  prompt("Запомни картинки!");
   later(() => {
-    grid.querySelectorAll(".memory-card").forEach((c) => {
-      if (!c.classList.contains("memory-card--matched")) {
-        c.classList.remove("memory-card--flipped");
-      }
-    });
+    hidden.forEach(card => card.classList.remove("memory-card--flipped"));
     revealing = false;
-    document.getElementById("game-instruction").textContent = "Найди одинаковые картинки!";
-    Speech.say("Найди одинаковые картинки!");
-  }, 2000 + pairs * 450);
+    prompt("Найди одинаковые картинки!");
+  }, duration);
 }
 
 function onCardClick(card) {
@@ -134,7 +123,7 @@ export const MemoryGame = {
 
   help() {
     if (busy) return;
-    Speech.say(document.getElementById("game-instruction").textContent);
+    if (!revealing) preview(2200);
   },
 
   destroy() {

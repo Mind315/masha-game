@@ -68,9 +68,13 @@
 .rex-controls [data-food]:disabled {pointer-events:none}
 [data-step=bed] .rex-controls button {background:#4950a2}
 .rex-actor.jump {animation:rex-hop .9s 2}
-.rex-actor.run svg {animation:rex-stride .36s infinite}
-.rex-actor.run :is(.rex-far,.rex-near) {transform-origin:50% 12%;animation:rex-leg .36s infinite}
-.rex-actor.run .rex-far {animation-delay:-.18s}
+.rex-world .rex-actor.run svg {animation:rex-stride .25s ease-in-out infinite}
+.rex-world .rex-actor.run .rex-head {animation:rex-balance .5s ease-in-out infinite}
+.rex-actor.run :is(.rex-far,.rex-near) {transform-origin:40% 24%;animation:rex-leg .5s linear infinite}
+.rex-actor.run .rex-far {animation-delay:-.25s}
+.rex-actor.run.leap :is(.rex-far,.rex-near) {animation:none;rotate:36deg;translate:0 -4%}
+.rex-actor.run.leap .rex-far {rotate:-19deg}
+.rex-spot:has(.leap):before {scale:.65;opacity:.5}
 .rex-actor.dance {animation:rex-wiggle .6s 3}
 .rex-actor.dance .rex-head {animation:rex-nod .3s infinite}
 .rex-game[data-step=night] :is(.rex-night,.rex-stars) {opacity:1}
@@ -88,8 +92,12 @@
   animation:rex-dream 2s infinite;
 }
 [data-step=dawn] .rex-actor,[data-step=won] .rex-actor {animation:rex-hop .86s 1s 2}
+[data-step=between] .rex-actor {animation:rex-wiggle .6s 3}
+.rex-game {--road-top:29%;--road-height:calc(96% - var(--road-top))}
+.rex-game[data-level="2"] {--road-top:23%}
+.rex-game[data-level="3"] {--road-top:19%}
 .rex-road {
-  position:absolute;top:29%;height:67%;width:100%;display:grid;grid-template-rows:repeat(3,1fr);
+  position:absolute;top:var(--road-top);height:var(--road-height);width:100%;display:grid;grid-template-rows:repeat(var(--lanes,3),1fr);
   background:linear-gradient(#efb867,#ffda93);border-block:5px solid #d39247;
   box-shadow:0 -8px #9dd842,0 8px #82bb30;
 }
@@ -100,14 +108,22 @@
 }
 .rex-road [data-lane]+[data-lane] {border-top:3px dashed #fff3cb99}
 .rex-road .current {background-color:#fff8c73d}
-[data-step=trail] .rex-spot {left:18%;width:min(33cqw,30cqh)}
+[data-step=trail] .rex-spot {left:18%;width:min(33cqw,calc(92cqh / var(--lanes)));transition:top .36s cubic-bezier(.3,.06,.24,1), left .4s}
+[data-step=trail] .rex-spot:after {
+  content:"";position:absolute;left:5%;top:67%;width:7%;aspect-ratio:1;border-radius:50%;
+  background:#ffeabe;box-shadow:-1.6cqmin 1.7cqmin #fff1c4;animation:rex-trace .56s ease-out infinite;
+}
+[data-step=trail] .rex-spot:has(.leap):after {visibility:hidden}
 .rex-game .rex-target {
-  position:absolute;z-index:3;width:min(20cqw,19cqh);aspect-ratio:1;translate:-50% -50%;
+  position:absolute;z-index:3;width:max(40px,min(20cqw,calc(60cqh / var(--lanes))));aspect-ratio:1;translate:-50% -50%;
   border-radius:50%;background:none;filter:drop-shadow(0 4px 2px #754b3945)
 }
 .rex-game .rex-target[data-item=meat] {background:#fff7c0;box-shadow:0 0 0 4px #ffae36,0 0 20px #fffab9}
 .rex-game .rex-target.waiting:enabled {animation:rex-wait .8s infinite}
-.rex-actor.leap {animation:rex-hop 1.06s both;--lift:-22cqh}
+.rex-actor.leap {translate:0 calc(-1 * var(--arc) * min(68cqh / var(--lanes), 40cqw))}
+@container (height < 400px) {
+  .rex-target::before {content:"";position:absolute;inset:-3px -9px}
+}
 @keyframes rex-wait {50% {scale:1.1;filter:drop-shadow(0 0 6px white)}}
 @keyframes rex-ground {to {background-position-x:-27cqmin}}
 @keyframes rex-crumble {to {transform:translate(calc(var(--dir,-1)*80%),40%) rotate(calc(var(--dir,-1)*68deg));opacity:0}}
@@ -115,8 +131,17 @@
 @keyframes rex-nod {50% {rotate:4deg}}
 @keyframes rex-blink {0%,92%,98% {scale:1} 95% {scale:1 .06}}
 @keyframes rex-hop {0%,100% {translate:0 0;animation-timing-function:ease-out} 50% {translate:0 var(--lift,-13cqh);animation-timing-function:ease-in}}
-@keyframes rex-stride {50% {translate:0 -6%}}
-@keyframes rex-leg {0%,100% {rotate:-27deg} 50% {rotate:29deg}}
+@keyframes rex-trace {from {scale:.45;opacity:.9} to {translate:-350% -170%;opacity:0}}
+@keyframes rex-stride {0%,100% {translate:0 1%;rotate:1deg} 52% {translate:0 -5%;rotate:-1deg}}
+@keyframes rex-balance {0%,100% {rotate:-2deg} 50% {rotate:3deg}}
+@keyframes rex-leg {
+  0%,100% {rotate:-24deg;translate:7% -3%}
+  18% {rotate:0deg;translate:0 0}
+  38% {rotate:30deg;translate:-13% -3%}
+  55% {rotate:49deg;translate:-8% -10%}
+  75% {rotate:9deg;translate:9% -20%}
+  90% {rotate:-23deg;translate:12% -12%}
+}
 @keyframes rex-wiggle {25% {rotate:12deg;translate:6% -5%} 75% {rotate:-12deg;translate:-6% -2%}}
 @keyframes rex-dream {from {translate:0 0;opacity:0} 35% {opacity:1} to {translate:12% -140%;opacity:0}}
 @keyframes rex-snooze {0%,100% {scale:1 .93} 50% {scale:1.02 .97}}

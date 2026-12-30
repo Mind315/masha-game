@@ -2,44 +2,17 @@ import { highlight, later, fieldGrid } from "./forest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
-const OBJECTS = [
-  { id: "mushroom", emoji: "🍄", name: "гриб" },
-  { id: "apple", emoji: "🍎", name: "яблоко" },
-  { id: "squirrel", emoji: "🐿️", name: "белку" },
-  { id: "flower", emoji: "🌸", name: "цветок" },
-  { id: "hedgehog", emoji: "🦔", name: "ёжика" },
-  { id: "bird", emoji: "🐦", name: "птичку" },
-  { id: "butterfly", emoji: "🦋", name: "бабочку" },
-  { id: "acorn", emoji: '<svg aria-hidden="true"><use href="assets/forest-icons.svg#acorn"/></svg>', name: "жёлудь" },
-  { id: "bee", emoji: "🐝", name: "пчёлку" },
-  { id: "bunny", emoji: "🐰", name: "зайчика" },
-];
+import { familiar, objects, shuffle } from "./forestObjects.js";
 
-const DECOR = ["🌳", "🌲", "🍂", "🍃", "🌿", "🌻"];
-
-function pick(arr) {
-  return arr[Math.floor(Math.random() * arr.length)];
-}
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function rand(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-// Round configs: decoy count, target count
 const ROUNDS = [
   { decoys: 4, targets: 1 },
   { decoys: 8, targets: 1 },
   { decoys: 10, targets: 1 },
   { decoys: 8, targets: 2 },
+  { decoys: 9, targets: 3 },
+  { decoys: 12, targets: 4 },
+  { decoys: 15, targets: 5 },
+  { decoys: 18, targets: 6 },
 ];
 
 let round = 0;
@@ -54,31 +27,18 @@ function startRound() {
   foundIds = new Set();
   busy = false;
 
-  const shuffled = shuffle(OBJECTS);
-  targets = shuffled.slice(0, cfg.targets).sort((a, b) => OBJECTS.indexOf(a) - OBJECTS.indexOf(b));
-  const targetIds = new Set(targets.map((t) => t.id));
-
-  const decoyObjects = shuffled.filter((o) => !targetIds.has(o.id)).slice(0, Math.min(4, cfg.decoys));
-  const decoyDecor = Array.from({ length: cfg.decoys - decoyObjects.length }, () => ({
-    id: "decor",
-    emoji: pick(DECOR),
-    name: "",
-  }));
-
-  const allItems = [
-    ...targets.map((t) => ({ ...t, isTarget: true })),
-    ...decoyObjects.map((t) => ({ ...t, isTarget: false })),
-    ...decoyDecor.map((t) => ({ ...t, isTarget: false })),
-  ];
-
-  const names = targets.map((t) => t.name);
-  const instruction =
-    targets.length === 1
-      ? `Найди ${names[0]}!`
-      : `Найди ${names[0]} и ${names[1]}!`;
+  // Two-target prompts have recorded audio in this order.
+  const pool = cfg.targets <= 2 ? familiar : objects;
+  targets = shuffle(pool).slice(0, cfg.targets).sort((a,b) => pool.indexOf(a) - pool.indexOf(b));
+  const others = shuffle(objects.filter(obj => !targets.includes(obj)));
+  const allItems = [...targets, ...others.slice(0, cfg.decoys)];
+  const instruction = targets.length <= 2
+    ? `Найди ${targets.map(t => t.name).join(" и ")}!`
+    : "Найди все картинки, которые показаны наверху!";
 
   document.getElementById("game-character").textContent = "🦊";
-  document.getElementById("game-instruction").textContent = instruction;
+  document.getElementById("game-instruction").textContent =
+    `${round+1}/${ROUNDS.length} · ${targets.length <= 2 ? instruction : "Найди все картинки!"}`;
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -89,23 +49,32 @@ function startRound() {
   const chips = document.createElement("div");
   chips.className = "search-targets";
   targets.forEach((t) => {
-    const chip = document.createElement("span");
+    const chip = document.createElement("button");
     chip.className = "search-target-chip";
     chip.dataset.id = t.id;
     chip.innerHTML = t.emoji;
+    chip.setAttribute("aria-label", `Найди ${t.name}`);
+    chip.onclick = () => Speech.say(`Найди ${t.name}!`);
     chips.appendChild(chip);
   });
   scene.appendChild(chips);
 
   const field = document.createElement("div");
-  fieldGrid(field, allItems.length);
+  const layout = {
+    12: { cols: 4, narrow: 3 },
+    16: { cols: 4, narrow: 4 },
+    20: { cols: 5, narrow: 4 },
+    24: { cols: 6, narrow: 4 },
+  };
+  fieldGrid(field, allItems.length, layout[allItems.length]);
   scene.append(field);
   shuffle(allItems).forEach(obj => {
+    const isTarget = targets.includes(obj);
     const btn = document.createElement("button");
-    btn.className = `search-item${obj.isTarget ? "" : " search-item--decoy"}`;
+    btn.className = `search-item${isTarget ? "" : " search-item--decoy"}`;
     btn.innerHTML = obj.emoji;
     btn.dataset.id = obj.id;
-    btn.dataset.target = obj.isTarget ? "1" : "0";
+    btn.dataset.target = isTarget ? "1" : "0";
     btn.setAttribute("aria-label", obj.name || "предмет");
     btn.addEventListener("click", () => onItemClick(btn, obj));
     field.appendChild(btn);
@@ -118,7 +87,8 @@ function startRound() {
 function onItemClick(btn, obj) {
   if (busy) return;
 
-  if (obj.isTarget && !foundIds.has(obj.id)) {
+  if (btn.disabled) return;
+  if (targets.includes(obj)) {
     busy = true;
     btn.disabled = true;
     foundIds.add(obj.id);
@@ -126,7 +96,8 @@ function onItemClick(btn, obj) {
     Audio.correct();
 
     const chip = area.querySelector(`.search-target-chip[data-id="${obj.id}"]`);
-    if (chip) chip.classList.add("search-target-chip--done");
+    chip.disabled = true;
+    chip.classList.add("search-target-chip--done");
 
     if (foundIds.size >= targets.length) {
       round++;
@@ -138,8 +109,6 @@ function onItemClick(btn, obj) {
     } else {
       busy = false;
     }
-  } else if (obj.isTarget && foundIds.has(obj.id)) {
-    // already found
   } else {
     btn.classList.add("shake");
     Audio.wrong();
@@ -159,10 +128,10 @@ export const SearchGame = {
 
   help() {
     if (busy) return;
-    area.querySelectorAll('[data-target="1"]:enabled').forEach(highlight);
-    const names = targets.filter((t) => !foundIds.has(t.id)).map((t) => t.name);
-    if (names.length === 1) Speech.say(`Найди ${names[0]}.`);
-    else if (names.length > 1) Speech.say(`Найди ${names[0]} и ${names[1]}.`);
+    const next = targets.find(t => !foundIds.has(t.id));
+    if (!next) return;
+    highlight(area.querySelector(`.search-item[data-id="${next.id}"]`));
+    Speech.say(`Найди ${next.name}!`);
   },
 
   destroy() {

@@ -1,0 +1,71 @@
+.rex-controls .rex-skip {
+  width:auto; aspect-ratio:auto; padding:.36em .9em; border-radius:2em;
+  font-size:clamp(16px,4cqmin,28px); font-weight:900; color:#26496c; background:#fff8df;
+  white-space:nowrap; display:block;
+}
+.rex-world[data-step=mountains] {
+  --tile:min(23cqw,26cqh); --step:8cqh; --base:71cqh; --anchor:21cqw;
+  --peak:#528ea1; --foothill:#86b775; --pine:#297561;
+  --turf:#a3dc50; --rim:#549536; --rock:#bd7343; --sky:#73d8ff;
+  background:linear-gradient(var(--sky),#fff6ca 67%);
+}
+.rex-world[data-step=mountains][data-level="5"] {
+  --peak:#c36262; --foothill:#d48365; --pine:#7b4562;
+  --turf:#ffca53; --rim:#cd722c; --rock:#9a4f3f; --sky:#fa8895;
+}
+.rex-world[data-step=mountains][data-level="6"] {
+  --peak:#7489cb; --foothill:#879ac6; --pine:#435487;
+  --turf:#f7ffff; --rim:#a1e8fa; --rock:#556696; --sky:#91b0ff;
+}
+[data-step=mountains] .rex-valley {display:none}
+.ridge,.ridge-path {position:absolute;inset:0;pointer-events:none}
+.ridge .summits {width:130%;height:100%}
+.ridge-path {transform:translateX(calc(var(--tile)*var(--scroll)))}
+.ridge-block {
+  position:absolute; width:calc(var(--tile) + 1px);height:75cqh;
+  left:calc(var(--anchor) + (var(--column) - .5)*var(--tile));
+  top:calc(var(--base) - var(--height)*var(--step));
+  background:
+    linear-gradient(117deg, #fff2 15%, transparent 15% 68%,#180f3326 68%) 0 0/100% 20cqh,
+    linear-gradient(56deg,transparent 58%,#16063522 58%) 0 0/100% 15cqh,
+    var(--rock);
+  box-shadow:inset 4px 0 #49183722,inset -5px 0 #39153829;
+  border-radius:1.6cqmin 1.6cqmin 0 0;
+}
+.ridge-block:before {
+  content:"";position:absolute;left:-1%;width:102%;height:3.3cqh;background:var(--turf);
+  border-radius:1.4cqmin;box-shadow:0 1.1cqh var(--rim),0 1.8cqh #28144c44;
+}
+.ridge-block:first-child:after {
+  content:"";position:absolute;right:99%;top:0;width:30cqw;height:100%;
+  background:inherit;border-top:3.3cqh solid var(--turf);
+}
+.ridge-meat {
+  position:absolute;width:52%;aspect-ratio:1;bottom:calc(100% + 2.5cqh);left:24%;
+  border-radius:50%;background:#fffad5;box-shadow:0 0 0 3px #ffae36,0 0 14px #ffe586;
+  animation:ridge-float 1.6s ease-in-out infinite;
+}
+.ridge-flag {position:absolute;bottom:100%;left:81%;font-size:min(11cqw,15cqh)}
+.rex-world[data-step=mountains] .rex-spot {
+  top:calc(var(--base) - var(--height)*var(--step));left:var(--anchor);
+  width:calc(var(--tile)*1.12);translate:-50% -96%;transition:none;
+}
+[data-step=mountains] .rex-actor {translate:0 calc(-15cqh * var(--rise))}
+[data-step=mountains] .rex-actor.airborne :is(.rex-near,.rex-far) {animation:none;rotate:26deg;translate:0 -6%}
+[data-step=mountains] .rex-actor.airborne .rex-far {rotate:-20deg}
+[data-step=mountains] .rex-spot:has(.airborne):before {opacity:.4;scale:.68}
+[data-step=mountains] .rex-controls {
+  background:none;box-shadow:none;padding:0;bottom:4%;gap:5cqmin;
+}
+[data-step=mountains] .rex-controls button {
+  width:min(32cqw,18cqh);min-width:50px;border:4px solid white;
+  border-radius:30%;background:#289ef5;box-shadow:0 5px #165085,0 8px 14px #252a5166;
+}
+[data-step=mountains] .rex-controls svg {width:76%;height:76%}
+[data-step=mountains] button[data-action=jump] {background:#f79824;box-shadow:0 5px #b45626,0 8px 14px #252a5166}
+[data-action=jump] svg {rotate:-90deg}
+@keyframes ridge-float {50% {translate:0 -8%}}
+@container (aspect-ratio < 1) {
+  .ridge .summits {width:185%}
+  [data-step=mountains] .ridge-meat {width:61%;left:19.5%}
+}

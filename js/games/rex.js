@@ -2,6 +2,9 @@ import { Audio } from "../audio.js";
 import { Speech } from "../speech.js";
 import { rex, skins, items, shell, valley } from "./rexArt.js";
 import { plesio, lagoon, seaItems } from "./plesioArt.js";
+import { climb } from "./rexPeaks.js";
+import { ptero, skyItems, skyline } from "./pteroArt.js";
+import { navigate } from "./navigate.js";
 
 const basePrompts = {
   egg: ["Кто в яйце?","Постучи по яйцу десять раз. Кто там спрятался?"],
@@ -13,12 +16,20 @@ const basePrompts = {
   night: ["Сладких снов","Спокойной ночи, малыш!"],
   dawn: ["Доброе утро!","Солнышко встало! Пора на прогулку!"],
   trail: ["Собери мясо","Нажимай на мясо, чтобы его собрать. Нажимай на камни, яблоки и лужи, чтобы их перепрыгнуть!"],
-  won: ["Собрали все 10!","Ура! Мы собрали десять кусочков мяса!"],
+  second: ["Собери мясо","Второй уровень! Собери двадцать кусочков мяса."],
+  third: ["Собери мясо","Третий уровень! Собери тридцать кусочков мяса."],
 };
 const landExercises = [
   ["jump","Прыгать","⬆️"],["run","Бегать","👣"],["dance","Танцевать","🎵"],
 ];
+const levels = [
+  {key:"trail", lanes:3, goal:10},
+  {key:"second", lanes:4, goal:20},
+  {key:"third", lanes:5, goal:30},
+];
 const names = {rock:"Камень", meat:"Мясо", apple:"Яблоко", puddle:"Лужа",
+  star:"Звезда",storm:"Грозовая туча",balloon:"Воздушный шар",kite:"Воздушный змей",wind:"Ветер",
+  stump:"Пень", cactus:"Кактус", crab:"Краб", urchin:"Морской ёж",
   fish:"Рыбка", log:"Бревно", jelly:"Медуза", weed:"Водоросли"};
 const skinStyle = ([,light,base,shade,outline])=>
   `--glow:${light};--skin:${base};--shade:${shade};--outline:${outline}`;
@@ -27,12 +38,14 @@ export const RexGame = babyGame({
   id:"rex", draw:rex, landscape:valley, food:"meat", sprites:items,
   prompts:basePrompts, exercises:landExercises, skin:0,
   pattern:["meat","rock","meat","apple","meat","puddle","meat","meat"],
+  extra:["cactus","stump"],
 });
 
 export const PlesioGame = babyGame({
   id:"plesio", draw:plesio, landscape:lagoon, food:"fish", sprites:{...items,...seaItems},
-  swimming:true, skin:1,
+  skin:1,
   pattern:["fish","rock","fish","log","fish","jelly","fish","weed","fish"],
+  extra:["crab","urchin"],
   exercises:[["dive","Нырять","🌊"],["swim","Плыть","🫧"],["dance","Танцевать","🎵"]],
   prompts:{
     ...basePrompts,
@@ -41,11 +54,32 @@ export const PlesioGame = babyGame({
     exercise:["Зарядка","Давай нырять, плавать и танцевать!"],
     dawn:["Доброе утро!","Солнышко встало! Поплыли за рыбками!"],
     trail:["Поймай 10 рыбок","Нажимай на рыбок, чтобы их поймать. Нажми на препятствие или на свободную дорожку, чтобы его обойти!"],
-    won:["Поймали всех рыбок!","Ура! Мы поймали десять рыбок!"],
+    second:["Поймай 20 рыбок","Второй уровень! Поймай двадцать рыбок."],
+    third:["Поймай 30 рыбок","Третий уровень! Поймай тридцать рыбок."],
   },
 });
 
-function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin,swimming=false}) {
+export const PteroGame = babyGame({
+  id:"ptero", draw:ptero, landscape:skyline, food:"star",sprites:skyItems, skin:2,
+  pattern:["star","storm","star","balloon","star","star"],
+  extra:["kite","wind"],
+  exercises:[["fly","Лететь","🪽"],["spin","Кружиться","🌀"],["dance","Танцевать","🎵"]],
+  prompts:{
+    ...basePrompts,
+    color:["Выбери цвет","Это птеродактиль! Выбери цвет его крыльев."],
+    food:["Покорми малыша","Малыш хочет кушать. Дай ему пять рыбок!"],
+    exercise:["Зарядка","Расправь крылья! Давай полетаем, покружимся и потанцуем!"],
+    dawn:["Доброе утро!","Доброе утро! Взлетаем!"],
+    trail:["Собери звёзды","Собирай звёздочки! Нажимай на тучки и воздушные шары, чтобы их облететь."],
+    second:["Собери звёзды","Второй уровень! Собери двадцать звёздочек."],
+    third:["Собери звёзды","Третий уровень! Собери тридцать звёздочек."],
+  },
+});
+
+function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,extra,skin}) {
+  const canDodge=id!=="rex";
+  const meal=id==="rex"?"meat":"fish";
+  const mealIcon=id==="rex"?items.meat:seaItems.fish;
   const initial=skinStyle(skins[skin]);
   return {
   icon: `<span style="display:contents;${initial}">${draw(id+"-icon")}</span>`,
@@ -74,8 +108,8 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
       const t=setTimeout(()=>{ timers.delete(t); fn(); },ms);
       timers.add(t);
     }
-    function step(key,html="") {
-      stage=root.dataset.step=key;
+    function step(key,html="",state=key) {
+      stage=root.dataset.step=state;
       title.textContent=prompts[key][0];
       controls.innerHTML=html;
       counter.textContent="";
@@ -84,7 +118,22 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
     function bounce() {
       actor.animate([{scale:"1"},{scale:"1.09 .9",offset:.38},{scale:"1"}],350);
     }
-    step("egg");
+    let mountains, shortcut=0;
+    function startMountains() {
+      stage=root.dataset.step="mountains";
+      spot.classList.add("born");
+      road.hidden=true;
+      const start=id==="rex"?climb:navigate;
+      mountains=start({root,actor,spot,controls,counter,title,later,finish,id,initialLevel:shortcut===7?3:0});
+    }
+    function chooseColor() {
+      egg.remove();
+      step("color",skins.map(([name,light,base,dark],i)=>
+        `<button data-color="${i}" aria-label="${name}" style="background:radial-gradient(circle at 30% 20%,${light},${base} 51%,${dark})"></button>`).join(""));
+    }
+    const region={rex:"🏔️ В горы",plesio:"🪸 К рифам",ptero:"🌈 В небо"}[id];
+    step("egg",`<button class="rex-skip" data-start="4">${region} · 4</button>
+      <button class="rex-skip" data-start="7">⭐ Уровень 7</button>`);
     counter.textContent="0 / 10";
     egg.onclick=()=>{
       if(stage!=="egg" || hits===10) return;
@@ -97,6 +146,7 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
         return;
       }
       egg.disabled=true;
+      controls.replaceChildren();
       egg.classList.add("broken");
       const half=egg.cloneNode(true);
       half.classList.add("other");
@@ -105,9 +155,8 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
       spot.classList.add("born");
       Audio.chirp();
       later(()=>{
-        egg.remove(); half.remove();
-        step("color",skins.map(([name,light,base,dark],i)=>
-          `<button data-color="${i}" aria-label="${name}" style="background:radial-gradient(circle at 30% 20%,${light},${base} 51%,${dark})"></button>`).join(""));
+        half.remove();
+        chooseColor();
       },950);
     };
     function feed(button) {
@@ -133,14 +182,19 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
     controls.onclick=e=>{
       const btn=e.target.closest("button:enabled");
       if(!btn || busy) return;
-      if(stage==="color") {
+      if(stage==="egg" && btn.classList.contains("rex-skip")) {
+        shortcut=+btn.dataset.start;
+        spot.classList.add("born");
+        chooseColor();
+      } else if(stage==="color") {
         root.style.cssText=skinStyle(skins[+btn.dataset.color]);
         Audio.correct();
         bounce();
         busy=true;
         later(()=>{
           busy=false;
-          step("food",Array.from({length:5},(_,i)=>`<button data-food aria-label="${names[food]} ${i+1}">${sprites[food]}</button>`).join(""));
+          if(shortcut) return startMountains();
+          step("food",Array.from({length:5},(_,i)=>`<button data-food aria-label="${names[meal]} ${i+1}">${mealIcon}</button>`).join(""));
           counter.textContent="0 / 5";
         },700);
       } else if(stage==="food" || stage==="water") {
@@ -166,24 +220,35 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
         },4800);
       }
     };
+    let level=0;
     function trail() {
-      step("trail");
+      const {key,lanes:count,goal}=levels[level];
+      const course=level===2 ? [food,extra[0],food,extra[1],...pattern] : pattern;
+      step(key,"","trail");
+      root.dataset.level=level+1;
+      root.style.setProperty("--lanes",count);
+      title.textContent=`Уровень ${level+1} · ${prompts[key][0]}`;
       actor.classList.add("run");
       road.hidden=false;
-      road.innerHTML=[0,1,2].map(i=>`<button data-lane="${i}" aria-label="Дорожка ${i+1}"></button>`).join("");
+      road.innerHTML=Array.from({length:count},(_,i)=>`<button data-lane="${i}" aria-label="Дорожка ${i+1}"></button>`).join("");
       const lanes=[...road.children];
-      let lane=1, score=0, index=0, target, type, targetLane, x, action, previous;
-      const track=i=>(i+.5)*100/3;
+      let lane=Math.floor(count/2), score=0, index=0, target, type, targetLane, x, action, previous;
+      const track=i=>(i+.5)*100/count;
       function change(i) {
+        if(i!==lane) {
+          const angle=(canDodge?15:7)*Math.sign(i-lane);
+          actor.animate([{rotate:"0deg"},{rotate:angle+"deg"},{rotate:"0deg"}],440);
+        }
         lane=i;
-        spot.style.top=(29+track(i)*.67)+"%";
+        spot.style.top=`calc(var(--road-top) + var(--road-height) * ${track(i)/100})`;
         lanes.forEach((b,j)=>b.classList.toggle("current",j===lane));
       }
-      change(1);
-      counter.innerHTML=sprites[food]+"0 / 10";
+      change(lane);
+      counter.innerHTML=sprites[food]+`<span>0 / ${goal}</span>`;
+      const progress=counter.querySelector("span");
       function spawn() {
-        type=pattern[index++%pattern.length];
-        targetLane=type===food ? (lane+1+Math.floor(Math.random()*2))%3 : lane;
+        type=course[index++%course.length];
+        targetLane=type===food ? (lane+1+Math.floor(Math.random()*(count-1)))%count : lane;
         target=document.createElement("button");
         target.className="rex-target";
         target.dataset.item=type;
@@ -201,22 +266,26 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
       }
       function take(destination) {
         if(action || stage!=="trail") return;
-        const dodge=swimming && type!==food;
+        const dodge=canDodge && type!==food;
         if(dodge) {
-          const adjacent=targetLane===1 ? (Math.random()<.5?0:2) : 1;
+          const adjacent=targetLane===0 ? 1 : targetLane===count-1 ? count-2 :
+            targetLane+(Math.random()<.5?-1:1);
           change(destination ?? adjacent);
         } else change(targetLane);
         target.disabled=true;
         action={start:x,elapsed:0};
         if(type!==food) {
           Audio.whoosh();
-          if(!dodge) actor.classList.add("leap");
+          if(!dodge) {
+            actor.style.setProperty("--arc",0);
+            actor.classList.add("leap");
+          }
         }
       }
       steer=n=>{
         if(action || stage!=="trail") return;
-        const next=Math.max(0,Math.min(2,n));
-        if(swimming && type!==food && next!==targetLane) return take(next);
+        const next=Math.max(0,Math.min(count-1,n));
+        if(canDodge && type!==food && next!==targetLane) return take(next);
         change(next);
         if(lane===targetLane && type===food) take();
       };
@@ -227,15 +296,20 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
         if(type===food && action) {
           Audio.gulp();
           bounce();
-          counter.innerHTML=sprites[food]+(++score)+" / 10";
-          if(score===10) {
+          progress.textContent=`${++score} / ${goal}`;
+          counter.animate([{scale:1},{scale:1.13},{scale:1}],320);
+          if(score===goal) {
             actor.classList.remove("run");
             spot.style.top="";
             road.hidden=true;
-            step("won");
-            counter.innerHTML=sprites[food]+"10 / 10";
             Audio.correct();
-            later(finish,3300);
+            stage=root.dataset.step="between";
+            title.textContent=`Уровень ${level+1} пройден!`;
+            counter.textContent="⭐ "+progress.textContent;
+            later(()=>{
+              if(level===levels.length-1) startMountains();
+              else { level++; trail(); }
+            },1900);
             return;
           }
         }
@@ -248,6 +322,7 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
           action.elapsed+=dt;
           const eating=type===food;
           const u=Math.min(1,action.elapsed/(eating?650:1060));
+          if(!canDodge && !eating) actor.style.setProperty("--arc",4*u*(1-u));
           // Cross the runner at the top of the jump, even for an early tap.
           x=eating ? action.start+(23-action.start)*u :
             u<.54 ? action.start+(19-action.start)*u/.54 : 19-36*(u-.54)/.46;
@@ -267,6 +342,7 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
       frame=requestAnimationFrame(tick);
     }
     function keys(e) {
+      if(mountains) return mountains.keys(e);
       if(stage!=="trail" || !["ArrowUp","ArrowDown"," "].includes(e.key)) return;
       if(e.key===" " && e.target.matches("button:focus-visible")) return;
       e.preventDefault();
@@ -275,11 +351,14 @@ function babyGame({id,draw,landscape,food,sprites,prompts,exercises,pattern,skin
     }
     document.addEventListener("keydown",keys);
     this.help=()=>{
+      if(mountains) return mountains.help();
+      if(stage==="between") return;
       Speech.say(prompts[stage][1]);
       const el=stage==="egg"?egg:stage==="trail"?find("target"):controls.querySelector("button:enabled:not(.tried)");
       el?.animate([{scale:1},{scale:1.15},{scale:1}],{duration:570,iterations:2});
     };
     this.destroy=()=>{
+      mountains?.destroy();
       timers.forEach(t=>clearTimeout(t));
       cancelAnimationFrame(frame);
       document.removeEventListener("keydown",keys);
