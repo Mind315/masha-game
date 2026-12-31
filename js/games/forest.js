@@ -54,10 +54,11 @@ export function fieldGrid(field, count, layout) {
   field.style.setProperty("--tall", Math.ceil(count / narrow));
 }
 
-export function keypad(input, locked) {
+export function keypad(input, locked, keys = "1234567890⌫") {
   const pad = document.createElement("div");
   pad.className = "forest-keys";
-  for (const digit of "1234567890⌫") {
+  if (!keys.includes("⌫")) pad.classList.add("forest-keys--letters");
+  for (const digit of keys) {
     const key = document.createElement("button");
     key.type = "button";
     key.textContent = digit;

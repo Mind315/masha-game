@@ -182,6 +182,16 @@
   place-items: center;
   --side: min(22cqw,66cqh,290px);
 }
+.forest-play .shapes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: var(--gap);
+}
+.forest-play .shapes-grid .shape-btn {--side: min(30cqw,45cqh,290px)}
+@container (aspect-ratio < 1) {
+  .forest-play .shapes-grid {grid-template-columns: repeat(2, auto)}
+  .forest-play .shapes-grid .shape-btn {--side: min(45cqw,30cqh,290px)}
+}
 .forest-play :is(.shape-svg,.odd-svg,.color-dragon-btn__art,.color-dragon-btn__art svg) {
   width: 88%;
   height: 88%;
@@ -426,7 +436,19 @@
   padding: 1%;
   background: #ffffeeaa;
 }
-.forest-play .feed-animal-img {width: 100%; height: 100%; object-fit: contain; max-height: none}
+.forest-play .feed-animal-card {
+  container-type: size;
+  justify-content: center;
+  background: white;
+}
+.forest-play .feed-animal-img {
+  width: min(96cqw,96cqh);
+  height: min(96cqw,96cqh);
+  max-height: none;
+  filter: none;
+  background: url("../assets/animals/feed.png") no-repeat;
+  background-size: 400% 400%;
+}
 .forest-play :is(.feed-task,.dragon-count__panel) {
   flex: none;
   display: grid;
@@ -466,13 +488,16 @@
   padding: 0;
   line-height: 1;
 }
-.forest-play .forest-keys button:last-child {grid-column: 2/5; height: clamp(36px,10cqh,56px); font-size: 24px; background: #ffecbf}
+.forest-play .forest-keys:not(.forest-keys--letters) button:last-child {grid-column: 2/5; height: clamp(36px,10cqh,56px); font-size: 24px; background: #ffecbf}
+.forest-keys--letters {grid-template-columns: repeat(8,1fr)}
+.forest-keys--letters button {grid-column: span 2}
+.forest-keys--letters button:nth-child(5) {grid-column: 2/span 2}
 @container (aspect-ratio < 1.12) {
   .forest-play :is(.feed-layout,.dragon-count) {flex-direction: column}
   .forest-play :is(.feed-task,.dragon-count__panel) {width: min(100%,480px)}
   .forest-play :is(.feed-input,.dragon-count__input,.feed-task-text) {height: 10cqh; font-size: 7cqh}
   .forest-keys button {height: min(10cqh,74px); font-size: clamp(22px,6cqh,38px)}
-  .forest-play .forest-keys button:last-child {height: clamp(36px,7cqh,54px)}
+  .forest-play .forest-keys:not(.forest-keys--letters) button:last-child {height: clamp(36px,7cqh,54px)}
 }
 @container (height < 340px) {
   .forest-play :is(.feed-round,.dragon-count__stage) {display: none}

@@ -42,9 +42,9 @@ function makeRound(color, anchors, sail) {
 
 function describe({color, anchors, sail}) {
   const count = anchors ? " " + WITH_ANCHORS[anchors] : "";
-  const parts = [`Найди ${color.name} кораблик${count}!`];
-  if (sail !== WHITE) parts.push(`У него ${sail.name} парус!`);
-  return parts;
+  const sailColor = sail.name.replace(/ый$/, "ым").replace(/ий$/, "им");
+  const detail = sail === WHITE ? "" : ` и ${sailColor} парусом`;
+  return [`Найди ${color.name} кораблик${count}${detail}!`];
 }
 
 function boatSvg({color, anchors, sail}) {

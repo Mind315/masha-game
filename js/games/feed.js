@@ -1,62 +1,41 @@
-import { feedback, later, keypad } from "./forest.js";
+import { feedback, later, keypad, highlight } from "./forest.js";
+import { shuffle } from "./forestObjects.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 
+// Row-major positions in the 4 × 4 portrait sheet.
 const ANIMALS = [
-  { id: "giraffe", name: "жираф", feed: "жирафа", hungry: "голодный", img: "assets/animals/giraffe.svg" },
-  { id: "elephant", name: "слон", feed: "слона", hungry: "голодный", img: "assets/animals/elephant.svg" },
-  { id: "fox", name: "лисичка", feed: "лисичку", hungry: "голодная", img: "assets/animals/fox.svg" },
-  { id: "panda", name: "панда", feed: "панду", hungry: "голодная", img: "assets/animals/panda.svg" },
-  { id: "rabbit", name: "зайчик", feed: "зайчика", hungry: "голодный", img: "assets/animals/rabbit.svg" },
-  { id: "lion", name: "лев", feed: "льва", hungry: "голодный", img: "assets/animals/lion.svg" },
-  { id: "hippo", name: "бегемот", feed: "бегемота", hungry: "голодный", img: "assets/animals/hippo.svg" },
-  { id: "zebra", name: "зебра", feed: "зебру", hungry: "голодная", img: "assets/animals/zebra.svg" },
-  { id: "cat", name: "котик", feed: "котика", hungry: "голодный", img: "assets/animals/cat.svg" },
-  { id: "dog", name: "собачка", feed: "собачку", hungry: "голодная", img: "assets/animals/dog.svg" },
-  { id: "bear", name: "мишка", feed: "мишку", hungry: "голодный", img: "assets/animals/bear.svg" },
-  { id: "owl", name: "сова", feed: "сову", hungry: "голодная", img: "assets/animals/owl.svg" },
-  { id: "monkey", name: "обезьянка", feed: "обезьянку", hungry: "голодная", img: "assets/animals/monkey.svg" },
-];
+  { name: "жираф", feed: "жирафа", hungry: "голодный" },
+  { name: "слон", feed: "слона", hungry: "голодный" },
+  { name: "лисичка", feed: "лисичку", hungry: "голодная" },
+  { name: "панда", feed: "панду", hungry: "голодная" },
+  { name: "зайчик", feed: "зайчика", hungry: "голодный" },
+  { name: "лев", feed: "льва", hungry: "голодный" },
+  { name: "бегемот", feed: "бегемота", hungry: "голодный" },
+  { name: "зебра", feed: "зебру", hungry: "голодная" },
+  { name: "котик", feed: "котика", hungry: "голодный" },
+  { name: "собачка", feed: "собачку", hungry: "голодная" },
+  { name: "мишка", feed: "мишку", hungry: "голодный" },
+  { name: "сова", feed: "сову", hungry: "голодная" },
+  { name: "обезьянка", feed: "обезьянку", hungry: "голодная" },
+  { name: "белочка", feed: "белочку", hungry: "голодная" },
+  { name: "ёжик", feed: "ёжика", hungry: "голодный" },
+].map((animal, index) => ({ ...animal, x: (index % 4) * 100 / 3, y: Math.floor(index / 4) * 100 / 3 }));
 
-const NUMBER_WORDS = [
-  "ноль",
-  "один",
-  "два",
-  "три",
-  "четыре",
-  "пять",
-  "шесть",
-  "семь",
-  "восемь",
-  "девять",
-  "десять",
-  "одиннадцать",
-  "двенадцать",
-  "тринадцать",
-  "четырнадцать",
-  "пятнадцать",
-];
+const LETTERS = { А: "а", Б: "бэ", В: "вэ", Г: "гэ", Д: "дэ", Е: "е", Ё: "ё" };
+const LETTER_KEYS = Object.keys(LETTERS).join("");
 
-const ROUNDS_NEEDED = 10;
-
-function shuffle(arr) {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-function pickUniqueNumbers(count) {
-  const pool = shuffle(Array.from({ length: 16 }, (_, i) => i));
-  return [...pool.filter(n => n < 6).slice(0, 3), ...pool.filter(n => n >= 6).slice(0, count - 3)];
+function pickTasks() {
+  const numbers = Array.from({ length: 20 }, (_, i) => String(i + 1));
+  const first = shuffle(numbers).slice(0, 5);
+  const second = shuffle(numbers.filter(n => Number(n) >= 10 && !first.includes(n))).slice(0, 5);
+  return [...first, ...second, ...shuffle(LETTER_KEYS).slice(0, 5)];
 }
 
 let round = 0;
-let target = 0;
+let target = "";
 let animal = null;
-let numbers = [];
+let tasks = [];
 let animals = [];
 let onComplete = null;
 let area = null;
@@ -70,19 +49,17 @@ function fedText(a) {
   return `${title} ${done}! Молодец!`;
 }
 
-function taskVoice(a, n) {
-  return `Чтобы накормить ${a.feed}, напиши ${NUMBER_WORDS[n]}`;
-}
-
 function startRound() {
   busy = false;
   animal = animals[round];
-  target = numbers[round];
-
-  lastInstruction = taskVoice(animal, target);
+  target = tasks[round];
+  const letter = LETTERS[target];
+  lastInstruction = letter
+    ? `Найди букву ${letter}!`
+    : `Чтобы накормить ${animal.feed}, напиши ${Speech.numberWord(Number(target)).toLowerCase()}`;
 
   document.getElementById("game-character").textContent = "🥕";
-  document.getElementById("game-instruction").textContent = `Накорми ${animal.feed}!`;
+  document.getElementById("game-instruction").textContent = `${round + 1}/${tasks.length} · Накорми ${animal.feed}!`;
 
   area.innerHTML = "";
   area.style.position = "relative";
@@ -91,7 +68,7 @@ function startRound() {
   wrap.className = "feed-layout";
   wrap.innerHTML = `
     <div class="feed-animal-card">
-      <img class="feed-animal-img" src="${animal.img}" alt="${animal.name}" />
+      <div class="feed-animal-img" role="img" aria-label="${animal.name}" style="background-position:${animal.x}% ${animal.y}%"></div>
     </div>
     <div class="feed-task">
       <p class="feed-task-text">${target}</p>
@@ -99,13 +76,12 @@ function startRound() {
         class="feed-input"
         type="text"
         inputmode="none"
-        pattern="[0-9]*"
-        maxlength="2"
+        maxlength="${letter ? 1 : 2}"
         autocomplete="off"
-        aria-label="Введи число"
+        aria-label="${letter ? "Выбери букву" : "Введи число"}"
         placeholder="?"
       />
-      <p class="feed-round">Угощение ${round + 1} из ${ROUNDS_NEEDED}</p>
+      <p class="feed-round">${letter ? "Выбери букву" : "Введи число"}</p>
     </div>
   `;
   area.appendChild(wrap);
@@ -116,32 +92,23 @@ function startRound() {
     if (e.key === "Enter") checkAnswer();
   });
 
-  keypad(inputEl, () => busy);
+  keypad(inputEl, () => busy, letter ? LETTER_KEYS : undefined);
 
   Speech.say(lastInstruction);
 }
 
 function onInput() {
   if (busy || !inputEl) return;
-  // Keep only digits
-  const cleaned = inputEl.value.replace(/\D/g, "").slice(0, 2);
-  if (cleaned !== inputEl.value) inputEl.value = cleaned;
-
-  if (cleaned === "") return;
-
-  // Auto-check when length matches target (e.g. "8" or "15")
-  const targetStr = String(target);
-  if (cleaned.length >= targetStr.length) {
-    checkAnswer();
-  }
+  area.querySelector(".forest-hint")?.classList.remove("forest-hint");
+  inputEl.value = LETTERS[target]
+    ? inputEl.value.toUpperCase().replace(/[^АБВГДЕЁ]/g, "").slice(0, 1)
+    : inputEl.value.replace(/\D/g, "").slice(0, 2);
+  if (inputEl.value.length === target.length) checkAnswer();
 }
 
 function checkAnswer() {
-  if (busy || !inputEl) return;
-  const value = inputEl.value.replace(/\D/g, "");
-  if (value === "") return;
-
-  if (Number(value) === target) {
+  if (busy || !inputEl?.value) return;
+  if (inputEl.value === target) {
     busy = true;
     Audio.correct();
     const card = area.querySelector(".feed-animal-card");
@@ -151,7 +118,7 @@ function checkAnswer() {
 
     feedback(fedText(animal), () => {
       round++;
-      if (round >= ROUNDS_NEEDED) {
+      if (round >= tasks.length) {
         later(() => onComplete?.(), 400);
       } else {
         later(() => startRound(), 600);
@@ -162,7 +129,7 @@ function checkAnswer() {
     inputEl.readOnly = true;
     Audio.wrong();
     inputEl.classList.add("shake", "feed-input--bad");
-    Speech.say(`Попробуй ещё раз. Напиши ${NUMBER_WORDS[target]}.`);
+    Speech.say(LETTERS[target] ? lastInstruction : `Попробуй ещё раз. Напиши ${Speech.numberWord(Number(target)).toLowerCase()}.`);
     later(() => {
       inputEl.classList.remove("shake", "feed-input--bad");
       busy = false;
@@ -179,8 +146,8 @@ export const FeedGame = {
     onComplete = completeCb;
     round = 0;
     busy = false;
-    numbers = pickUniqueNumbers(ROUNDS_NEEDED);
-    animals = shuffle(ANIMALS).slice(0, ROUNDS_NEEDED);
+    tasks = pickTasks();
+    animals = shuffle(ANIMALS);
     startRound();
   },
 
@@ -188,7 +155,9 @@ export const FeedGame = {
     if (busy) return;
     if (lastInstruction) {
       Speech.say(lastInstruction);
-      inputEl?.focus();
+      const key = target.startsWith(inputEl.value) ? target[inputEl.value.length] : "⌫";
+      highlight([...area.querySelectorAll(".forest-keys button")].find(btn => btn.textContent === key));
+      inputEl.focus({ preventScroll: true });
     }
   },
 

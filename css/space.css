@@ -180,8 +180,6 @@
   color: #26356d;
 }
 
-.space-rockets__sky,
-.space-constellation__board,
 .space-planets__grid,
 .space-star-count__board,
 .space-number-planets__grid,
@@ -196,137 +194,93 @@
   box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.16);
 }
 
-.space-rockets__sky {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-content: center;
-  gap: 18px;
-  padding: 18px;
+.orbit-mode.game-layout {
+  min-height: 0;
+  background:
+    radial-gradient(circle,#fff9 1px,transparent 1.6px) 17px 20px/73px 87px,
+    radial-gradient(circle,#9fdfff88 1.3px,transparent 2px) 0 0/127px 99px,
+    radial-gradient(ellipse at 85% 90%,#166196,transparent 56%),
+    radial-gradient(ellipse at 5% 10%,#573f9a,transparent 58%),#101941;
 }
-
-.space-rocket {
-  position: relative;
-  width: min(190px, 40vw);
-  min-height: 230px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 8px 20px var(--shadow);
-  border: 4px solid transparent;
-  cursor: pointer;
-  transition: transform 0.18s ease, border-color 0.18s ease, opacity 0.35s ease;
+.orbit-mode .game-prompt {
+  margin: 1vh auto 0;
+  max-width: 96%;
+  gap: 8px;
+  padding: 6px 15px;
+  text-align: center;
 }
-
-.space-rocket:hover {
-  transform: scale(1.05);
+.orbit-mode .game-prompt__text {font-size:clamp(16px,min(4vh,4.6vw),32px);line-height:1.15;text-wrap:balance;color:#203969}
+.orbit-mode .game-prompt__face {font-size:clamp(24px,6vh,50px);line-height:1}
+.orbit-mode #game-area {
+  container-type:size;
+  padding:1.4vh 2vw;
+  display:grid;
+  grid-template:100% / 100%;
+  place-items:center;
+  min-height:0;
+  overflow:hidden;
 }
-
-.space-rocket__svg {
-  width: min(130px, 28vw);
-  height: auto;
-  display: block;
-  pointer-events: none;
+.orbit-mode button {touch-action:manipulation; padding:0; transition:scale .18s; cursor:pointer}
+.orbit-mode button:enabled:active {scale:.92}
+@media (hover:hover) {
+  .orbit-mode button:enabled:hover {scale:1.07}
 }
-
-.space-rocket__letter {
-  position: absolute;
-  bottom: 28px;
-  left: 50%;
-  transform: translateX(-50%);
-  min-width: 64px;
-  min-height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 20px;
-  background: #fff;
-  color: #1b1b2f;
-  font-size: 2.5rem;
-  font-weight: 900;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+.launch {display:flex;flex-direction:column;align-items:center;width:100%;height:100%;gap:2cqh}
+.cargo {display:flex;align-items:center;gap:1.6cqmin;font-size:min(12cqw,14cqh,86px);z-index:1}
+.cargo b {
+  display:grid;place-items:center;
+  font-size:.75em;
+  line-height:1;
+  width:1.35em;height:1.38em;
+  border-radius:25%;
+  color:#cee6ff;
+  background:#101a48;
+  border:2px solid #7996de;
 }
-
-.space-rocket--fly {
-  border-color: var(--gold);
-  transform: translateY(-70px) scale(0.75);
-  opacity: 0;
+.cargo .next {color:#302451;background:#ffdc68;border-color:white;box-shadow:0 0 15px #ffcf5977}
+.cargo .sent {color:#153b43;background:#73f4af;border-color:#fff}
+.hangar {
+  flex:1;min-height:0;width:min(100%,1350px);
+  display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));
+  grid-auto-rows:minmax(0,1fr);
+  place-items:center;
 }
-
-.space-rocket--bad {
-  border-color: #ef9a9a;
+.orbiter {width:100%;height:100%;background:none;border:none;box-shadow:none}
+.orbiter svg {width:100%;height:100%;max-height:430px;filter:drop-shadow(0 6px 5px #090a3580)}
+.jet {transform-origin:60px 130px;animation:thrust .32s ease-in-out infinite alternate}
+.orbiter.launched {pointer-events:none;animation:lift-off .83s ease-in forwards}
+@keyframes lift-off {15% {translate:0 3%} 100% {translate:0 -110cqh;opacity:0}}
+@keyframes thrust {to {transform:scaleY(.75)}}
+@container (aspect-ratio < 1.38) {
+  .hangar {grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+  .orbiter {grid-column:span 2}
+  .orbiter:first-child:nth-last-child(4),.orbiter:nth-child(3):nth-last-child(2),.orbiter:nth-child(4):nth-last-child(2) {grid-column:2/span 2}
 }
-
-.space-constellation__board {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 28px;
-  padding: 22px;
+.starmap {position:relative;width:min(100cqw,130cqh);height:min(100cqh,122cqw);container-type:size}
+.starmap svg {position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 6px #ffb549)}
+.sky-star {
+  position:absolute;translate:-50% -50%;
+  display:grid;place-items:center;
+  width:clamp(36px,calc(var(--size)*1cqmin),100px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle,#fff 34%,#bce3ff);
+  border:2px solid white;
+  color:#15265b;
+  font-weight:900;
+  font-size:clamp(19px,calc(var(--size)*.51cqmin),53px);
+  line-height:1;
+  box-shadow:0 0 15px #91daff99;
 }
-
-.space-constellation__slots {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 18px;
-}
-
-.space-constellation__slot {
-  width: 112px;
-  height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  border: 4px dashed rgba(255, 255, 255, 0.5);
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 2.9rem;
-  font-weight: 900;
-}
-
-.space-constellation__slot--filled {
-  background: #fff8c7;
-  border-color: var(--gold);
-  color: #26356d;
-  box-shadow: 0 0 22px rgba(255, 215, 0, 0.5);
-}
-
-.space-constellation__field {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-}
-
-.space-star-btn {
-  width: 104px;
-  height: 104px;
-  border-radius: 50%;
-  background: #fff;
-  color: #26356d;
-  font-size: 2.7rem;
-  font-weight: 900;
-  box-shadow: 0 6px 0 #ffd43b, 0 10px 20px var(--shadow);
-  border: 4px solid transparent;
-  cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.2s ease;
-}
-
-.space-star-btn:hover:not(.space-star-btn--used) {
-  transform: scale(1.08);
-}
-
-.space-star-btn--used {
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-.space-star-btn--bad {
-  border-color: #ef9a9a;
+.sky-star::after {content:"✦";position:absolute;top:-.26em;right:-.15em;color:#ffe58a;font-size:.7em;text-shadow:0 1px 3px #8e639a}
+.sky-star.lit {background:#ffe485;box-shadow:0 0 12px #fff39a;opacity:1;scale:.74}
+.starmap.revealed polyline {fill:#ffd35933}
+.starmap.revealed .lit {transition:scale .5s;scale:.33;color:transparent;box-shadow:0 0 32px 12px #ffed94}
+.orbit-mode .orbit-hint {filter:drop-shadow(0 0 10px gold);outline:4px solid #ffdc65;border-radius:30%}
+.orbit-mode .sky-star.orbit-hint {border-radius:50%;background:#ffed9c}
+@media (prefers-reduced-motion: reduce) {
+  .jet {animation:none}
+  .orbiter.launched {animation:none;opacity:0}
 }
 
 .space-planets__grid {
@@ -623,30 +577,6 @@
     min-height: 300px;
   }
 
-  .space-rockets__sky {
-    gap: 10px;
-    padding: 12px;
-  }
-
-  .space-rocket {
-    width: min(145px, 42vw);
-    min-height: 185px;
-    border-radius: 18px;
-  }
-
-  .space-rocket__letter {
-    bottom: 18px;
-    min-width: 52px;
-    min-height: 52px;
-    font-size: 2rem;
-  }
-
-  .space-constellation__slot,
-  .space-star-btn {
-    width: 82px;
-    height: 82px;
-    font-size: 2.1rem;
-  }
 
   .space-planets__grid {
     grid-template-columns: 1fr;

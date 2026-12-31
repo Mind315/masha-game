@@ -144,6 +144,9 @@ function buildPhrases() {
     { letter: "Я", voice: "я" },
   ];
   const letterVoice = Object.fromEntries(spaceLetters.map((item) => [item.letter, item.voice]));
+  add("Найди букву жэ!");
+  add("Найди букву эн!");
+  add("Буква эн! Ракета взлетает!");
   spaceLetters.forEach(({ voice }) => {
     add(`Найди букву ${voice}!`);
     add(`Найди такую же букву ${voice}!`);
@@ -153,6 +156,16 @@ function buildPhrases() {
     add(`Такая же буква ${voice}!`);
   });
 
+  for (const word of ["кот", "дом", "сок", "мак", "рак", "кит", "луна", "лиса", "рука"]) {
+    add(`С какой буквы начинается слово «${word}»?`);
+    add(`Запусти ракеты по порядку. Собери слово «${word}»!`);
+    add(`Получилось слово «${word}»!`);
+  }
+  add("Соедини звёзды по порядку. Начни с единицы!");
+  add("Соедини звёзды по алфавиту. Начни с буквы А!");
+  for (const name of ["домик", "рыбка", "корона", "сердечко", "ракета", "бабочка"]) {
+    add(`Смотри, это ${name}!`);
+  }
   const constellationRounds = ["МА", "АМ", "СО", "ОС", "РА", "УР"];
   constellationRounds.forEach((word) => {
     const letters = word.split("");
@@ -278,7 +291,13 @@ function buildPhrases() {
     5: "с пятью якорями",
   };
   boatColors.forEach((c) => {
-    add(`У него ${c.name} парус!`);
+    for (const sail of boatColors) {
+      if (sail === c) continue;
+      const shade = sail.name.replace(/ый$/, "ым").replace(/ий$/, "им");
+      for (const n of [3, 4, 5]) {
+        add(`Найди ${c.name} кораблик ${withAnchors[n]} и ${shade} парусом!`);
+      }
+    }
     add(`У неё ${c.name} хвост!`);
     add(`Найди ${c.name} кораблик!`);
     add(`Собери все ${c.plural} кораблики!`);
@@ -403,6 +422,11 @@ function buildPhrases() {
     "шестиугольник",
   ];
   shapes.forEach((s) => {
+    for (const color of ["красный", "синий", "жёлтый", "зелёный", "фиолетовый", "оранжевый"]) {
+      const feminine = color === "синий" ? "синюю" : color.slice(0, -2) + "ую";
+      const target = s === "звезда" ? feminine + " звезду" : color + " " + s;
+      add(`Найди ${target}!`);
+    }
     const titled = s[0].toUpperCase() + s.slice(1);
     add(s);
     add(titled);
