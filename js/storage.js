@@ -1,6 +1,7 @@
 const STORAGE_KEY = "discovery_island_v1";
 
 const DEFAULT_STATE = {
+  city: { cityTrain: false },
   farm: { farmTrain: false, farmLetterTrain: false },
   dinoSteps: {},
   puzzleDrafts: {},
@@ -50,6 +51,7 @@ export const Storage = {
       if (!raw) return structuredClone(DEFAULT_STATE);
       const parsed = JSON.parse(raw);
       return {
+        city: { ...DEFAULT_STATE.city, ...parsed.city },
         forest: { ...DEFAULT_STATE.forest, ...parsed.forest },
         farm: { ...DEFAULT_STATE.farm, ...parsed.farm },
         dinoSteps: { ...parsed.dinoSteps },

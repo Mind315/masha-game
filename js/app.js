@@ -21,6 +21,7 @@ import { Nursery } from "./games/nursery.js";
 import { SeaFishGame } from "./games/seaFish.js";
 import { seaAssembly } from "./games/seaAssembly.js";
 import { SpaceRocketsGame } from "./games/spaceRockets.js";
+import { CityTrain } from "./games/cityTrain.js";
 import { SpaceConstellationGame } from "./games/spaceConstellation.js";
 import { SpacePlanetsGame } from "./games/spacePlanets.js";
 import { SpaceStarCountGame } from "./games/spaceStarCount.js";
@@ -85,6 +86,7 @@ const GAMES = {
     start: (area, complete) => BuildForestGame.start(area, complete, seaPictures),
   },
   spaceRockets: SpaceRocketsGame,
+  cityTrain: CityTrain,
   spaceConstellation: SpaceConstellationGame,
   spacePlanets: SpacePlanetsGame,
   spaceStarCount: SpaceStarCountGame,
@@ -98,6 +100,7 @@ const WORLD_LABEL = {
   forest: "леса",
   sea: "моря",
   space: "космоса",
+  city: "города",
 };
 
 let currentScreen = "island";
@@ -195,7 +198,7 @@ function onGameComplete(gameId, wasNew) {
     ? "К рисункам"
     : `К карте ${WORLD_LABEL[currentWorld] || "леса"}`;
   openOverlay("overlay-success");
-  Speech.say(currentWorld === "forest" || gameId === "nursery" ? "Ура! Получай звёздочку!" :
+  Speech.say(currentWorld === "forest" || currentWorld === "city" || gameId === "nursery" ? "Ура! Получай звёздочку!" :
     currentWorld === "farm" || gameId === "rocketAssembly" || seaAssembly[gameId]
     ? "Правильно! Молодец!" : "Ура! Ты выполнил задание! Получай звёздочку!");
   refreshUI();
@@ -301,6 +304,7 @@ function fillParentsList() {
   addSection("Ферма", Progress.farmGames());
   addSection("Море", Progress.seaGames());
   addSection("Космос", Progress.spaceGames());
+  addSection("Город", Progress.cityGames());
   addSection("Рисунки", Progress.artGames());
   $("parents-total").textContent = `${Progress.islandStars()} / ${Progress.islandTotal()} игр`;
 }
@@ -345,6 +349,15 @@ function bindEvents() {
     Speech.say("Ферма! Выбери игру!");
   });
   $("btn-back-island-farm").addEventListener("click", backToIsland);
+  CityTrain.decorate(document.querySelector(".city-map"));
+  $("loc-city").addEventListener("click", () => {
+    Audio.whoosh();
+    currentWorld = "city";
+    showScreen(currentWorld);
+    refreshUI();
+    Speech.say("Добро пожаловать в город! Нажми на поезд!");
+  });
+  $("btn-back-island-city").addEventListener("click", backToIsland);
 
   $("loc-forest").addEventListener("mouseenter", () => {
     Audio.click();
@@ -395,6 +408,12 @@ function bindEvents() {
     Audio.click();
     currentGame?.help?.();
   });
+  // A drag can suppress the next synthetic click on a touch screen.
+  $("btn-help").addEventListener("touchend", (event) => {
+    if (currentGame !== CityTrain || !event.cancelable) return;
+    event.preventDefault();
+    event.currentTarget.click();
+  }, { passive: false });
 
   $("btn-success-ok").addEventListener("click", () => {
     closeOverlay("overlay-success");

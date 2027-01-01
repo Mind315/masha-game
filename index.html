@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/expeditions.css" />
   <link rel="stylesheet" href="css/plesio.css" />
   <link rel="stylesheet" href="css/paint.css" />
+  <link rel="stylesheet" href="css/city.css" />
 </head>
 <body>
   <div id="app">
@@ -81,11 +82,10 @@
           <span class="location__name">Рисунки</span>
           <span class="location__stars" id="art-loc-stars">⭐ 0/40</span>
         </button>
-        <button class="location location--city location--locked" data-location="city" disabled>
-          <span class="location__lock">🔒</span>
+        <button class="location location--city location--open" data-location="city" id="loc-city">
           <span class="location__icon">🏙️</span>
           <span class="location__name">Город</span>
-          <span class="location__hint">Скоро!</span>
+          <span class="location__stars" id="city-loc-stars">⭐ 0/1</span>
         </button>
 
         <button class="location location--sea location--open" data-location="sea" id="loc-sea">
@@ -457,6 +457,21 @@
           <span class="guide__face">👩‍🚀</span>
           <p class="guide__text" id="space-guide-text">Выбери игру на карте космоса!</p>
         </div>
+      </div>
+    </section>
+
+    <section id="screen-city" class="screen">
+      <header class="top-bar">
+        <button class="btn-back" id="btn-back-island-city">← Назад</button>
+        <strong>Город</strong>
+        <span class="progress-mini" id="city-stars-label">⭐ 0 / 1</span>
+      </header>
+      <div class="city-map">
+        <button class="game-spot" data-game="cityTrain" data-world="city">
+          <span class="city-train-icon"></span>
+          <span class="game-spot__name">Поезд</span>
+          <span class="game-spot__star"></span>
+        </button>
       </div>
     </section>
 

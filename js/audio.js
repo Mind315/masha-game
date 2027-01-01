@@ -90,6 +90,18 @@ export const Audio = {
     tone(540, 0.23, "sine", 0.035, 0.05);
   },
 
+  whistle() {
+    for (const delay of [0, .32]) {
+      tone(590, .38, "sine", .055, delay);
+      tone(740, .36, "sine", .032, delay);
+    }
+  },
+
+  railClack() {
+    tone(116, .1, "triangle", .085);
+    tone(160, .08, "triangle", .055, .09);
+  },
+
   startMusic() {
     this.stopMusic();
     if (!musicEnabled) return;

@@ -55,11 +55,13 @@ const SPACE_GAMES = [
   { id: "spaceLetterPairs", name: "Буквы" },
 ];
 
+const CITY_GAMES = [{ id: "cityTrain", name: "Поезд" }];
 const ACTIVE_FOREST = FOREST_GAMES.map((g) => g.id);
 const ACTIVE_SEA = SEA_GAMES.map((g) => g.id);
 const ACTIVE_SPACE = SPACE_GAMES.map((g) => g.id);
 
 const WORLD_OF = Object.fromEntries([
+  ...CITY_GAMES.map(({ id }) => [id, "city"]),
   ...pictures.map(({ id }) => [id, "art"]),
   ...FARM_GAMES.map(({ id }) => [id, "farm"]),
   ...ACTIVE_FOREST.map((id) => [id, "forest"]),
@@ -152,6 +154,10 @@ export const Progress = {
 
   farmGames() {
     return FARM_GAMES;
+  },
+
+  cityGames() {
+    return CITY_GAMES;
   },
 
   artGames() {
