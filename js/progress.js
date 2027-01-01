@@ -55,7 +55,7 @@ const SPACE_GAMES = [
   { id: "spaceLetterPairs", name: "Буквы" },
 ];
 
-const CITY_GAMES = [{ id: "cityTrain", name: "Поезд" }];
+const CITY_GAMES = [{ id: "cityTrain", name: "Поезд" }, { id: "cityTruck", name: "Грузовик" }];
 const ACTIVE_FOREST = FOREST_GAMES.map((g) => g.id);
 const ACTIVE_SEA = SEA_GAMES.map((g) => g.id);
 const ACTIVE_SPACE = SPACE_GAMES.map((g) => g.id);

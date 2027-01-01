@@ -22,6 +22,7 @@ import { SeaFishGame } from "./games/seaFish.js";
 import { seaAssembly } from "./games/seaAssembly.js";
 import { SpaceRocketsGame } from "./games/spaceRockets.js";
 import { CityTrain } from "./games/cityTrain.js";
+import { CityTruck } from "./games/cityTruck.js";
 import { SpaceConstellationGame } from "./games/spaceConstellation.js";
 import { SpacePlanetsGame } from "./games/spacePlanets.js";
 import { SpaceStarCountGame } from "./games/spaceStarCount.js";
@@ -87,6 +88,7 @@ const GAMES = {
   },
   spaceRockets: SpaceRocketsGame,
   cityTrain: CityTrain,
+  cityTruck: CityTruck,
   spaceConstellation: SpaceConstellationGame,
   spacePlanets: SpacePlanetsGame,
   spaceStarCount: SpaceStarCountGame,
@@ -350,12 +352,13 @@ function bindEvents() {
   });
   $("btn-back-island-farm").addEventListener("click", backToIsland);
   CityTrain.decorate(document.querySelector(".city-map"));
+  document.querySelector(".city-truck-icon").innerHTML = CityTruck.icon;
   $("loc-city").addEventListener("click", () => {
     Audio.whoosh();
     currentWorld = "city";
     showScreen(currentWorld);
     refreshUI();
-    Speech.say("Добро пожаловать в город! Нажми на поезд!");
+    Speech.say("Добро пожаловать в город! Выбери игру!");
   });
   $("btn-back-island-city").addEventListener("click", backToIsland);
 
