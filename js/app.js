@@ -22,7 +22,9 @@ import { SeaFishGame } from "./games/seaFish.js";
 import { seaAssembly } from "./games/seaAssembly.js";
 import { SpaceRocketsGame } from "./games/spaceRockets.js";
 import { CityTrain } from "./games/cityTrain.js";
-import { CityTruck } from "./games/cityTruck.js";
+import { FireEngine } from "./games/fireEngine.js";
+import { Construction } from "./games/construction.js";
+import { CityTruck, SeaVoyage } from "./games/cityTruck.js";
 import { SpaceConstellationGame } from "./games/spaceConstellation.js";
 import { SpacePlanetsGame } from "./games/spacePlanets.js";
 import { SpaceStarCountGame } from "./games/spaceStarCount.js";
@@ -88,7 +90,10 @@ const GAMES = {
   },
   spaceRockets: SpaceRocketsGame,
   cityTrain: CityTrain,
+  fireEngine: FireEngine,
+  construction: Construction,
   cityTruck: CityTruck,
+  seaVoyage: SeaVoyage,
   spaceConstellation: SpaceConstellationGame,
   spacePlanets: SpacePlanetsGame,
   spaceStarCount: SpaceStarCountGame,
@@ -352,7 +357,11 @@ function bindEvents() {
   });
   $("btn-back-island-farm").addEventListener("click", backToIsland);
   CityTrain.decorate(document.querySelector(".city-map"));
+  document.querySelectorAll(".city-machine").forEach(el => {
+    el.innerHTML = GAMES[el.parentElement.dataset.game].icon;
+  });
   document.querySelector(".city-truck-icon").innerHTML = CityTruck.icon;
+  document.querySelector(".voyage-icon").innerHTML = SeaVoyage.icon;
   $("loc-city").addEventListener("click", () => {
     Audio.whoosh();
     currentWorld = "city";

@@ -4,7 +4,10 @@ import { later, feedback, highlight } from "./forest.js";
 import { shuffle } from "./forestObjects.js";
 import { town, truck } from "./truckArt.js";
 
-const batches = [
+import { repair } from "./vehicleRepair.js";
+import { archipelago, ship, shipments, rescue, fog } from "./seaVoyage.js";
+
+const roadCargo = [
   ["🍎 Яблоки","🥕 Морковь","🍞 Хлеб","🍓 Клубника","🥛 Молоко"],
   ["⚽ Мячи","🧸 Мишки","🎨 Краски","🎁 Подарки","🥁 Барабаны"],
   ["🌻 Подсолнухи","📚 Книги","🍉 Арбузы","🎂 Торты","🎈 Шарики"],
@@ -36,10 +39,13 @@ function route(from,to) {
   return path;
 }
 
-export const CityTruck = {
-  icon: truck(view,startColor,"📦"),
+function deliveryGame(sea) {
+  const batches = sea ? shipments : roadCargo;
+  const terrain = sea ? archipelago : town;
+  const vehicle = sea ? ship : truck;
+  return { icon: vehicle(view,startColor,"📦"), start };
 
-  start(area,complete) {
+  function start(area,complete) {
     const layout = area.parentElement;
     layout.classList.add("dispatch-mode");
     area.innerHTML = `
@@ -53,13 +59,23 @@ export const CityTruck = {
         <div class="dispatch-pins"></div>
       </div>`;
     const map = area.querySelector(".dispatch-map");
+    // Some mobile browsers suppress the click immediately after dragging a part.
+    map.addEventListener("touchend", e => {
+      const button = e.target.closest("button:enabled:not(.repair-spare)");
+      if (!button || !e.cancelable || e.touches.length) return;
+      const touch = e.changedTouches[0];
+      if (!button.contains(document.elementFromPoint(touch.clientX,touch.clientY))) return;
+      e.preventDefault();
+      button.click();
+    }, {passive:false});
     const land = area.querySelector(".dispatch-land");
     const van = area.querySelector(".dispatch-van");
     const pins = area.querySelector(".dispatch-pins");
     const title = area.querySelector(".dispatch-hud strong");
     const counter = area.querySelector(".dispatch-count");
     const cash = area.querySelector(".dispatch-cash b");
-    let points, frame, voice, task;
+    let points, frame, voice, task, friend="";
+    const fare = () => friend === "🐢" ? 15 : 10;
     let location = 11, heading = Math.PI + view, color = startColor, cargo = "";
     let batch = 0, delivered = 0, jobs = [], driving = false, night = false;
 
@@ -73,11 +89,11 @@ export const CityTruck = {
       node.style.top = y+"px";
     }
     function draw() {
-      van.innerHTML = truck(heading,color,cargo,night);
+      van.innerHTML = vehicle(heading,color,cargo,night,friend);
     }
     function resize() {
       if (!map.clientWidth || !map.clientHeight) return;
-      const city = town(map.clientWidth,map.clientHeight);
+      const city = terrain(map.clientWidth,map.clientHeight);
       points = city.points;
       land.innerHTML = city.svg;
       map.style.setProperty("--unit",city.unit+"px");
@@ -108,7 +124,7 @@ export const CityTruck = {
       driving = true;
       Audio.whoosh();
       Speech.stop();
-      title.textContent = night ? "Едем спать" : "В пути";
+      title.textContent = night ? "Пора спать" : sea ? "В море" : "В пути";
       const path = route(location,target);
       let i = 1;
       function segment() {
@@ -127,7 +143,7 @@ export const CityTruck = {
           const delta = Math.atan2(Math.sin(angle-initial),Math.cos(angle-initial));
           const t = Math.max(0,now-start);
           const turning = Math.abs(delta) > .05 ? 185 : 0;
-          const progress = Math.max(0,Math.min(1,(t-turning)/510));
+          const progress = Math.max(0,Math.min(1,(t-turning)/(friend==="🐬" ? 340 : 510)));
           const next = initial+delta*(turning ? Math.min(1,t/turning) : 1);
           if (next !== heading) { heading = next; draw(); }
           position(van,[x+(u-x)*progress,y+(v-y)*progress]);
@@ -139,6 +155,7 @@ export const CityTruck = {
       segment();
     }
 
+    let coins = 0;
     function shift() {
       const drops = shuffle([1,3,5,7,9]);
       jobs = shuffle(batches[batch]).map((label,i)=>({
@@ -159,7 +176,7 @@ export const CityTruck = {
         later(()=>{
           van.classList.remove("loading");
           task = "drop";
-          announce("Нажми на флажок","Груз в кузове! Нажми на флажок.");
+          announce("Нажми на флажок",sea ? "Груз на борту! Нажми на флажок." : "Груз в кузове! Нажми на флажок.");
           pin(job.to,"🏁","Доставить груз",()=>drive(job.to,()=>deliver(job)));
         },700);
       })));
@@ -169,13 +186,14 @@ export const CityTruck = {
       jobs = jobs.filter(j=>j!==job);
       delivered++;
       counter.textContent = `📦 ${delivered}/15`;
-      cash.textContent = delivered*10;
+      coins += fare();
+      cash.textContent = coins;
       Audio.correct();
-      announce("+10 монет!");
+      announce("+"+fare()+" монет!");
       van.classList.add("unloading");
       const reward = document.createElement("div");
       reward.className = "dispatch-pay";
-      reward.textContent = "+10";
+      reward.textContent = "+"+fare();
       map.append(reward);
       function next() {
         reward.remove();
@@ -184,17 +202,19 @@ export const CityTruck = {
         draw();
         if (jobs.length) choose();
         else if (batch < 2) breakdown();
+        else if (sea) fog(map,announce,sleep);
         else sleep();
       }
-      if (jobs.length === 4) feedback("Груз доставлен! Ты заработала десять монет!",next,1400);
+      if (jobs.length === 4 && fare()===10) feedback("Груз доставлен! Ты заработала десять монет!",next,1400);
       else later(next,1400);
     }
     function breakdown() {
       task = "garage";
       van.classList.add("stalled");
       Audio.wrong();
-      announce("Нажми на гараж","Грузовик сломался. Нажми на гараж!");
-      pin(home,"🔧","Гараж",()=>{
+      if (sea) announce("Нажми на якорь","Кораблю нужен ремонт. Нажми на якорь!");
+      else announce("Нажми на гараж","Грузовик сломался. Нажми на гараж!");
+      pin(home,sea ? "⚓" : "🔧",sea ? "Порт" : "Гараж",()=>{
         van.classList.remove("stalled");
         drive(home,service);
       });
@@ -206,16 +226,21 @@ export const CityTruck = {
       shop.innerHTML = '<div class="shop-model"></div><div class="shop-tools"></div>';
       map.append(shop);
       const model = shop.firstElementChild, tools = shop.lastElementChild;
-      model.innerHTML = truck(view,color);
+      model.innerHTML = vehicle(view,color);
       function leave() {
         Audio.correct();
         announce("Готово!");
         draw();
-        later(()=>{shop.remove();batch++;shift();},950);
+        later(()=>{
+          shop.remove();
+          batch++;
+          if (sea && batch===1) rescue(map,announce,pet=>{friend=pet;draw();shift();});
+          else shift();
+        },950);
       }
       function paint() {
         task = "paint";
-        announce("Выбери цвет","Выбери новый цвет для грузовика!");
+        announce("Выбери цвет",sea ? "Выбери цвет корабля!" : "Выбери новый цвет для грузовика!");
         tools.replaceChildren();
         for (const [name,shade] of Object.entries(paints)) {
           if (shade === color) continue;
@@ -226,7 +251,7 @@ export const CityTruck = {
             if (task !== "paint") return;
             task = "painted";
             color = shade;
-            model.innerHTML = truck(view,color);
+            model.innerHTML = vehicle(view,color);
             tools.replaceChildren();
             leave();
           };
@@ -235,7 +260,7 @@ export const CityTruck = {
       }
       function wash() {
         task = "wash";
-        announce("Смой грязь","Помой грузовик. Проведи губкой по пятнам!");
+        announce("Смой грязь",sea ? "Помой корабль. Проведи губкой по пятнам!" : "Помой грузовик. Проведи губкой по пятнам!");
         tools.textContent = "🧽";
         const sponge = document.createElement("span");
         sponge.className = "shop-sponge";
@@ -279,26 +304,7 @@ export const CityTruck = {
         shop.onpointermove = wipe;
         shop.onlostpointercapture = ()=>{pointer=undefined;sponge.hidden=true;};
       }
-      announce("Закрути три гайки","Почини грузовик. Нажми на три гайки!");
-      tools.textContent = "🔧";
-      for (const [x,y] of [[22,49],[46,38],[69,57]]) {
-        const nut = document.createElement("button");
-        nut.className = "shop-nut";
-        nut.style.left = x+"%";
-        nut.style.top = y+"%";
-        nut.textContent = "🔩";
-        nut.setAttribute("aria-label","Закрутить гайку");
-        nut.onclick = () => {
-          nut.disabled = true;
-          nut.textContent = "✓";
-          Audio.railClack();
-          if (!model.querySelector("button:enabled")) later(()=>{
-            model.querySelectorAll("button").forEach(b=>b.remove());
-            if (batch === 1) wash(); else leave();
-          },550);
-        };
-        model.append(nut);
-      }
+      repair(shop,sea,batch===1,announce, batch===1 ? wash : leave);
     }
 
     function sleep() {
@@ -307,17 +313,21 @@ export const CityTruck = {
       map.classList.add("dispatch-night");
       draw();
       announce("Пора спать");
-      feedback("Наступила ночь. Грузовик едет домой спать.",()=>drive(home,()=>{
+      feedback(sea ? "Наступила ночь. Корабль возвращается в порт." : "Наступила ночь. Грузовик едет домой спать.",()=>drive(home,()=>{
         heading = view;
-        van.innerHTML = truck(heading,color);
+        van.innerHTML = vehicle(heading,color,"",false,friend);
         van.classList.add("asleep");
         title.textContent = "Спокойной ночи!";
-        feedback("Спокойной ночи, грузовичок!",complete,3000);
+        feedback(sea ? "Спокойной ночи, кораблик!" : "Спокойной ночи, грузовичок!",complete,3000);
       }),2900);
     }
     this.help = ()=>{
       if (driving) return;
-      const target = map.querySelector(".dispatch-pin,.shop-nut:enabled,.shop-mud,.shop-tools button");
+      const buoy = [...map.querySelectorAll(".sea-fog button:enabled")].sort((a,b)=>a.dataset.number-b.dataset.number)[0];
+      const target = buoy || map.querySelector(".dispatch-pin,.broken-part,.repair-spare:enabled,.shop-mud,.shop-tools button,.sea-rescue button:enabled");
+      if (target?.classList.contains("repair-spare")) {
+        highlight(map.querySelector('.gap-part[data-part="'+target.dataset.part+'"]'));
+      }
       if (target) highlight(target);
       if (voice && task!=="sleep") Speech.say(voice);
     };
@@ -329,5 +339,8 @@ export const CityTruck = {
       this.help = null;
     };
     shift();
-  },
-};
+  }
+}
+
+export const CityTruck = deliveryGame(false);
+export const SeaVoyage = deliveryGame(true);

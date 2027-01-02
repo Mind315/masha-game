@@ -37,6 +37,7 @@ const FARM_GAMES = [
 const SEA_GAMES = [
   { id: "plesio", name: "Плезиозавр" },
   { id: "seaShip", name: "Собери корабль" },
+  { id: "seaVoyage", name: "Морской рейс" },
   { id: "seaSailboat", name: "Собери лодку" },
   { id: "seaSubmarine", name: "Собери подводную лодку" },
   { id: "seaBoats", name: "Кораблики" },
@@ -55,7 +56,10 @@ const SPACE_GAMES = [
   { id: "spaceLetterPairs", name: "Буквы" },
 ];
 
-const CITY_GAMES = [{ id: "cityTrain", name: "Поезд" }, { id: "cityTruck", name: "Грузовик" }];
+const CITY_GAMES = [
+  { id: "cityTrain", name: "Поезд" }, { id: "cityTruck", name: "Грузовик" },
+  { id: "fireEngine", name: "Пожарная машина" }, { id: "construction", name: "Стройка" },
+];
 const ACTIVE_FOREST = FOREST_GAMES.map((g) => g.id);
 const ACTIVE_SEA = SEA_GAMES.map((g) => g.id);
 const ACTIVE_SPACE = SPACE_GAMES.map((g) => g.id);

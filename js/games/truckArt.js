@@ -24,7 +24,7 @@ export function truck(angle, color, cargo = "", night = false) {
       poly(rim(10,offset),"#26344a")+poly(rim(6,offset),"#bcd3de")+poly(rim(3,offset), "#536a80");
   }
   const side = c>0?1:-1;
-  const wheels = y => [-34,-12,32].map(x=>tire(x,y)).join("");
+  const wheels = y => [-42,-21,0,33].map(x=>tire(x,y)).join("");
   const cab = box(12,-21,14,39,42,18,color) +
     box(12,-20,32,34,40,17,"#184363") +
     box(12,-20.3,32,5,40.6,17,color)+

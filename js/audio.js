@@ -96,6 +96,12 @@ export const Audio = {
       tone(740, .36, "sine", .032, delay);
     }
   },
+  siren() {
+    for (const delay of [0,.38]) {
+      tone(680,.24,"sine",.044,delay);
+      tone(515,.22,"sine",.04,delay+.18);
+    }
+  },
 
   railClack() {
     tone(116, .1, "triangle", .085);

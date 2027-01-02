@@ -1,7 +1,7 @@
 const STORAGE_KEY = "discovery_island_v1";
 
 const DEFAULT_STATE = {
-  city: { cityTrain: false, cityTruck: false },
+  city: { cityTrain: false, cityTruck: false, fireEngine: false, construction: false },
   farm: { farmTrain: false, farmLetterTrain: false },
   dinoSteps: {},
   puzzleDrafts: {},
@@ -23,6 +23,7 @@ const DEFAULT_STATE = {
   },
   sea: {
     seaShip: false,
+    seaVoyage: false,
     seaSailboat: false,
     seaSubmarine: false,
     seaBoats: false,
