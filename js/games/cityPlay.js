@@ -24,21 +24,22 @@ export function backdrop(night=false) {
     <path d="M0 463H720" stroke="#fff1bc" stroke-width="6" stroke-dasharray="45 28"/>`;
 }
 
+// Keep the first tap after a drag responsive on touch screens.
+export function tapButton(e) {
+  const b=e.target.closest("button:enabled");
+  if(!b || !b.onclick || e.touches.length || !e.cancelable) return;
+  const finger=e.changedTouches[0];
+  if(!b.contains(document.elementFromPoint(finger.clientX,finger.clientY)))return;
+  e.preventDefault();
+  b.click();
+}
+
 export function play(area,game) {
   const layout=area.parentElement;
   layout.classList.add("city-play");
   area.innerHTML='<header class="cp-title" aria-live="polite"></header><div class="cp-view"><div class="cp-stage"></div></div><div class="cp-tools"></div>';
   const stage=area.querySelector(".cp-stage"), tools=area.lastElementChild;
-  // Keep the first tap after a drag responsive on touch screens.
-  function tap(e) {
-    const b=e.target.closest("button:enabled");
-    if(!b || !b.onclick || e.touches.length || !e.cancelable) return;
-    const finger=e.changedTouches[0];
-    if(!b.contains(document.elementFromPoint(finger.clientX,finger.clientY)))return;
-    e.preventDefault();
-    b.click();
-  }
-  area.addEventListener("touchend",tap,{passive:false});
+  area.addEventListener("touchend",tapButton,{passive:false});
   const progress=document.createElement("div");
   progress.className="cp-progress";
   area.querySelector(".cp-view").prepend(progress);
@@ -59,7 +60,7 @@ export function play(area,game) {
     if(el) highlight(el);
   };
   game.destroy=()=>{
-    area.removeEventListener("touchend",tap);
+    area.removeEventListener("touchend",tapButton);
     area.onpointerdown=area.onpointermove=area.onpointerup=area.onpointercancel=area.onlostpointercapture=null;
     layout.classList.remove("city-play","cp-night");
     area.replaceChildren();
@@ -112,10 +113,16 @@ export function play(area,game) {
     };
     source.onpointerup=e=>{
       if(!ghost || !source.hasPointerCapture(e.pointerId))return;
-      const match=slots.find(slot=>{
+      let match,nearest=Infinity;
+      for(const slot of slots){
         const r=slot.getBoundingClientRect();
-        return e.clientX>=r.left-24 && e.clientX<=r.right+24 && e.clientY>=r.top-24 && e.clientY<=r.bottom+24;
-      });
+        const dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+        const distance=Math.hypot(dx,dy);
+        if(Math.abs(dx)<=r.width/2+24 && Math.abs(dy)<=r.height/2+24 && distance<nearest){
+          match=slot;
+          nearest=distance;
+        }
+      }
       clear();
       if(!match){
         slots.forEach(slot=>highlight(slot));

@@ -1,0 +1,70 @@
+/* Three cards over two on wide displays, two over two over one on phones. */
+.city-map .game-spot[data-game]:nth-of-type(n) {width:min(30cqw,40cqh,300px);height:min(40cqh,300px);top:26%;left:50%}
+.city-map .game-spot[data-game]:nth-of-type(1) {left:18%}
+.city-map .game-spot[data-game]:nth-of-type(3) {left:82%}
+.city-map .game-spot[data-game]:nth-of-type(4) {left:34%;top:73%}
+.city-map .game-spot[data-game]:nth-of-type(5) {left:66%;top:73%}
+@container (aspect-ratio < 1) {
+  .city-map .game-spot[data-game]:nth-of-type(n) {width:44cqw;height:28cqh;left:26%;top:18%}
+  .city-map .game-spot[data-game]:nth-of-type(even) {left:74%}
+  .city-map .game-spot[data-game]:is(:nth-of-type(3),:nth-of-type(4)) {top:50%}
+  .city-map .game-spot[data-game]:nth-of-type(5) {top:82%;left:50%}
+}
+#screen-farm .farm-field {grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(3,minmax(112px,1fr))}
+#screen-farm .game-spot {height:100%;padding:3px}
+#screen-farm .game-spot .farm-symbols {font-size:min(3.9cqh,27px)}
+#screen-farm .game-spot .game-spot__name {font-size:clamp(11px,min(2vw,3cqh),24px)}
+@media (orientation:portrait){
+  #screen-farm .farm-field {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(8,minmax(107px,1fr))}
+  #screen-farm .game-spot .farm-symbols {font-size:17px}
+  #screen-farm .game-spot .game-spot__name {font-size:clamp(13px,3.8vw,22px)}
+}
+.city-play #game-area .cp-tools:has(button:nth-child(5):last-child) button {width:min(16cqw,15cqh,110px);font-size:min(10cqw,9cqh)}
+.city-play #game-area .aid-slot {border:3px dashed #fff;background:#fff9;box-shadow:none;opacity:.63;filter:saturate(.6)}
+.city-play #game-area .aid-slot.fitted {border:3px solid #6be39a;background:#ddffec;opacity:1;filter:none;animation:cp-fit .55s}
+.city-play #game-area .aid-dirt {border-radius:68% 32% 55% 45%;background:#91522c;box-shadow:inset 4px 6px #b67042,-3cqw 2cqw 0 -3.1cqw #91522c,5cqw -3cqw 0 -4cqw #91522c}
+.city-play #game-area .aid-done {background:none;box-shadow:none;animation:cp-heart .5s}
+.city-play #game-area .pulse-now {background:#fffad9;border-radius:50%;animation:cp-pulse 1s infinite}
+.aid-drive {animation:aid-out 1.3s ease-in both}
+@keyframes aid-out {25%{translate:0}100%{translate:750px}}
+.pond-item,.duck-nest {position:relative}
+.pond-item svg,.duck-nest svg {overflow:visible}
+.duck-nest i,.duck-mom i {position:absolute;width:27%;bottom:36%;pointer-events:none}
+.duck-mom i {width:49%;bottom:-27%}
+.pond-item>i:only-of-type:not(.duck-mom i) {position:absolute;top:-16%;right:-2%;border-radius:50%;background:#fff;padding:.14em;font:normal 6cqw/1 Arial}
+.city-play #game-area .duck-nest {width:min(27cqw,22cqh,180px);background:none;box-shadow:none}
+.duck-leader {transition:left .7s ease,top .7s ease;z-index:2}
+.city-play #game-area .lily {border-radius:50%;background:#087450;color:white;border:3px solid #c0f68b;box-shadow:0 4px #166656}
+.city-play #game-area .lily.current {border-color:#ffe15a;animation:cp-pulse 1.4s infinite}
+.city-play #game-area .duck-number {border-radius:50%;background:#ffe268}
+.duck-wing {transform-origin:105px 110px;animation:flap 1.4s ease-in-out infinite alternate}
+.hatched,.duck-mom i {animation:cp-fit .6s}
+.duck-baby:not(.taken),.duck-mom,.hungry {animation:bob-duck 1.8s ease-in-out infinite alternate}
+@keyframes flap {to{rotate:12deg}}
+@keyframes bob-duck {to{margin-top:-1cqw;rotate:4deg}}
+@media (prefers-reduced-motion:reduce){.duck-wing,.duck-mom,.hungry,.duck-baby:not(.taken){animation:none}}
+.rail-extra {
+  position:absolute;inset:0;z-index:4;display:grid;grid-template-rows:17% 57% 26%;
+  place-items:center;background:linear-gradient(#76caf5,#d4f7ff 60%,#84bd68 60%,#84bd68 75%,#1b475d 75%);
+  overflow:hidden;touch-action:manipulation;
+}
+.extra-art {position:relative;width:min(99cqw,97cqh);aspect-ratio:720/420;container-type:inline-size}
+.rail-extra svg {width:100%;height:100%;pointer-events:none;display:block}
+.extra-art>svg {border-radius:3cqw}
+.rail-extra footer {display:flex;align-items:center;justify-content:center;gap:4cqmin;font:bold min(14cqh,15cqw) Nunito,sans-serif;color:#ffe08c}
+.rail-extra button {
+  aspect-ratio:1;width:min(22cqw,20cqh,144px);padding:1cqmin;border-radius:20%;background:white;
+  box-shadow:0 5px #9fb5bd;touch-action:manipulation;
+}
+.extra-art button {position:absolute;translate:-50% -50%;width:16cqw;font-size:12cqw;line-height:1;background:none;box-shadow:none;padding:0}
+.rail-extra button.rail-signal {border-radius:50%;border:5px solid white;box-shadow:inset 0 -7px #0002}
+.rail-extra button.rail-valid {background:#98ed9a}
+.rail-extra .forest-hint {outline:5px solid gold}
+.rail-gate {transform-origin:490px 198px;transition:rotate .8s}
+.rail-gate.open {rotate:83deg}
+.extra-art .rail-away {transition:translate .8s,opacity .8s;translate:-50% -240%;opacity:0}
+.extra-art .rail-lantern {border-radius:50%;background:#405776;color:white;border:4px solid #fff4bf;font-size:10cqw;font-weight:900}
+.extra-art .rail-lantern:disabled {background:#ffe157;color:#754526;box-shadow:0 0 7cqw #fff985;opacity:1}
+.bridge-hole.next {stroke:#fff463;stroke-width:10;animation:rail-spark .8s infinite alternate}
+.rail-extra footer button:disabled {opacity:.25}
+@keyframes rail-spark {to{fill:#fff1b1}}

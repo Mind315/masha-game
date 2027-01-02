@@ -24,6 +24,8 @@ import { SpaceRocketsGame } from "./games/spaceRockets.js";
 import { CityTrain } from "./games/cityTrain.js";
 import { FireEngine } from "./games/fireEngine.js";
 import { Construction } from "./games/construction.js";
+import { Ambulance } from "./games/ambulance.js";
+import { DuckPond } from "./games/duckPond.js";
 import { CityTruck, SeaVoyage } from "./games/cityTruck.js";
 import { SpaceConstellationGame } from "./games/spaceConstellation.js";
 import { SpacePlanetsGame } from "./games/spacePlanets.js";
@@ -92,6 +94,8 @@ const GAMES = {
   cityTrain: CityTrain,
   fireEngine: FireEngine,
   construction: Construction,
+  ambulance: Ambulance,
+  duckPond: DuckPond,
   cityTruck: CityTruck,
   seaVoyage: SeaVoyage,
   spaceConstellation: SpaceConstellationGame,
@@ -357,6 +361,7 @@ function bindEvents() {
   });
   $("btn-back-island-farm").addEventListener("click", backToIsland);
   CityTrain.decorate(document.querySelector(".city-map"));
+  document.querySelector(".duck-icon").innerHTML = DuckPond.icon;
   document.querySelectorAll(".city-machine").forEach(el => {
     el.innerHTML = GAMES[el.parentElement.dataset.game].icon;
   });

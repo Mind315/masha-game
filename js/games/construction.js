@@ -117,9 +117,7 @@ export const Construction={
     }
     function dig(){
       progress(0);
-      const positions=[[317,91],[436,84],[542,95],[655,89],
-        [346,232],[448,243],[556,231],[661,242],
-        [310,383],[426,377],[541,387],[654,383]];
+      const positions=[[357,91],[586,84],[421,230],[633,244],[348,383],[563,372]];
       scene(`<rect width="720" height="480" fill="#eac184"/>
         <path d="M-25 316H238Q268 316 268 278V55M269 276V482" fill="none" stroke="#d7a563" stroke-width="84"/>
         <path d="M0 301H226M0 330H226M255 460V55M282 460V55" stroke="#c38e50" stroke-width="10" stroke-dasharray="5 8"/>
@@ -168,7 +166,10 @@ export const Construction={
         sand.style.opacity=full?1:0;
         preview.classList.toggle("full",full);
       }
-      const collected=draft?.collected?.slice()??[];
+      // Older drafts used twelve pile indices. Keep the number of completed trips.
+      const saved=draft?.collected??[];
+      const collected=saved.some(i=>i>=positions.length)
+        ? positions.slice(0,saved.length).map((_,i)=>i) : saved.slice();
       let count=collected.length,busy=false,loaded=false,machineX=270,laneY=324;
       const piles=positions.map(([x,y],i)=>{
         const pile=button("Песок "+(i+1),"",()=>collect(i),x,y,104);
@@ -176,8 +177,9 @@ export const Construction={
         return pile;
       });
       function showLoad(){
-        cargo.innerHTML=`<path d="M107 13Q144 ${3-count*4} 174 ${3-count*4}T232 ${4-count*3}L295 14Z" fill="#ffca55" stroke="#a86326" stroke-width="4"/>`;
-        meter.textContent=`${count}/12`;
+        const height=count*48/positions.length;
+        cargo.innerHTML=`<path d="M107 13Q144 ${3-height} 174 ${3-height}T232 ${4-height*.75}L295 14Z" fill="#ffca55" stroke="#a86326" stroke-width="4"/>`;
+        meter.textContent=`${count}/${positions.length}`;
       }
       function ready(){
         if(count===positions.length){
@@ -193,7 +195,7 @@ export const Construction={
         busy=false;
         haul.disabled=true;
         piles.forEach(p=>p.disabled=false);
-        meter.textContent=`${count}/12`;
+        meter.textContent=`${count}/${positions.length}`;
         say("Собери песок",count?"Выбери следующую кучку песка!":"Построим дом! Нажми на любую кучку песка. Экскаватор наберёт песок в ковш!",".dirt");
       }
       function travel(x,y,lane,left,done){

@@ -7,6 +7,7 @@ import { objects, shuffle } from "./forestObjects.js";
 const PAIR_COUNTS = [2, 3, 4, 5, 6, 8, 10];
 
 let level = 0;
+let round = 1;
 let onComplete = null;
 let area = null;
 let busy = false;
@@ -17,7 +18,7 @@ let revealing = false;
 
 function prompt(text) {
   document.getElementById("game-instruction").textContent =
-    `${level+1}/${PAIR_COUNTS.length} · ${text}`;
+    `${level+1}/${PAIR_COUNTS.length}${level>=4 ? " · "+round+"/2" : ""} · ${text}`;
   Speech.say(text);
 }
 
@@ -96,7 +97,8 @@ function onCardClick(card) {
     if (matched >= totalPairs) {
       busy = true;
       feedback("Все пары найдены!", () => {
-        level++;
+        if (level >= 4 && round === 1) round++;
+        else { level++; round = 1; }
         if (level >= PAIR_COUNTS.length) onComplete?.();
         else startLevel();
       });
@@ -118,6 +120,7 @@ export const MemoryGame = {
     area = gameArea;
     onComplete = completeCb;
     level = 0;
+    round = 1;
     startLevel();
   },
 

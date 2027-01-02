@@ -19,6 +19,7 @@ const FOREST_GAMES = [
 ];
 
 const FARM_GAMES = [
+  { id: "duckPond", name: "Утята" },
   { id: "rex", name: "Малыш Рекс" },
   { id: "ptero", name: "Птеродактиль" },
   { id: "chickenYard", name: "Курочки и цыплята" },
@@ -57,6 +58,7 @@ const SPACE_GAMES = [
 ];
 
 const CITY_GAMES = [
+  { id: "ambulance", name: "Скорая помощь" },
   { id: "cityTrain", name: "Поезд" }, { id: "cityTruck", name: "Грузовик" },
   { id: "fireEngine", name: "Пожарная машина" }, { id: "construction", name: "Стройка" },
 ];

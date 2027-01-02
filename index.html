@@ -34,6 +34,7 @@
   <link rel="stylesheet" href="css/city.css" />
   <link rel="stylesheet" href="css/truck.css" />
   <link rel="stylesheet" href="css/cityPlay.css" />
+  <link rel="stylesheet" href="css/adventures.css" />
 </head>
 <body>
   <div id="app">
@@ -76,7 +77,7 @@
         <button class="location location--farm location--open" data-location="farm" id="loc-farm">
           <span class="location__icon">🚜</span>
           <span class="location__name">Ферма</span>
-          <span class="location__stars" id="farm-loc-stars">⭐ 0/27</span>
+          <span class="location__stars" id="farm-loc-stars">⭐ 0/28</span>
         </button>
 
         <button class="location location--art location--open" data-location="art" id="loc-art">
@@ -87,7 +88,7 @@
         <button class="location location--city location--open" data-location="city" id="loc-city">
           <span class="location__icon">🏙️</span>
           <span class="location__name">Город</span>
-          <span class="location__stars" id="city-loc-stars">⭐ 0/4</span>
+          <span class="location__stars" id="city-loc-stars">⭐ 0/5</span>
         </button>
 
         <button class="location location--sea location--open" data-location="sea" id="loc-sea">
@@ -220,7 +221,7 @@
       <header class="top-bar top-bar--game">
         <button class="btn-back" id="btn-back-island-farm" aria-label="Назад">← Назад</button>
         <h2 class="farm-title">🚜 Ферма</h2>
-        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 27</span></div>
+        <div class="progress-mini"><span id="farm-stars-label">⭐ 0 / 28</span></div>
       </header>
       <div class="farm-field">
         <button class="game-spot" data-game="rex" data-world="farm">
@@ -239,6 +240,12 @@
           <span class="yard-icon" aria-hidden="true"></span>
           <span class="farm-symbols" aria-hidden="true">🥚 🐣</span>
           <span class="game-spot__name">Цыплята</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="duckPond" data-world="farm">
+          <span class="duck-icon" aria-hidden="true"></span>
+          <span class="farm-symbols" aria-hidden="true">🌸 🥚</span>
+          <span class="game-spot__name">Утята</span>
           <span class="game-spot__star"></span>
         </button>
         <button class="game-spot" data-game="dinoKids" data-world="farm">
@@ -471,7 +478,7 @@
       <header class="top-bar">
         <button class="btn-back" id="btn-back-island-city">← Назад</button>
         <strong>Город</strong>
-        <span class="progress-mini" id="city-stars-label">⭐ 0 / 4</span>
+        <span class="progress-mini" id="city-stars-label">⭐ 0 / 5</span>
       </header>
       <div class="city-map">
         <button class="game-spot" data-game="cityTrain" data-world="city">
@@ -490,6 +497,10 @@
         </button>
         <button class="game-spot" data-game="construction" data-world="city">
           <span class="city-machine"></span><span class="game-spot__name">Стройка</span>
+          <span class="game-spot__star"></span>
+        </button>
+        <button class="game-spot" data-game="ambulance" data-world="city">
+          <span class="city-machine"></span><span class="game-spot__name">Скорая помощь</span>
           <span class="game-spot__star"></span>
         </button>
       </div>

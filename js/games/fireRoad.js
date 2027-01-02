@@ -32,7 +32,7 @@ function block(x,y,i,night){
   </g>`;
 }
 
-function map(call,points){
+function map(call,points,medical){
   const night=call===4;
   const streets="M165 26V454M360 26V454M555 26V454M26 144H694M26 336H694";
   const [x,y]=points.at(-1);
@@ -51,8 +51,9 @@ function map(call,points){
       `<g transform="translate(${cx} ${cy}) scale(${j===1 ? .83 : .51})">${block(0,0,i+j+call,night)}</g>`).join("")).join("")}
     <polyline points="${points.join(" ")}" fill="none" stroke="#fff193" stroke-linecap="round" stroke-width="9" stroke-dasharray="2 19"/>
     <g transform="translate(${x} ${y})"><circle r="39" fill="#fff1d2" stroke="#ff633d" stroke-width="6"/>
+      ${medical?'<path d="M0 25C-67-18-18-40 0-17C18-40 67-18 0 25" fill="#e7425e"/>':`
       <path d="M0-32Q7-14-6-4L-18-15C-46 34 31 44 24 2L15-15L10-6Z" fill="#ff5825"/>
-      <path d="M-3 1Q-23 23 0 25Q18 22 9 5L4 13Z" fill="#ffdf53"/></g>
+      <path d="M-3 1Q-23 23 0 25Q18 22 9 5L4 13Z" fill="#ffdf53"/>`}</g>
     ${repeat(8,traffic)}
     <g class="cp-driving" stroke="#162d44" stroke-width="3">
       <g class="fr-lights" stroke="none">
@@ -60,21 +61,22 @@ function map(call,points){
         <circle class="fr-red" cx="-13" cy="-12" r="36" fill="#ff324d"/>
         <circle class="fr-blue" cx="13" cy="-12" r="36" fill="#32bbff"/>
       </g>
-      <rect x="-23" y="-34" width="46" height="68" rx="7" fill="#f54231"/>
+      <rect x="-23" y="-34" width="46" height="68" rx="7" fill="${medical?"#faffff":"#f54231"}"/>
       <rect x="-18" y="-27" width="36" height="12" rx="3" fill="#9decff"/>
       <path d="M-16-31h6m20 0h6" stroke="#fffcb5" stroke-width="5"/>
+      ${medical?'<path d="M-10 15H10M0 5V25" stroke="#1c80ca" stroke-width="9"/>':`
       <rect x="-11" y="0" width="22" height="30" fill="#fff1dc"/>
-      <path d="M-10 8h20M-10 16h20M-10 24h20"/>
+      <path d="M-10 8h20M-10 16h20M-10 24h20"/>`}
       <path d="M-20-7h40" stroke="white" stroke-width="9"/>
       <path class="fr-red" d="M-17-7h11" stroke="#a51a37" stroke-width="8"/>
       <path class="fr-blue" d="M6-7h11" stroke="#1857a1" stroke-width="8"/>
     </g>`;
 }
 
-export function drive(call,title,{scene,stage,tools,button,say,wrong},arrive){
+export function drive(call,title,{scene,stage,tools,button,say,wrong},arrive,medical=false){
   const route=routes[call].map(junction);
   const start=[route[0][0],405];
-  scene(map(call,[start,...route]),call===4);
+  scene(map(call,[start,...route],medical),call===4);
   const city=stage.querySelector("svg");
   const truck=city.querySelector(".cp-driving");
   const pose=([x,y],a)=>`translate(${x}px,${y}px) rotate(${a}deg)`;

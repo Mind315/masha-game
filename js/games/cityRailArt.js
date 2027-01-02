@@ -168,7 +168,7 @@ export const headlights = `<defs>
 <rect x="742" y="68" width="56" height="54" rx="13" fill="#ffda74" stroke="#fff1ba" stroke-width="7"/>
 <path d="M770 69V121" stroke="#dd9b47" stroke-width="4"/>`;
 
-const goods = [
+export const goods = [
   `<path d="M0-17q-3-26 22-24Q24-18 0-17" fill="#5ebe45" stroke="#267643"/>
    <path d="M0-18C-43-40-35 33 0 24C35 33 43-40 0-18" fill="#fa4238" stroke="#972c32"/>
    <ellipse cx="-13" cy="-9" rx="6" ry="9" fill="#ffb38e" stroke="none"/>`,

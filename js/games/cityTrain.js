@@ -3,6 +3,8 @@ import { Speech } from "../speech.js";
 import { later, feedback, highlight } from "./forest.js";
 import { skyline, mountains, woodland, engine, headlights, cars, stationArt } from "./cityRailArt.js";
 import { garage } from "./railGarage.js";
+import { railTask } from "./railTask.js";
+import { tapButton } from "./cityPlay.js";
 
 const dayRoute = [
   ["Яблоневый сад", "яблоки", 1],
@@ -167,7 +169,7 @@ export const CityTrain = {
       }, 1500);
     }
 
-    function accept() {
+    const accept = () => {
       locked = true;
       keys.inert = true;
       Speech.stop();
@@ -186,14 +188,21 @@ export const CityTrain = {
         wagon.classList.add("delivered");
       }
       later(() => {
-        if (++stop < route.length) travel();
+        stop++;
+        if (stop===1 || stop===wagons.length) {
+          this.help=railTask(area,level,stop===wagons.length,()=>{
+            this.help=hint;
+            travel();
+          });
+        }
+        else if (stop < route.length) travel();
         else if (level < 2) breakdown();
         else {
           instruction.textContent = "Все грузы доставлены!";
           feedback("Ура! Все грузы доставлены!", complete, 1700);
         }
       }, 1550);
-    }
+    };
 
     function press(key) {
       if (locked) return;
@@ -217,7 +226,9 @@ export const CityTrain = {
       }
     };
     document.addEventListener("keydown", keyboard);
+    area.addEventListener("touchend",tapButton,{passive:false});
     this.destroy = () => {
+      area.removeEventListener("touchend",tapButton);
       document.removeEventListener("keydown", keyboard);
       layout.classList.remove("rail-mode");
       area.replaceChildren();

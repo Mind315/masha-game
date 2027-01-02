@@ -2,8 +2,8 @@ const STORAGE_KEY = "discovery_island_v1";
 
 const DEFAULT_STATE = {
   district: { homes: [], draft: null },
-  city: { cityTrain: false, cityTruck: false, fireEngine: false, construction: false },
-  farm: { farmTrain: false, farmLetterTrain: false },
+  city: { cityTrain: false, cityTruck: false, fireEngine: false, construction: false, ambulance: false },
+  farm: { farmTrain: false, farmLetterTrain: false, duckPond: false },
   dinoSteps: {},
   puzzleDrafts: {},
   art: {},
