@@ -4,6 +4,7 @@ let soundEnabled = true;
 let musicEnabled = true;
 let audioCtx = null;
 let musicTimer = null;
+let siren = null;
 
 function ctx() {
   if (!audioCtx) {
@@ -38,6 +39,7 @@ function tone(freq, duration, type = "sine", gain = 0.08, delay = 0) {
 export const Audio = {
   setSound(on) {
     soundEnabled = on;
+    if (siren) siren.volume.gain.setTargetAtTime(on ? .029 : 0, audioCtx.currentTime, .025);
   },
 
   setMusic(on) {
@@ -101,6 +103,36 @@ export const Audio = {
       tone(680,.24,"sine",.044,delay);
       tone(515,.22,"sine",.04,delay+.18);
     }
+  },
+
+  startSiren() {
+    this.stopSiren();
+    if (!soundEnabled) return;
+    try {
+      const c = ctx();
+      if (c.state === "suspended") c.resume().catch(() => {});
+      const voice = c.createOscillator(), sweep = c.createOscillator();
+      const depth = c.createGain(), volume = c.createGain();
+      voice.frequency.value = 620;
+      sweep.frequency.value = 1.15;
+      depth.gain.value = 152;
+      sweep.connect(depth).connect(voice.frequency);
+      voice.connect(volume).connect(c.destination);
+      volume.gain.value = 0;
+      volume.gain.setTargetAtTime(.029, c.currentTime, .06);
+      voice.start();
+      sweep.start();
+      siren = {voice, sweep, volume};
+    } catch { /* Audio may be unavailable. */ }
+  },
+
+  stopSiren() {
+    if (!siren) return;
+    const t = audioCtx.currentTime;
+    siren.volume.gain.setTargetAtTime(0, t, .02);
+    siren.voice.stop(t + .12);
+    siren.sweep.stop(t + .12);
+    siren = null;
   },
 
   railClack() {

@@ -1,3 +1,4 @@
+import { drive } from "./fireRoad.js";
 import { play, svg, repeat, tree, fireTruck, fireParts } from "./cityPlay.js";
 import { Audio } from "../audio.js";
 import { feedback, later } from "./forest.js";
@@ -65,7 +66,10 @@ function place(i) {
 export const FireEngine={
   icon:svg(fireTruck,"0 0 285 165"),
   start(area,complete) {
-    const {scene,stage,tools,say,button,drag,wrong,step}=play(area,this);
+    const game=play(area,this);
+    const {scene,stage,tools,say,button,drag,wrong,step}=game;
+    const destroy=this.destroy;
+    this.destroy=()=>{Audio.stopSiren();destroy();};
     let call=0;
     const progress=()=>step(call,calls.map(c=>c[1]));
     progress();
@@ -153,56 +157,10 @@ export const FireEngine={
     }
     function road(){
       progress();
-      const night=call===4;
-      scene(`<rect width="720" height="480" fill="${night?"#225867":"#8ecf69"}"/>
-        <path d="M0 247H720M360 0V480" stroke="#d7d4be" stroke-width="176" stroke-linecap="butt"/>
-        <path d="M0 247H720M360 0V480" stroke="#68778e" stroke-width="153" stroke-linecap="butt"/>
-        <path d="M0 247H720M360 0V480" stroke="#fffae1" stroke-width="6" stroke-dasharray="30 25"/>
-        ${tree(100,150,.49)}${tree(615,148,.48)}${tree(179,465,.44)}${tree(558,465,.43)}
-        <g class="cp-driving"><g transform="translate(360 395)" stroke="#16324c" stroke-width="4">
-          <rect x="-45" y="-75" width="90" height="150" rx="14" fill="#e74136"/>
-          <rect x="-39" y="-56" width="78" height="19" rx="5" fill="#95deff"/>
-          <path d="M-43-24H43" stroke="white" stroke-width="9"/>
-          <path class="cp-beacon" d="M-28-30h56v13h-56Z" fill="#249beb"/>
-          <rect x="-18" y="-6" width="36" height="75" fill="#f3f6ff"/>
-          ${repeat(5,i=>`<path d="M-18 ${3+i*14}h36"/>`)}
-          <path d="M-28-71h10m36 0h10" stroke="#fffca9" stroke-width="8"/>
-        </g></g>`,night);
-      const dirs=["←","↑","→"];
-      let turns=0,needed;
-      function turn(){
-        needed=Math.floor(Math.random()*3);
-        stage.querySelector(".cp-arrow")?.remove();
-        const arrow=button("Поворот",dirs[needed],null,360,114,118);
-        arrow.className="cp-arrow";
-        arrow.disabled=true;
-        say(`${call+1}/5 · ${calls[call][0]}`,turns?"":calls[call][0],".cp-right");
-        tools.replaceChildren();
-        dirs.forEach((dir,i)=>{
-          const b=button(dir,dir,()=>{
-            if(i!==needed)return wrong(b);
-            tools.inert=true;
-            Audio.whoosh();
-            const car=stage.querySelector(".cp-driving");
-            const angle=(i-1)*90;
-            car.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY(-148px) rotate(0deg)",offset:.34},
-              {transform:`translateY(-148px) rotate(${angle}deg)`,offset:.55},
-              {transform:`translate(${(i-1)*490}px,${i===1?-500:-148}px) rotate(${angle}deg)`}],{duration:900,fill:"forwards"});
-            later(()=>{
-              tools.inert=false;
-              if(++turns<1+Math.floor(call/2)){
-                car.getAnimations().forEach(a=>a.cancel());
-                turn();
-              }else fire();
-            },920);
-          });
-          if(i===needed)b.className="cp-right";
-        });
-      }
-      say("Включи сирену","Включи сирену и выбери дорогу по стрелке!");
-      button("Сирена","🚨",()=>{Audio.siren();turn();});
+      drive(call,calls[call][0],game,fire);
     }
     function fire(){
+      Audio.stopSiren();
       const [name,animal,floor,spots]=calls[call];
       scene(place(call)+motor(12,245,.94),call===4);
       const plug=button("Гидрант",hydrant,null,100,188,102);
