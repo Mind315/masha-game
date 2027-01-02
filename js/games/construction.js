@@ -1,12 +1,15 @@
 import { play, tree, svg, repeat, wheel } from "./cityPlay.js";
 import { Audio } from "../audio.js";
-import { feedback, later } from "./forest.js";
+import { feedback, later, highlight } from "./forest.js";
 
 const cab=`<path d="M16 91V44L48 6H103V95Z" fill="#ffb629"/>
   <path d="M29 46L55 15H89V46Z" fill="#85dafa"/>
   <path d="M32 65H57" stroke="#fff9cd" stroke-width="12"/>`;
 const tracks=`<rect x="4" y="106" width="211" height="51" rx="26" fill="#34475c"/>
   ${repeat(5,i=>wheel(28+i*41,132,17))}`;
+const scoop=`<path class="bucket-sand" d="M278 147Q276 113 294 114Q304 89 328 118L346 139Z" fill="#ffdb6e" stroke="#975228" opacity="0"/>
+  <path d="M330 97L358 117L351 154H285Q282 130 315 123Z" fill="#ff8d26"/>
+  <path d="M301 149H345L350 123" fill="none" stroke="#ac571e"/>`;
 const digger=`<g stroke="#293b50" stroke-width="5">
   ${tracks}<rect x="12" y="69" width="193" height="43" rx="9" fill="#ffab23"/>
   <path d="M86 89V13H156L177 88Z" fill="#fcb62c"/>
@@ -15,7 +18,7 @@ const digger=`<g stroke="#293b50" stroke-width="5">
   <g class="dig-arm">
     <path d="M175 84L223-31L341 116" stroke-width="29" fill="none"/>
     <path d="M175 84L223-31L341 116" stroke="#ffb326" stroke-width="19" fill="none"/>
-    <path d="M330 97L358 117L351 154H285Q282 130 315 123Z" fill="#ff8d26"/>
+    <g class="bucket">${scoop}</g>
     <circle cx="223" cy="-31" r="11" fill="#ffe175"/>
   </g></g>`;
 const truck=body=>`<g stroke="#263952" stroke-width="5">
@@ -38,7 +41,7 @@ const windowArt=`<rect x="-45" y="-42" width="90" height="84" rx="6" fill="#87d4
 const door=`<rect x="-39" y="-51" width="78" height="105" rx="5" fill="#895235" stroke="#593823" stroke-width="6"/>
   <rect x="-25" y="-37" width="50" height="38" fill="#93d4ee"/><circle cx="20" cy="21" r="7" fill="#ffe665"/>`;
 const base=`<rect x="138" y="374" width="490" height="36" rx="7" fill="#8d939d" stroke="#48546a" stroke-width="6"/>`;
-const panels=Array.from({length:6},(_,i)=>[222+i%3*160,i<3?318:204]);
+const panels=Array.from({length:12},(_,i)=>[202+i%4*120,337-Math.floor(i/4)*76]);
 const roofShape="M112 151L380 50L650 151Z";
 
 export const Construction={
@@ -49,35 +52,142 @@ export const Construction={
     let paint,roof;
     function dig(){
       progress(0);
-      scene(`<g class="dump-truck" transform="translate(14 198) scale(.8)">${dump}</g>
-        <g transform="translate(290 163) scale(1.09)">${digger}</g>`);
-      say("Расчисти площадку","Построим дом! Нажимай на кучки земли, чтобы экскаватор их убрал.",".dirt");
-      let count=0;
-      for(let i=0;i<4;i++){
-        const pile=button("Земля",svg('<path d="M4 88Q15 36 42 37Q83-29 122 42Q149 46 159 88Z" fill="#ad6435" stroke="#73492d" stroke-width="6"/><path d="M33 59L72 30M94 41l15 24" stroke="#d88f4c" stroke-width="12"/>',"0 0 165 96"),()=>{
-          if(stage.classList.contains("scooping"))return;
-          stage.classList.add("scooping");
-          Audio.railClack();
-          const p=pile.getBoundingClientRect(),t=stage.querySelector(".dump-truck").getBoundingClientRect();
-          pile.animate([{transform:"translate(0,0)"},{transform:"translateY(-110px) scale(.65)",offset:.45},
-            {transform:`translate(${t.left+t.width*.65-p.left-p.width/2}px,${t.top-p.top-p.height/2}px) scale(.45)`}],{duration:760,fill:"forwards"});
-          later(()=>{
-            stage.classList.remove("scooping");
-            pile.remove();
-            stage.querySelector(".dump-load").insertAdjacentHTML("beforeend",`<circle cx="${133+count*44}" cy="14" r="30" fill="#a56836"/>`);
-            if(++count===4){
-              say("Отвези землю","Отвези землю. Нажми на самосвал!",".haul");
-              const go=button("Самосвал","←",()=>{
-                go.remove();Audio.whoosh();
-                stage.querySelector(".dump-truck").classList.add("leaving");
-                later(pour,950);
-              },131,237,122);
-              go.className="haul";
-            }
-          },770);
-        },100+i*170,383,162);
-        pile.className="cp-clear dirt";
+      const positions=[[317,91],[436,84],[542,95],[655,89],
+        [346,232],[448,243],[556,231],[661,242],
+        [310,383],[426,377],[541,387],[654,383]];
+      scene(`<rect width="720" height="480" fill="#eac184"/>
+        <path d="M-25 316H238Q268 316 268 278V55M269 276V482" fill="none" stroke="#d7a563" stroke-width="84"/>
+        <path d="M0 301H226M0 330H226M255 460V55M282 460V55" stroke="#c38e50" stroke-width="10" stroke-dasharray="5 8"/>
+        ${repeat(70,i=>`<ellipse cx="${(i*129)%716}" cy="${(i*83)%469}" rx="${3+i%5}" ry="3" fill="#ac713842"/>`)}
+        ${[2,460].map(y=>`<g transform="translate(0 ${y})"><rect width="720" height="18" fill="#fff1cd"/><path d="M0 9H720" stroke="#ee6843" stroke-width="18" stroke-linecap="butt" stroke-dasharray="33 29"/></g>`).join("")}
+        <g transform="translate(20 49) scale(.8)">
+          <rect y="12" width="172" height="85" rx="8" fill="#a55337"/>
+          <rect width="172" height="83" rx="8" fill="#ef7545" stroke="#903b31" stroke-width="5"/>
+          ${repeat(7,i=>`<path d="M${14+i*23} 9v49" stroke="#c35838" stroke-width="8"/>`)}
+          <rect x="14" y="46" width="66" height="30" fill="#86d4eb" stroke="#fff6da" stroke-width="5"/>
+          <rect x="104" y="31" width="42" height="62" fill="#435969"/><circle cx="136" cy="63" r="4" fill="gold"/>
+        </g>
+        ${repeat(3,i=>`<g transform="translate(${42+i*58} 405)"><path d="M-15 0L0-39L15 0Z" fill="#f35f24" stroke="#9e462b" stroke-width="3"/><path d="M-7-15H7" stroke="white" stroke-width="7"/><path d="M-19 0H19" stroke="#514b4c" stroke-width="8"/></g>`)}
+        ${positions.map(([x,y],i)=>`<g transform="translate(${x} ${y}) scale(${i%2?-1:1} 1)">
+          <ellipse cy="23" rx="50" ry="12" fill="#87533055"/>
+          <g class="sand-pile">
+            <path d="M-49 20Q-39-8-24-9Q-6-48 18-21Q25-10 34-8L49 20Q12 36-49 20Z" fill="#f6a437" stroke="#975228" stroke-width="5"/>
+            <path d="M-41 16L-22-5Q-4-42 15-18L-3-13L-13 6Z" fill="#ffe18b"/>
+            <path d="M0 20L13-2L23 10L32 6L41 17Z" fill="#cf762a"/>
+            <circle cx="-24" cy="15" r="4" fill="#a95c32"/><circle cx="12" cy="-10" r="3" fill="#ad6326"/>
+          </g></g>`).join("")}
+        <g class="dump-truck"><ellipse cx="113" cy="334" rx="104" ry="12" fill="#75492b55"/>
+          <g transform="translate(7 239) scale(.71)">${dump}</g></g>
+        <g class="sand-stream" visibility="hidden" fill="#ffc143" stroke="#df882a" stroke-width="3">
+          ${repeat(9,i=>`<circle cx="${148+i%3*8}" cy="195" r="${4+i%4}" style="animation-delay:-${i*.07}s"/>`)}
+        </g>
+        <g class="site-machine" transform="translate(270 324)">
+          <g class="site-facing"><ellipse cy="10" rx="50" ry="8" fill="#76432555"/>
+            <g transform="scale(.43) translate(-110 -132)">${digger}</g>
+          </g>
+        </g>`);
+      const machine=stage.querySelector(".site-machine"),facing=machine.firstElementChild;
+      const arm=machine.querySelector(".dig-arm"),bucket=machine.querySelector(".bucket");
+      const sand=machine.querySelector(".bucket-sand"),stream=stage.querySelector(".sand-stream");
+      const mounds=stage.querySelectorAll(".sand-pile");
+      const cargo=stage.querySelector(".dump-load");
+      const haul=button("Самосвал","",unload,113,283,224);
+      haul.className="cp-clear haul";
+      const meter=document.createElement("div");
+      meter.className="sand-count";
+      const preview=document.createElement("div");
+      preview.className="scoop-preview";
+      preview.innerHTML=svg(`<g stroke="#293b50" stroke-width="5">${scoop}</g>`,"269 83 99 82");
+      tools.append(preview,meter);
+      function fillBucket(full){
+        sand.style.opacity=full?1:0;
+        preview.classList.toggle("full",full);
       }
+      let count=0,busy=false,loaded=false,machineX=270,laneY=324;
+      const piles=positions.map(([x,y],i)=>{
+        const pile=button("Песок "+(i+1),"",()=>collect(i),x,y,104);
+        pile.className="cp-clear dirt";
+        return pile;
+      });
+      function ready(){
+        busy=false;
+        haul.disabled=true;
+        piles.forEach(p=>p.disabled=false);
+        meter.textContent=`${count}/12`;
+        say("Собери песок",count?"Выбери следующую кучку песка!":"Построим дом! Нажми на любую кучку песка. Экскаватор наберёт песок в ковш!",".dirt");
+      }
+      function travel(x,y,lane,left,done){
+        const pose=`translate(${x}px,${y}px)`;
+        const from=machine.style.transform||"translate(270px,324px)";
+        // Follow the access road, then the gap between two rows of sand.
+        const via=`translate(266px,${lane}px)`;
+        const keyframes=[{transform:from}];
+        if((left?machineX:x)>340)keyframes.push({transform:via,offset:left ? .66 : .34});
+        keyframes.push({transform:pose});
+        machine.animate(keyframes,{duration:860,easing:"ease-in-out"});
+        machineX=x;
+        machine.style.transform=pose;
+        facing.style.transform=left?"scaleX(-1)":"scaleX(1)";
+        machine.classList.add("rolling");
+        Audio.whoosh();
+        later(()=>{machine.classList.remove("rolling");done();},870);
+      }
+      function collect(i){
+        if(busy||loaded)return;
+        busy=true;
+        piles.forEach(p=>p.disabled=true);
+        const [x,y]=positions[i];
+        laneY=y+51;
+        travel(x-91,laneY,laneY,false,()=>{
+          arm.style.rotate="-28deg";
+          bucket.style.rotate="-12deg";
+          later(()=>{
+            Audio.railClack();
+            mounds[i].classList.add("collected");
+            piles[i].remove();
+            bucket.style.rotate="19deg";
+            fillBucket(true);
+            arm.style.rotate="-49deg";
+          },380);
+          later(()=>{
+            busy=false;loaded=true;
+            haul.disabled=false;
+            say("Нажми на самосвал",count?"":"Ковш полон! Нажми на самосвал, чтобы высыпать песок в кузов.",".haul");
+          },820);
+        });
+      }
+      function unload(){
+        if(busy||!loaded)return;
+        busy=true;
+        haul.disabled=true;
+        arm.style.rotate="-30deg";
+        travel(265,241,laneY,true,()=>{
+          bucket.style.rotate="-83deg";
+          later(()=>{
+            fillBucket(false);
+            stream.setAttribute("visibility","visible");
+            Audio.railClack();
+            count++;
+            cargo.innerHTML=`<path d="M107 13Q144 ${3-count*4} 174 ${3-count*4}T232 ${4-count*3}L295 14Z" fill="#ffca55" stroke="#a86326" stroke-width="4"/>`;
+            meter.textContent=`${count}/12`;
+          },270);
+          later(()=>{
+            stream.setAttribute("visibility","hidden");
+            bucket.style.rotate="0deg";
+            arm.style.rotate="-40deg";
+            loaded=false;
+            if(count<positions.length){ready();return;}
+            say("Отвези песок","Самосвал полон! Нажми на него, чтобы он отвёз песок.",".haul");
+            haul.disabled=false;
+            haul.onclick=()=>{
+              haul.remove();Audio.whoosh();
+              stage.querySelector(".dump-truck").classList.add("leaving");
+              later(pour,950);
+            };
+          },760);
+        });
+      }
+      ready();
     }
     function pour(){
       progress(1);
@@ -104,10 +214,10 @@ export const Construction={
     }
     function block(i){
       const [x,y]=panels[i];
-      return `<g transform="translate(${x} ${y})"><rect x="-80" y="-57" width="160" height="114" rx="4" fill="${paint}" stroke="#81543c" stroke-width="4"/>
-        <path d="M-76-48H76" stroke="white" opacity=".35" stroke-width="7"/></g>`;
+      return `<g transform="translate(${x} ${y})"><rect x="-60" y="-38" width="120" height="76" rx="4" fill="${paint}" stroke="#81543c" stroke-width="4"/>
+        <path d="M-54-30H54" stroke="white" opacity=".35" stroke-width="7"/></g>`;
     }
-    const walls=()=>base+repeat(6,block);
+    const walls=()=>base+repeat(panels.length,block);
     const house=()=>walls()+`<path d="${roofShape}" fill="${roof}" stroke="#6b3540" stroke-width="8"/><circle cx="380" cy="111" r="20" fill="#ffe68a" stroke="#fff" stroke-width="6"/>`;
     function palette(top){
       progress(top?3:2);
@@ -124,45 +234,62 @@ export const Construction={
         b.style.background=color;
       }
     }
-    function lift(){
-      let index=0,column=1,busy=false;
-      scene(base+crane+'<g id="walls"></g><g id="hook"></g>');
+    function lift(floor=0){
+      let index=floor*4,column=1,busy=false;
+      scene(base+crane+`<g id="walls">${repeat(index,block)}</g><g id="hook"></g>`);
+      const title=()=>`Этаж ${floor+1} · Плита ${index%4+1}/4`;
       const hook=stage.querySelector("#hook");
       function update(){
         const [x,y]=panels[index];
-        const from=222+column*160;
-        hook.innerHTML=`<rect x="${x-75}" y="${y-52}" width="150" height="104" fill="#fff8" stroke="#174161" stroke-width="6" stroke-dasharray="10 10"/>
-          <g class="cp-cable"><path d="M${from} 38V66" stroke="#284461" stroke-width="8"/>
+        const from=panels[column][0];
+        hook.innerHTML=`<rect x="${x-55}" y="${y-33}" width="110" height="66" fill="#fff8" stroke="#174161" stroke-width="6" stroke-dasharray="10 10"/>
+          <g class="cp-cable"><path d="M${from} 38V59" stroke="#284461" stroke-width="8"/>
           <rect x="${from-21}" y="29" width="42" height="26" rx="7" fill="#374b61"/>
-          <g transform="translate(${from-x} ${107-y})">${block(index)}</g></g>`;
-        say(`Поставь стену · ${index+1}/6`,"",column===index%3?".lower":column<index%3?".east":".west");
+          <g transform="translate(${from-x} ${95-y})">${block(index)}</g></g>`;
+        say(title(),"",column===index%4?".lower":column<index%4?".east":".west");
       }
       function move(d){
         if(busy)return;
-        column=Math.max(0,Math.min(2,column+d));
+        column=Math.max(0,Math.min(3,column+d));
         Audio.click();update();
       }
       button("Влево","←",()=>move(-1)).className="west";
       const down=button("Опустить","↓",()=>{
         if(busy)return;
-        if(column!==index%3){wrong(down);return;}
+        if(column!==index%4){wrong(down);return;}
         busy=true;
-        const distance=panels[index][1]-107;
+        const distance=panels[index][1]-95;
         hook.querySelector(".cp-cable g").animate([{translate:"0 0"},{translate:`0 ${distance}px`}],{duration:690,fill:"forwards"});
-        hook.querySelector("path").setAttribute("d",`M${panels[index][0]} 38v${distance}`);
+        hook.querySelector("path").animate([{scale:"1 1"},{scale:`1 ${(distance+19)/21}`}],{duration:690,fill:"forwards"});
         later(()=>{
           stage.querySelector("#walls").insertAdjacentHTML("beforeend",block(index));
           Audio.railClack();hook.innerHTML="";
-          if(++index===6)return later(()=>palette(true),550);
+          index++;
+          if(index===panels.length)return later(()=>palette(true),550);
+          if(index%4===0){
+            tools.replaceChildren();
+            Audio.correct();
+            const voice=floor===0?"Первый этаж готов! Нажми на грузовик, чтобы привезти ещё четыре плиты.":
+              "Второй этаж готов! Нажми на грузовик, чтобы привезти последние четыре плиты.";
+            say(`Этаж ${floor+1} готов!`,voice,".next-panels");
+            const shipment=truck(repeat(4,j=>`<rect x="107" y="${6+j*19}" width="185" height="18" rx="4" fill="${paint}"/>`));
+            button("Привезти четыре плиты",svg(shipment,"0 -4 300 145"),()=>{
+              tools.replaceChildren();
+              Audio.whoosh();
+              stage.querySelector("svg").insertAdjacentHTML("beforeend",`<g class="panel-truck"><g transform="translate(0 345) scale(.9)">${shipment}</g></g>`);
+              later(()=>lift(floor+1),1450);
+            }).className="next-panels";
+            return;
+          }
           busy=false;update();
         },700);
       });
       down.className="lower";
       button("Вправо","→",()=>move(1)).className="east";
       update();
-      say("Поставь стену · 1/6","Передвигай кран стрелками. Когда деталь над своим местом, нажми вниз!",".west");
+      say(title(),floor?"":"Передвигай кран стрелками. Когда деталь над своим местом, нажми вниз!",".west");
     }
-    const fitted=()=>panels.map(([x,y],i)=>`<g class="fixture" transform="translate(${x} ${y})">${i===1?door:windowArt}</g>`).join("");
+    const fitted=()=>panels.map(([x,y],i)=>`<g class="fixture" transform="translate(${x} ${y}) scale(.67)">${i===1?door:windowArt}</g>`).join("");
     const trees=()=>tree(74,392,.61)+tree(657,403,.55);
     function decorate(garden){
       progress(garden?4:3);
@@ -202,7 +329,7 @@ export const Construction={
             progress(6);
             say("Дом готов!");feedback("Какой красивый дом получился!",complete,2000);
           }
-        },x,y,104);
+        },x,y,76);
         light.className="lamp";
       });
     }

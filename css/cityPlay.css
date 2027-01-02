@@ -126,10 +126,33 @@
 }
 .cp-extend {animation:extend .7s ease-out;transform-origin:0 0}
 .cp-beacon {animation:beacon .75s ease-in-out infinite alternate}
-.scooping .dig-arm {transform-origin:175px 84px;animation:scoop .77s ease-in-out}
+.site-facing {transition:transform .28s ease}
+.site-machine .dig-arm {transform-origin:175px 84px;transition:rotate .4s ease-in-out}
+.site-machine .bucket {transform-origin:341px 116px;transition:rotate .32s ease-in-out}
+.site-machine .bucket-sand {transition:opacity .15s}
+.site-machine.rolling .site-facing>g {animation:track-bob .16s infinite alternate}
+.sand-stream[visibility="visible"] circle {animation:sand-fall .36s ease-in infinite}
+.sand-pile {transform-box:fill-box;transform-origin:50% 90%;transition:scale .32s,opacity .32s}
+.sand-pile.collected {scale:0;opacity:0}
+.cp-cable path {transform-origin:0 38px}
+.scoop-preview {width:min(20cqw,19cqh,130px);rotate:10deg;transition:rotate .35s}
+.scoop-preview.full {rotate:25deg}
+.scoop-preview.full .bucket-sand {opacity:1}
+.scoop-preview .bucket-sand {transition:opacity .28s}
+.sand-count {color:white;font-weight:900;white-space:nowrap;font-size:min(7cqw,7cqh,48px)}
+.city-play #game-area .cp-stage .haul {height:29%;border-radius:16%}
+.city-play #game-area .haul:enabled {outline:4px dashed #fff8ac;animation:cp-pulse 1.15s infinite}
+.haul::before {content:"↓";position:absolute;bottom:99%;color:white;font-size:1.55em;-webkit-text-stroke:2px #164065;animation:cp-tap .6s infinite alternate}
+.haul:disabled::before {display:none}
+.city-play #game-area .cp-stage .lamp {height:15%;width:13%}
+.next-panels {animation:cp-pulse 1s infinite}
+.panel-truck {animation:panel-delivery 1.45s ease-in-out forwards}
+@keyframes panel-delivery {0%{translate:720px 0}45%,62%{translate:220px 0}100%{translate:-310px 0}}
+@keyframes sand-fall {to{translate:0 56px}}
+@keyframes track-bob {to{translate:0 -2px}}
 .dump-truck.leaving {animation:haul .95s forwards}
 @keyframes haul {to {translate:-400px 0}}
-@keyframes scoop {25%{rotate:14deg}70%{rotate:-28deg}}
+
 @keyframes beacon {to{fill:#fff6a4}}
 @keyframes extend {from {scale:0 1}}
 @keyframes flicker {
@@ -146,5 +169,6 @@
   .cp-tools {grid-column:1;grid-row:2/4;width:23cqw;justify-self:end;flex-direction:column;border:none}
   .city-play #game-area .cp-tools button {width:min(17cqw,18cqh);font-size:min(10cqw,11cqh)}
   .cp-tools span {font-size:6cqh}
+  .sand-count {font-size:min(5cqw,7cqh)}
 }
 @media (prefers-reduced-motion:reduce) {.city-play * {animation-duration:.01ms!important;animation-iteration-count:1!important}}
