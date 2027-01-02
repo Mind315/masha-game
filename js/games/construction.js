@@ -1,3 +1,5 @@
+import { Progress } from "../progress.js";
+import { districtMap, plots, heights, slab, rooftop, glazing } from "./district.js";
 import { play, tree, svg, repeat, wheel } from "./cityPlay.js";
 import { Audio } from "../audio.js";
 import { feedback, later, highlight } from "./forest.js";
@@ -36,20 +38,83 @@ const crane=`<g stroke="#795020" stroke-width="5">
   ${repeat(15,i=>`<path d="M${18+44*i} 13l22 33 22-33" fill="none"/>`)}
   <rect x="46" y="60" width="77" height="58" rx="6" fill="#94def1" stroke-width="9"/>
   <path d="M23 398H138" stroke="#34435c" stroke-width="26"/></g>`;
-const windowArt=`<rect x="-45" y="-42" width="90" height="84" rx="6" fill="#87d4ed" stroke="#fffbec" stroke-width="9"/>
-  <path d="M-44 0H44M0-40V40" stroke="#fff" stroke-width="6"/>`;
 const door=`<rect x="-39" y="-51" width="78" height="105" rx="5" fill="#895235" stroke="#593823" stroke-width="6"/>
   <rect x="-25" y="-37" width="50" height="38" fill="#93d4ee"/><circle cx="20" cy="21" r="7" fill="#ffe665"/>`;
 const base=`<rect x="138" y="374" width="490" height="36" rx="7" fill="#8d939d" stroke="#48546a" stroke-width="6"/>`;
-const panels=Array.from({length:12},(_,i)=>[202+i%4*120,337-Math.floor(i/4)*76]);
-const roofShape="M112 151L380 50L650 151Z";
 
 export const Construction={
   icon:svg(digger,"-4 -57 376 225"),
   start(area,complete) {
     const {stage,tools,scene,say,button,drag,wrong,step}=play(area,this);
     const progress=i=>step(i,["🚜","🚛","🏗️","🏠","🌳","🌙"]);
-    let paint,roof;
+    let {homes,draft}=Progress.getState().district;
+    let lot,style,floors,panels,paint,roof;
+    function checkpoint(phase,floor=0,collected){
+      draft={lot,phase,floor,paint,roof,collected};
+      Progress.saveDistrict(homes,draft);
+    }
+    function begin(i){
+      lot=i;
+      style=homes.length;
+      floors=heights[style];
+      panels=Array.from({length:floors*4},(_,j)=>[202+j%4*120,337-Math.floor(j/4)*76]);
+      paint=draft?.paint;
+      roof=draft?.roof;
+      Audio.click();
+      switch(draft?.phase){
+        case "pour":return pour();
+        case "paint":return palette(false);
+        case "lift":return lift(draft.floor);
+        case "roof":return palette(true);
+        case "windows":return decorate(false);
+        case "garden":return decorate(true);
+        case "lights":return evening();
+        default:return dig();
+      }
+    }
+    function district(night=false){
+      const full=homes.length===plots.length;
+      step(homes.length,plots.map(()=>"🏠"));
+      scene(districtMap(homes,night),night);
+      plots.forEach(([x,y],i)=>{
+        if(homes.some(home=>home.lot===i)||draft&&draft.lot!==i)return;
+        const b=button(draft?"Продолжить стройку":"Участок "+(i+1),draft?"⛑️":"+",()=>begin(i),x,y,155);
+        b.className="plot";
+      });
+      if(full){
+        say("Квартал готов!","Какой красивый квартал! Все пять домов готовы!",".district-reward");
+        button("Получить звезду","⭐",complete).className="district-reward";
+        button("Новый квартал","↻",()=>{
+          tools.replaceChildren();
+          say("Новый квартал?","Начать новый квартал вместо этого?");
+          button("Оставить дома","✕",()=>district(night));
+          button("Начать заново","✓",()=>{
+            homes=[];
+            Progress.saveDistrict(homes);
+            district();
+          });
+        });
+      }else{
+        const voice=draft?"Продолжим стройку! Нажми на каску.":homes.length?
+          "Дом готов! Выбери свободный участок для следующего дома.":"Построим целый квартал! Выбери участок со знаком плюс.";
+        say(draft?"Продолжить стройку":`Мой квартал · ${homes.length}/5`,voice,".plot");
+        const info=document.createElement("div");
+        info.className="district-info";
+        const n=heights[homes.length];
+        info.textContent=`🏗️ ${n} ${n<5?"этажа":"этажей"}`;
+        tools.append(info);
+      }
+      button(night?"День":"Ночь",night?"☀️":"🌙",()=>district(!night));
+    }
+    function finish(){
+      homes=[...homes,{lot,style,paint,roof}];
+      draft=null;
+      Progress.saveDistrict(homes);
+      if(homes.length===plots.length)Progress.complete("construction");
+      progress(6);
+      say("Дом готов!");
+      feedback("Какой красивый дом получился!",()=>district(homes.length===plots.length),1600);
+    }
     function dig(){
       progress(0);
       const positions=[[317,91],[436,84],[542,95],[655,89],
@@ -103,13 +168,28 @@ export const Construction={
         sand.style.opacity=full?1:0;
         preview.classList.toggle("full",full);
       }
-      let count=0,busy=false,loaded=false,machineX=270,laneY=324;
+      const collected=draft?.collected?.slice()??[];
+      let count=collected.length,busy=false,loaded=false,machineX=270,laneY=324;
       const piles=positions.map(([x,y],i)=>{
         const pile=button("Песок "+(i+1),"",()=>collect(i),x,y,104);
         pile.className="cp-clear dirt";
         return pile;
       });
+      function showLoad(){
+        cargo.innerHTML=`<path d="M107 13Q144 ${3-count*4} 174 ${3-count*4}T232 ${4-count*3}L295 14Z" fill="#ffca55" stroke="#a86326" stroke-width="4"/>`;
+        meter.textContent=`${count}/12`;
+      }
       function ready(){
+        if(count===positions.length){
+          say("Отвези песок","Самосвал полон! Нажми на него, чтобы он отвёз песок.",".haul");
+          haul.disabled=false;
+          haul.onclick=()=>{
+            haul.remove();Audio.whoosh();
+            stage.querySelector(".dump-truck").classList.add("leaving");
+            later(pour,950);
+          };
+          return;
+        }
         busy=false;
         haul.disabled=true;
         piles.forEach(p=>p.disabled=false);
@@ -145,6 +225,7 @@ export const Construction={
             Audio.railClack();
             mounds[i].classList.add("collected");
             piles[i].remove();
+            collected.push(i);
             bucket.style.rotate="19deg";
             fillBucket(true);
             arm.style.rotate="-49deg";
@@ -167,29 +248,28 @@ export const Construction={
             fillBucket(false);
             stream.setAttribute("visibility","visible");
             Audio.railClack();
-            count++;
-            cargo.innerHTML=`<path d="M107 13Q144 ${3-count*4} 174 ${3-count*4}T232 ${4-count*3}L295 14Z" fill="#ffca55" stroke="#a86326" stroke-width="4"/>`;
-            meter.textContent=`${count}/12`;
+            count=collected.length;
+            checkpoint("dig",0,collected.slice());
+            showLoad();
           },270);
           later(()=>{
             stream.setAttribute("visibility","hidden");
             bucket.style.rotate="0deg";
             arm.style.rotate="-40deg";
             loaded=false;
-            if(count<positions.length){ready();return;}
-            say("Отвези песок","Самосвал полон! Нажми на него, чтобы он отвёз песок.",".haul");
-            haul.disabled=false;
-            haul.onclick=()=>{
-              haul.remove();Audio.whoosh();
-              stage.querySelector(".dump-truck").classList.add("leaving");
-              later(pour,950);
-            };
+            ready();
           },760);
         });
       }
+      for(const i of collected){
+        piles[i].remove();
+        mounds[i].remove();
+      }
+      if(count)showLoad();
       ready();
     }
     function pour(){
+      checkpoint("pour");
       progress(1);
       scene(`<g transform="translate(45 144) scale(1.3)">${mixer}</g>
       <path id="cement" stroke="#90969b" stroke-width="21" fill="none"/>
@@ -212,14 +292,17 @@ export const Construction={
         slot.className="pour-cell";
       }
     }
+    // The crane follows the active floor. Zoom out for the finished facade.
     function block(i){
       const [x,y]=panels[i];
-      return `<g transform="translate(${x} ${y})"><rect x="-60" y="-38" width="120" height="76" rx="4" fill="${paint}" stroke="#81543c" stroke-width="4"/>
-        <path d="M-54-30H54" stroke="white" opacity=".35" stroke-width="7"/></g>`;
+      return `<g transform="translate(${x} ${y})">${slab(style,paint)}</g>`;
     }
-    const walls=()=>base+repeat(panels.length,block);
-    const house=()=>walls()+`<path d="${roofShape}" fill="${roof}" stroke="#6b3540" stroke-width="8"/><circle cx="380" cy="111" r="20" fill="#ffe68a" stroke="#fff" stroke-width="6"/>`;
+    const zoom=()=>Math.min(1,362/(floors*76+108));
+    const fit=art=>`<g transform="translate(382 375) scale(${zoom()}) translate(-382 -375)">${art}</g>`;
+    const walls=()=>base+fit(repeat(panels.length,block));
+    const house=()=>walls()+fit(`<g transform="translate(382 ${375-floors*76})">${rooftop(style,roof)}</g>`);
     function palette(top){
+      checkpoint(top?"roof":"paint");
       progress(top?3:2);
       scene(top?walls():base+crane);
       const prompt=top?"Выбери цвет крыши":"Выбери цвет стен";
@@ -235,14 +318,16 @@ export const Construction={
       }
     }
     function lift(floor=0){
+      checkpoint("lift",floor);
+      const shift=Math.max(0,floor-2)*76;
       let index=floor*4,column=1,busy=false;
-      scene(base+crane+`<g id="walls">${repeat(index,block)}</g><g id="hook"></g>`);
-      const title=()=>`Этаж ${floor+1} · Плита ${index%4+1}/4`;
+      scene(crane+`<g transform="translate(0 ${shift})">${base}<g id="walls">${repeat(index,block)}</g></g><g id="hook"></g>`);
+      const title=()=>`Этаж ${floor+1}/${floors} · Плита ${index%4+1}/4`;
       const hook=stage.querySelector("#hook");
       function update(){
         const [x,y]=panels[index];
         const from=panels[column][0];
-        hook.innerHTML=`<rect x="${x-55}" y="${y-33}" width="110" height="66" fill="#fff8" stroke="#174161" stroke-width="6" stroke-dasharray="10 10"/>
+        hook.innerHTML=`<rect x="${x-55}" y="${y+shift-33}" width="110" height="66" fill="#fff8" stroke="#174161" stroke-width="6" stroke-dasharray="10 10"/>
           <g class="cp-cable"><path d="M${from} 38V59" stroke="#284461" stroke-width="8"/>
           <rect x="${from-21}" y="29" width="42" height="26" rx="7" fill="#374b61"/>
           <g transform="translate(${from-x} ${95-y})">${block(index)}</g></g>`;
@@ -258,18 +343,19 @@ export const Construction={
         if(busy)return;
         if(column!==index%4){wrong(down);return;}
         busy=true;
-        const distance=panels[index][1]-95;
+        const distance=panels[index][1]+shift-95;
         hook.querySelector(".cp-cable g").animate([{translate:"0 0"},{translate:`0 ${distance}px`}],{duration:690,fill:"forwards"});
         hook.querySelector("path").animate([{scale:"1 1"},{scale:`1 ${(distance+19)/21}`}],{duration:690,fill:"forwards"});
         later(()=>{
           stage.querySelector("#walls").insertAdjacentHTML("beforeend",block(index));
           Audio.railClack();hook.innerHTML="";
           index++;
-          if(index===panels.length)return later(()=>palette(true),550);
+          if(index===panels.length){checkpoint("roof");return later(()=>palette(true),550);}
           if(index%4===0){
             tools.replaceChildren();
             Audio.correct();
-            const voice=floor===0?"Первый этаж готов! Нажми на грузовик, чтобы привезти ещё четыре плиты.":
+            checkpoint("lift",floor+1);
+            const voice=floors!==3?"Этаж готов! Нажми на грузовик, чтобы привезти ещё четыре плиты.":floor===0?"Первый этаж готов! Нажми на грузовик, чтобы привезти ещё четыре плиты.":
               "Второй этаж готов! Нажми на грузовик, чтобы привезти последние четыре плиты.";
             say(`Этаж ${floor+1} готов!`,voice,".next-panels");
             const shipment=truck(repeat(4,j=>`<rect x="107" y="${6+j*19}" width="185" height="18" rx="4" fill="${paint}"/>`));
@@ -289,23 +375,35 @@ export const Construction={
       update();
       say(title(),floor?"":"Передвигай кран стрелками. Когда деталь над своим местом, нажми вниз!",".west");
     }
-    const fitted=()=>panels.map(([x,y],i)=>`<g class="fixture" transform="translate(${x} ${y}) scale(.67)">${i===1?door:windowArt}</g>`).join("");
+    const windowRow=(row)=>panels.slice(4*row,4*row+4).map(([x,y],j)=>row===0&&j===1?"":
+      `<g transform="translate(${x} ${y}) scale(.67)">${glazing(style)}</g>`).join("");
+    function fitted(){
+      const item=(x,y,art,type)=>`<g class="fixture ${type}" transform="translate(${x} ${y}) scale(.67)">${art}</g>`;
+      if(style===0)return fit(panels.map(([x,y],i)=>i===1?item(x,y,door,"entry"):item(x,y,glazing(style),"windows")).join(""));
+      return fit(repeat(floors,row=>`<g class="fixture windows">${windowRow(row)}</g>`)+item(...panels[1],door,"entry"));
+    }
     const trees=()=>tree(74,392,.61)+tree(657,403,.55);
     function decorate(garden){
+      checkpoint(garden?"garden":"windows");
       progress(garden?4:3);
       scene(house()+(garden?fitted()+`<g class="plant">${tree(74,392,.61)}</g><g class="plant">${tree(657,403,.55)}</g>`:fitted()));
       const targets=[...stage.querySelectorAll(garden?".plant":".fixture")];
       targets.forEach(t=>t.style.opacity=".24");
       const title=garden?"Посади деревья рядом с домом":"Поставь окна и дверь на свои места";
-      say(title,title+"!",".cp-tools button:enabled");
+      say(title,!garden&&style?"Перетащи окна на каждый этаж и поставь дверь!":title+"!",".cp-tools button:enabled");
       let left=targets.length;
-      const pane=button(garden?"Дерево":"Окно",garden?svg(tree(140,292),"0 0 280 310"):svg(windowArt,"-55 -55 110 110"));
+      const pane=button(garden?"Дерево":"Окно",garden?svg(tree(140,292),"0 0 280 310"):svg(glazing(style),"-55 -55 110 110"));
       function use(item,slots){
         drag(item,stage,({clientX:x,clientY:y})=>{
-          const slot=slots.find(t=>{
-            const b=t.getBoundingClientRect();
-            return x>=b.left-14&&x<=b.right+14&&y>=b.top-14&&y<=b.bottom+14;
-          });
+          // Select the nearest eligible row when touch margins overlap.
+          let slot,distance=Infinity;
+          for(const candidate of slots){
+            const b=candidate.getBoundingClientRect();
+            const d=Math.hypot(x-b.left-b.width/2,y-b.top-b.height/2);
+            if(x>=b.left-14&&x<=b.right+14&&y>=b.top-14&&y<=b.bottom+14&&d<distance){
+              slot=candidate;distance=d;
+            }
+          }
           if(!slot){item.disabled=false;highlight(slots[0]);return;}
           slot.style.opacity=1;
           slots.splice(slots.indexOf(slot),1);
@@ -313,26 +411,30 @@ export const Construction={
           if(!--left)later(()=>garden?evening():decorate(true),600);
         });
       }
-      use(pane,targets.filter((_,i)=>garden||i!==1));
-      if(!garden)use(button("Дверь",svg(door,"-50 -58 100 116")),[targets[1]]);
+      use(pane,targets.filter(t=>!t.classList.contains("entry")));
+      if(!garden)use(button("Дверь",svg(door,"-50 -58 100 116")),[stage.querySelector(".entry")]);
     }
     function evening(){
+      checkpoint("lights");
       progress(5);
       scene(house()+fitted()+trees(),true);
-      say("Зажги свет","Наступил вечер. Зажги свет во всех окнах!",".lamp");
-      panels.forEach(([x,y],i)=>{
-        if(i===1)return;
-        const light=button("Окно","",()=>{
+      say("Зажги свет",style?"Наступил вечер. Нажми на каждый этаж, чтобы зажечь свет!":"Наступил вечер. Зажги свет во всех окнах!",".lamp");
+      const windows=stage.querySelectorAll(".windows");
+      let remaining=windows.length;
+      windows.forEach((group,i)=>{
+        const [x,y]=style?[382,337-i*76]:panels[i===0?0:i+1];
+        const light=button(style?"Этаж "+(i+1):"Окно","",()=>{
           light.remove();Audio.chirp();
-          stage.querySelectorAll(".fixture")[i].firstElementChild.setAttribute("fill","#ffdb48");
-          if(!stage.querySelector(".lamp")){
-            progress(6);
-            say("Дом готов!");feedback("Какой красивый дом получился!",complete,2000);
-          }
-        },x,y,76);
+          group.querySelectorAll(".pane").forEach(p=>p.setAttribute("fill","#ffdb48"));
+          if(!--remaining)finish();
+        },x,375+(y-375)*zoom(),76);
         light.className="lamp";
+        if(style){
+          light.style.width=480*zoom()/7.2+"%";
+          light.style.height=76*zoom()/4.8+"%";
+        }
       });
     }
-    dig();
+    district();
   },
 };

@@ -88,6 +88,11 @@ export const Progress = {
     return state.settings;
   },
 
+  saveDistrict(homes, draft = null) {
+    state.district = {homes, draft};
+    Storage.save(state);
+  },
+
   updateSettings(partial) {
     state.settings = { ...state.settings, ...partial };
     Storage.save(state);
