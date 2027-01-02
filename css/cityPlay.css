@@ -53,10 +53,37 @@
 .city-play #game-area .cp-tools button:disabled {visibility:hidden}
 .city-play #game-area .cp-clear {background:none;box-shadow:none}
 .city-play #game-area .cp-arrow:disabled {opacity:1;background:#ffdd66;border:4px solid white}
-.city-play #game-area .cp-pet {background:#fff8ce;border-radius:50%}
-.city-play #game-area .cp-mat {width:24%;height:16%;background:#adf1bc;border:5px solid #217867;border-radius:48%}
-.city-play #game-area .cp-wheel {border-radius:50%;background:#ffd858}
-.city-play #game-area .cp-stain {border-radius:64% 38% 42% 76%;background:#965336;box-shadow:inset 4px 7px #b77241}
+.city-play #game-area button[hidden] {display:none}
+.city-play #game-area .cp-tools:has(button:nth-child(6)) button {width:min(14cqw,13cqh,104px);padding:.5cqmin}
+@container (aspect-ratio > 1.65) {
+  .cp-tools:has(button:nth-child(6)) {display:grid;grid-template-columns:repeat(2,auto);align-content:center}
+  .city-play #game-area .cp-tools:has(button:nth-child(6)) button {width:min(10cqw,22cqh)}
+}
+.cp-ring,.cp-refill {position:relative;animation:cp-pulse 1.1s infinite}
+.cp-ring span {animation:cp-ring 1s infinite}
+.city-play #game-area .cp-refill {background:#ddfaff;border:3px solid #fff}
+.cp-refill i {position:absolute;top:56%;left:58%;font-size:.72em;font-style:normal;animation:cp-tap .85s infinite alternate}
+.cp-fitted {transform-box:fill-box;transform-origin:center;animation:cp-fit .6s ease-out}
+.city-play #game-area .cp-broken {background:#932d37;border:3px dashed #ffed90;font-size:6cqw;border-radius:50%}
+.city-play #game-area .cp-pet {background:#fff8ce;border-radius:50%;border:3px solid #ffbd38;animation:cp-pulse 1.4s infinite}
+.cp-pet[data-floor]::before {content:attr(data-floor);position:absolute;right:-46%;top:-12%;padding:.13em .3em;font-size:.84em;border-radius:50%;background:#ffcf47;border:3px solid white}
+.city-play #game-area .cp-mat {height:22%;background:none;box-shadow:none}
+.cp-mat:not(.saved)::before {content:"↓";pointer-events:none;position:absolute;bottom:95%;color:#fff;font-size:1.6em;text-shadow:0 3px 4px #206199;-webkit-text-stroke:2px #187cb9;animation:cp-tap .6s infinite alternate}
+.cp-mat.saved span {position:absolute;bottom:52%;animation:cp-land .85s ease-out}
+.cp-mat i {position:absolute;font-size:.7em;font-style:normal;animation:cp-heart 1.2s both}
+.wash-mark svg {transition:scale .22s,opacity .22s;filter:drop-shadow(1px 3px 1px #43251d77)}
+.wash-mark[data-dirt="2"] svg {scale:.76;opacity:.86}
+.wash-mark[data-dirt="1"] svg {scale:.52;opacity:.67}
+.cp-foam,.cp-shine {pointer-events:none}
+.cp-foam {z-index:2;animation:cp-ring .65s infinite}
+.cp-foam::after {content:"";position:absolute;width:24%;aspect-ratio:1;border:2px solid white;border-radius:50%;background:#acf1ffbb;box-shadow:1.5cqw -3cqw #fff9,-3cqw -1cqw #dcfaff;animation:cp-heart 1s infinite}
+.cp-shine {animation:cp-heart .65s both}
+@keyframes cp-ring {0%,45%,100%{rotate:0deg}10%,30%{rotate:14deg}20%,40%{rotate:-14deg}}
+@keyframes cp-pulse {0%{box-shadow:0 0 0 0 #ffda44}100%{box-shadow:0 0 0 1.6rem #ffda4400}}
+@keyframes cp-tap {to{translate:0 -26%;scale:.88}}
+@keyframes cp-fit {45%{scale:1.18;filter:drop-shadow(0 0 5px #ffe044)}}
+@keyframes cp-land {0%{translate:0 -115%}33%,75%{translate:0 0;scale:1.14 .84}56%{translate:0 -50%}}
+@keyframes cp-heart {0%{translate:0 -25%;scale:.5}75%{opacity:1}100%{translate:0 -320%;opacity:0}}
 .city-play #game-area .pour-cell {height:13%;border-radius:7px;box-shadow:none;background:#d3ad87}
 .city-play #game-area .pour-cell:disabled {background:#c9d6d8;opacity:1}
 .city-play #game-area .lamp {background:#173651a1;box-shadow:0 0 0 3px #fff9ae}
@@ -64,8 +91,27 @@
 .city-play .cp-stage.cp-target {outline:none!important;filter:none!important}
 .cp-ghost {position:absolute;translate:-50% -50%;pointer-events:none;width:min(19cqmin,108px);height:min(19cqmin,108px);font-size:min(16cqmin,95px);z-index:5;filter:drop-shadow(0 7px 3px #16344844)}
 .city-play .taken {opacity:.32}
-.fire-spot svg {animation:flicker .45s ease-in-out infinite alternate;transform-origin:center bottom}
-.fire-spot.shrinking {scale:.35;transition:scale .24s}
+.city-play #game-area .cp-stage .fire-spot {width:var(--size)}
+.fire-spot svg {overflow:visible;transition:scale .25s ease;filter:drop-shadow(0 1px 5px #ff8c2999)}
+.fire-spot[data-heat="2"] svg {scale:.73}
+.fire-spot[data-heat="1"] svg {scale:.46}
+.fire-body,.fire-core {transform-origin:50px 94px;animation:flicker .6s var(--phase) ease-in-out infinite alternate}
+.fire-core {animation-duration:.37s;animation-direction:alternate-reverse}
+.fire-body circle {animation:embers 1.15s var(--phase) ease-out infinite}
+.fire-body circle:last-child {animation-delay:calc(var(--phase) - .55s)}
+.cp-stage .fire-stream {display:none;pointer-events:none}
+.cp-stage .fire-stream.flowing {display:block}
+.fire-stream path:last-of-type {animation:flow .32s linear infinite}
+.fire-steam {pointer-events:none}
+.fire-steam i {position:absolute;width:43%;aspect-ratio:1;border-radius:50%;background:#eefaff;animation:steam .52s ease-out both}
+.fire-steam i:first-child {left:4%;animation-delay:.06s}
+.fire-steam i:last-child {right:4%;animation-delay:.09s}
+.cp-tools meter {width:min(27cqw,20cqh,175px);height:clamp(28px,6cqmin,54px)}
+.cp-tools meter::-webkit-meter-bar {background:#13324c;border:2px solid white}
+.cp-tools meter::-webkit-meter-optimum-value {background:linear-gradient(#9ff3ff,#24b0ff)}
+@container (aspect-ratio > 1.65) {
+  .cp-tools meter {width:17cqw}
+}
 .cp-extend {animation:extend .7s ease-out;transform-origin:0 0}
 .cp-beacon {animation:beacon .75s ease-in-out infinite alternate}
 .scooping .dig-arm {transform-origin:175px 84px;animation:scoop .77s ease-in-out}
@@ -74,7 +120,14 @@
 @keyframes scoop {25%{rotate:14deg}70%{rotate:-28deg}}
 @keyframes beacon {to{fill:#fff6a4}}
 @keyframes extend {from {scale:0 1}}
-@keyframes flicker {to {scale:.96 .88}}
+@keyframes flicker {
+  0% {transform:skewX(-4deg) scale(.93,1)}
+  47% {transform:skewX(3deg) scale(1,.86)}
+  100% {transform:skewX(6deg) scale(.92,1.04)}
+}
+@keyframes flow {to {stroke-dashoffset:-60}}
+@keyframes embers {from {opacity:0} 35% {opacity:1} to {opacity:0;translate:9px -65px}}
+@keyframes steam {to {opacity:0;translate:0 -125%;scale:1.55}}
 @container (aspect-ratio > 1.65) {
   .cp-title {grid-column:1}
   .cp-view {grid-column:1;grid-row:2/4;width:77cqw;place-items:end center}

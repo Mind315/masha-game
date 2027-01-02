@@ -60,7 +60,7 @@ export function play(area,game) {
   };
   game.destroy=()=>{
     area.removeEventListener("touchend",tap);
-    area.onpointerdown=area.onpointermove=area.onpointerup=area.onpointercancel=null;
+    area.onpointerdown=area.onpointermove=area.onpointerup=area.onpointercancel=area.onlostpointercapture=null;
     layout.classList.remove("city-play","cp-night");
     area.replaceChildren();
     game.help=null;
@@ -83,11 +83,13 @@ export function play(area,game) {
     return b;
   }
   function drag(source,target,success) {
-    let ghost;
+    // Identical parts can go into any matching vacant slot.
+    const options=Array.isArray(target)?target:[target];
+    let ghost,slots=[];
     function clear(){
       ghost?.remove();ghost=null;
       source.classList.remove("taken");
-      target.classList.remove("cp-target");
+      slots.forEach(slot=>slot.classList.remove("cp-target"));
     }
     source.onpointerdown=e=>{
       if(ghost || e.button!==0 || area.querySelector(".cp-ghost")) return;
@@ -98,7 +100,8 @@ export function play(area,game) {
       ghost.innerHTML=source.innerHTML;
       area.append(ghost);
       source.classList.add("taken");
-      target.classList.add("cp-target");
+      slots=options.filter(slot=>!slot.hasAttribute("data-filled"));
+      slots.forEach(slot=>slot.classList.add("cp-target"));
       source.onpointermove(e);
     };
     source.onpointermove=e=>{
@@ -109,15 +112,18 @@ export function play(area,game) {
     };
     source.onpointerup=e=>{
       if(!ghost || !source.hasPointerCapture(e.pointerId))return;
-      const r=target.getBoundingClientRect();
+      const match=slots.find(slot=>{
+        const r=slot.getBoundingClientRect();
+        return e.clientX>=r.left-24 && e.clientX<=r.right+24 && e.clientY>=r.top-24 && e.clientY<=r.bottom+24;
+      });
       clear();
-      if(e.clientX<r.left-24||e.clientX>r.right+24||e.clientY<r.top-24||e.clientY>r.bottom+24){
-        highlight(target);
+      if(!match){
+        slots.forEach(slot=>highlight(slot));
         return;
       }
       source.disabled=true;
       Audio.click();
-      success(e);
+      success(e,match);
     };
     source.onlostpointercapture=source.onpointercancel=clear;
   }
@@ -131,15 +137,27 @@ export const wheel=(x,y,r=26)=>`<g transform="translate(${x} ${y})" stroke="#173
   <circle r="${r}" fill="#28405a"/><circle r="${r*.64}" fill="#b9d1da"/>
   <circle r="${r*.28}" fill="#fcb52a"/></g>`;
 
+// The same drawings are used in the tray, on the truck and in the workshop.
+export const fireParts=[
+  ["Лестница","5 14 173 32",`<path d="M10 19H173V41H10Z" fill="#def3fc"/>
+    ${repeat(8,i=>`<path d="M${21+i*20} 21v18"/>`)}`],
+  ["Шланг","111 58 58 58",`<circle cx="140" cy="87" r="24" fill="#f8c64b"/>
+    <circle cx="140" cy="87" r="15" fill="#ff962c"/><circle cx="140" cy="87" r="6" fill="#dbeffe"/>`],
+  ["Огнетушитель","15 58 32 53",`<path d="M30 73V64H38M30 65Q18 64 19 82" fill="none"/>
+    <rect x="22" y="71" width="17" height="35" rx="6" fill="#ff4738"/><path d="M26 87H35" stroke="white" stroke-width="7"/>`],
+  ["Топор","42 59 32 48",`<path d="M57 69L51 100" stroke-width="9"/><path d="M57 69L51 100" stroke="#ffa32e"/>
+    <path d="M47 64L69 65L70 81L47 73Z" fill="#e24f42"/>`],
+  ["Аптечка","72 62 39 40",`<rect x="85" y="66" width="13" height="11" rx="3" fill="none"/>
+    <rect x="76" y="72" width="31" height="25" rx="5" fill="#fff"/><path d="M85 84H98M91.5 78V90" stroke="#f43440" stroke-width="6"/>`],
+  ["Мигалка","194 7 39 30",'<rect class="cp-beacon" x="199" y="12" width="29" height="20" rx="7" fill="#2caffc"/>'],
+  ["Стекло","179 40 83 43",'<path d="M184 45H234L257 78H184Z" fill="#99e0f7"/><path d="M194 64L204 53M204 69L218 53" stroke="#fff"/>'],
+  ["Колесо","27 98 60 60",wheel(57,128)],
+  ["Колесо","190 98 60 60",wheel(220,128)],
+].map(([label,box,art])=>({label,box,art:`<g stroke="#223b55" stroke-width="4">${art}</g>`}));
+
 export const fireTruck=`<g stroke="#223b55" stroke-width="4">
   <path d="M8 51H172V32H241L273 79V130H8Z" fill="#ed4236"/>
-  <rect x="17" y="61" width="91" height="60" rx="4" fill="#f9f4d8"/>
-  <path d="M26 73H98M26 90H98M26 107H98" stroke="#a9b5b6" stroke-width="8"/>
-  <circle cx="140" cy="87" r="24" fill="#f8c64b"/><circle cx="140" cy="87" r="13" fill="#e25537"/>
-  <path d="M184 45H234L257 78H184Z" fill="#99e0f7"/>
+  <rect x="15" y="58" width="96" height="55" rx="4" fill="#d8e6e9"/>
   <path d="M181 98H268" stroke="white" stroke-width="10"/>
   <rect x="248" y="109" width="28" height="15" rx="5" fill="#fff49c"/>
-  <rect class="cp-beacon" x="199" y="12" width="29" height="20" rx="7" fill="#2caffc"/>
-  <path d="M10 19H173V41H10Z" fill="#def3fc"/>
-  ${repeat(8,i=>`<path d="M${21+i*20} 21v18"/>`)}
-  ${wheel(57,128)}${wheel(220,128)}</g>`;
+  ${fireParts.map(({art},i)=>`<g class="truck-part-${i}">${art}</g>`).join("")}</g>`;
