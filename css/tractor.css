@@ -138,3 +138,64 @@
   .tractor-tray { grid-template: repeat(2, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); gap: 2vmin; }
   .tractor-tray button { padding: .8vmin; }
 }
+
+/* Field work after the assembly puzzle. */
+.tractor-work .cp-progress {gap:1cqw}
+.tractor-work .cp-progress span {width:7.6cqw;font-size:4.7cqw}
+.tractor-work .work-count {
+  color:white;font-size:clamp(20px,min(7cqw,7cqh),44px);font-weight:900;text-align:center;
+}
+.tractor-work .t-part:is(.worn-out,.empty-part) {filter:grayscale(1)}
+.tractor-work .t-part.empty-part {opacity:.18}
+.tractor-work .work-driver .t-part-8,.tractor-work .work-driver .t-part-9 {
+  transform-box:fill-box;transform-origin:center;
+}
+.tractor-work .work-driver.moving :is(.t-part-8,.t-part-9) {animation:tractor-turn .58s linear infinite}
+.tractor-work .wheat-reel {transform-origin:1000px 341px;animation:tractor-turn 1.3s linear infinite}
+.tractor-work .work-driver.moving .wheat-reel {animation-duration:.42s}
+.tractor-work .crop.cutting {animation:harvest-row 1.7s ease-in-out forwards}
+.tractor-work .chaff {opacity:0}
+.tractor-work .reaping .chaff {animation:chaff-lift .65s linear infinite}
+.tractor-work .grain-store {display:flex;gap:.45cqmin;width:min(55cqw,65cqh,470px)}
+.tractor-work .grain-store svg {flex:1;min-width:0;height:auto;opacity:.3;filter:grayscale(1)}
+.tractor-work .grain-store svg.stored {opacity:1;filter:none;animation:cp-fit .52s}
+@container (aspect-ratio > 1.65) {
+  .tractor-work .grain-store {display:grid;grid-template-columns:repeat(2,1fr);width:min(20cqw,38cqh)}
+}
+@keyframes chaff-lift {
+  0% {opacity:1}
+  50% {opacity:1;translate:-110px -153px}
+  100% {opacity:0;translate:-278px -70px}
+}
+.city-play #game-area.tractor-work .work-row {
+  height:12.3%;border-radius:1em;background:none;box-shadow:none;
+  display:flex;justify-content:flex-end;padding-right:2%;aspect-ratio:auto;
+}
+.city-play #game-area.tractor-work .work-row span {
+  width:9%;aspect-ratio:1;border:2px solid white;display:grid;place-items:center;
+  font-size:clamp(18px,6cqw,49px);color:white;background:#2e6e98;border-radius:50%
+}
+.city-play #game-area.tractor-work .work-row.wanted span {background:#0d8359;animation:cp-pulse 1.2s infinite}
+.city-play #game-area.tractor-work .work-row:disabled {opacity:.85}
+.tractor-work .farm-arm {transform-origin:569px 262px}
+.tractor-work .farm-bucket {transform-origin:1107px 177px}
+.tractor-work .scoop-load {opacity:0}
+.tractor-work .digging {animation:tractor-dig 1.35s ease-in-out}
+.tractor-work .digging .farm-bucket {animation:bucket-tip 1.35s ease-in-out}
+.tractor-work .digging .scoop-load {animation:earth-load 1.35s}
+.tractor-work .pond-rise,.tractor-work .baking {transform-box:fill-box;transform-origin:center;animation:pond-rise 1.4s ease-out both}
+.tractor-work .baking {transform-origin:bottom}
+.tractor-work .farm-ducks {animation:pond-swim 2s ease-in-out infinite alternate}
+.tractor-work .mill-blades {transform-origin:184px 174px;animation:tractor-turn 6s linear infinite}
+.tractor-work .flour>g {animation:flour-drop .45s}
+@keyframes tractor-turn {to{rotate:360deg}}
+@keyframes harvest-row {from{clip-path:inset(0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes tractor-dig {33%{rotate:15deg}75%{rotate:-23deg}}
+@keyframes bucket-tip {25%{rotate:-23deg}47%,70%{rotate:24deg}88%{rotate:-74deg}}
+@keyframes earth-load {0%,30%,92%,100%{opacity:0}40%,80%{opacity:1}}
+@keyframes pond-rise {from{scale:.06;opacity:.5}to{scale:1;opacity:1}}
+@keyframes pond-swim {from{translate:-25px 6px}to{translate:32px -9px}}
+@keyframes flour-drop {from{translate:0 -83px;opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .tractor-work * {animation-duration:.01ms!important;animation-iteration-count:1!important}
+}

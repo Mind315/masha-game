@@ -16,6 +16,12 @@ export class AssemblyGame {
 
   start(area, finish) {
     const { id, parts, viewBox, name, intro, instruction, ready, success } = this.config;
+    const draft = Progress.getState().puzzleDrafts[id];
+    const next = this.config.afterAssembly;
+    if (next && Number.isInteger(draft?.work)) {
+      next(area, this, finish, draft.work);
+      return;
+    }
     area.dataset.assembly = id;
     area.parentElement.classList.add("tractor-mode");
     const title = document.createElement("div");
@@ -31,7 +37,6 @@ export class AssemblyGame {
       <div class="tractor-tray"></div>`;
     const tray = area.querySelector(".tractor-tray");
     const slots = [...area.querySelectorAll(".tractor-slot")];
-    const draft = Progress.getState().puzzleDrafts[id];
     const placed = new Set(draft?.placed || []);
     const order = draft?.order || parts.map((_, i) => i);
     if (!draft) {
@@ -97,7 +102,7 @@ export class AssemblyGame {
       ghost.style.top = `${(drag.matches ? centerY : y) - rect.height / 2}px`;
     }
 
-    function release(e) {
+    const release = e => {
       if (!drag || e.pointerId !== drag.pointer) return;
       const dropped = e.type === "pointerup";
       if (dropped) move(e);
@@ -125,15 +130,18 @@ export class AssemblyGame {
       placed.add(i);
       update();
       if (placed.size === parts.length) {
-        Progress.savePuzzle(id, null);
-        Progress.complete(id);
+        Progress.savePuzzle(id, next ? {work:0} : null);
+        if (!next) Progress.complete(id);
         Speech.say(success);
         area.classList.add("assembled");
-        timer = setTimeout(finish, 2400);
+        timer = setTimeout(next ? () => {
+          this.destroy();
+          next(area, this, finish, 0);
+        } : finish, 2400);
       } else {
         Progress.savePuzzle(id, { placed: [...placed], order });
       }
-    }
+    };
 
     for (const i of order) {
       const [label, svg, style] = parts[i];

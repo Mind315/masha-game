@@ -1,4 +1,5 @@
 import { AssemblyGame } from "./assembly.js";
+import { tractorWork } from "./tractorWork.js";
 
 const blue = "#1888ef", navy = "#115cba", gold = "#ffc73a", steel = "#607894";
 
@@ -55,4 +56,5 @@ export const TractorGame = new AssemblyGame({
   instruction: "Собери трактор", ready: "Трактор готов!",
   intro: "Собери синий трактор! Перетащи детали снизу на свои места.",
   success: "Ура! Синий трактор готов!",
+  afterAssembly: tractorWork,
 });
