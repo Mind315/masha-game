@@ -60,7 +60,7 @@
 @keyframes sky-drift {from {translate:110cqw 0} to {translate:-120cqw 0}}
 @keyframes sky-wind {to {background-position-x:-44cqmin}}
 .rex-game[data-step=navigate] {
-  --anchor:17cqw;--spacing:min(29cqw,35cqh);--floor:68cqh;--row-gap:14cqh;
+  --anchor:calc(17cqw + var(--lead,0)*var(--spacing));--spacing:min(29cqw,35cqh);--floor:80cqh;--row-gap:18cqh;
 }
 [data-step=navigate] .rex-spot {
   width:min(30cqw,18cqh);left:var(--anchor);top:calc(var(--floor) - var(--height)*var(--row-gap));
@@ -77,9 +77,9 @@
 .plesio-world[data-step=navigate]:is([data-level="6"],[data-level="7"],[data-level="8"],[data-level="9"]) .ple-sea {background:linear-gradient(#43d6df,#215d97,#352564)}
 .passage {position:absolute;inset:0;transform:translateX(calc(var(--shift)*var(--spacing)));pointer-events:none}
 .passage-column {position:absolute;top:0;left:calc(var(--anchor) + var(--column)*var(--spacing))}
-.passage-column>div,.passage-flow {
+.passage-column>div,.passage-goal,.passage-flow {
   position:absolute;top:calc(var(--floor) - var(--row)*var(--row-gap));
-  width:min(17cqw,11cqh);aspect-ratio:1;translate:-50% -50%;
+  width:max(44px,min(18cqw,14cqh));aspect-ratio:1;translate:-50% -50%;
 }
 .passage-goal {background:#fffada;border-radius:50%;box-shadow:0 0 0 3px #f99429}
 .passage-column.next .passage-goal {
@@ -102,16 +102,70 @@
   clip-path:polygon(0 100%,26% 58%,7% 41%,5% 13%,20% 12%,23% 34%,41% 42%,37% 3%,54% 0,57% 33%,77% 23%,77% 8%,91% 9%,93% 30%,62% 50%,69% 63%,90% 44%,100% 50%,82% 76%,100% 100%);
 }
 @keyframes passage-pulse {50% {scale:1.1;box-shadow:0 0 0 5px #ffbf3e,0 0 30px #fff485}}
-[data-step=navigate] .rex-controls {gap:3cqmin;padding:1.3cqmin;bottom:3%}
-[data-step=navigate] .rex-controls button {
-  width:min(24cqw,16cqh);min-width:44px;background:#158ceb;border-radius:28%;border:3px solid white;
-}
-[data-step=navigate] .rex-controls button svg {width:75%;height:75%}
-[data-dir="-1"] svg {rotate:90deg}
-[data-dir="1"] svg {rotate:-90deg}
-[data-step=navigate] .rex-controls [data-dir="0"] {background:#ee9234}
 .arrived .passage:after {
   content:"🌈";position:absolute;left:56%;top:45%;font-size:35cqmin;translate:-50% -50%;
   animation:air-glide 1.4s infinite;
 }
 .plesio-world.arrived .passage:after {content:"💎";filter:drop-shadow(0 0 3cqmin gold)}
+.rex-game button[data-stop] {pointer-events:auto;cursor:pointer;z-index:2;touch-action:manipulation}
+.rex-game button[data-stop]::after {content:"";position:absolute;inset:-9px;border-radius:50%}
+.rex-game button[data-stop].picked {outline:4px solid #42f398;outline-offset:3px}
+.passage-column:not(.next):has(.picked) {opacity:1}
+.rex-game .ridge-flag {pointer-events:none}
+.dino-quest {
+  --tile-color:#a46435;--rim-color:#f5cc7e;
+  position:absolute;inset:0;z-index:8;background:#18384e80;backdrop-filter:blur(4px);
+  display:grid;place-items:center;touch-action:none
+}
+.plesio-world .dino-quest {--tile-color:#207aac;--rim-color:#91efff}
+.ptero-world .dino-quest {--tile-color:#6454a1;--rim-color:#ffdce9}
+.quest-panel {
+  background:linear-gradient(145deg,#fffbe9,#ffe8b8);border:4px solid #fff;
+  border-radius:5cqmin;padding:3cqmin;box-shadow:0 7px var(--rim-color),0 16px 30px #13254d50;
+  display:grid;justify-items:center;gap:3cqmin
+}
+.quest-board {display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:2cqmin;touch-action:none}
+.dino-quest button {
+  position:relative;width:min(78cqw / var(--cols),18cqh,145px);aspect-ratio:1;
+  background:var(--tile-color);color:white;display:grid;place-items:center;touch-action:none;
+  font-size:min(45cqw / var(--cols),10cqh,86px);border:3px solid white;
+  border-radius:25%;box-shadow:0 4px #6d473966;line-height:1
+}
+.quest-score {font-size:clamp(18px,5cqmin,36px);font-weight:900;color:#193e62}
+.dino-quest button span,.dino-quest button i {
+  position:absolute;inset:0;display:grid;place-items:center;font-style:normal;pointer-events:none;
+  border-radius:inherit;transition:opacity .28s,scale .33s
+}
+.dino-quest button i {background:var(--tile-color)}
+.dino-quest button.found i {opacity:0;scale:1.28}
+.dino-quest button.found span {animation:prize-pop .4s}
+.dino-quest button:is(.found,.shown) {background:#fffaf0}
+.dino-quest button.shown:disabled {background:#b4f7b7}
+.plesio-world [data-kind=clear] button {border-radius:50%;background:#7ed1f0}
+.plesio-world [data-kind=clear] button span {inset:12%}
+.plesio-world [data-kind=clear] button i {background:radial-gradient(circle at 30% 20%,white 4%,#dafaff88 12%,#46cff577 64%,#2585b9);box-shadow:inset 0 0 8px white}
+.ptero-world [data-kind=clear] button {background:#6bc4ff}
+.rex-world [data-kind=clear] button i {background:radial-gradient(ellipse at 30% 15%,#f1bc72,#9d532d);box-shadow:inset 0 -7px #562f2655}
+[data-kind=sort] .quest-board {row-gap:9cqmin}
+[data-kind=sort] button {width:min(78cqw / var(--cols),28cqh,174px)}
+.quest-piece.chosen {z-index:3;outline:4px solid #67eab3}
+.quest-piece:disabled {visibility:hidden}
+.quest-slot svg+svg {position:absolute;width:58%;height:58%;top:-21%;left:21%;animation:prize-pop .42s}
+@keyframes prize-pop {50%{scale:1.16}}
+@container (aspect-ratio > 1.15){
+  .quest-board:has(:nth-child(8)){grid-template-columns:repeat(4,1fr)}
+}
+.top-bar:has(+ .yard-mode .rex-game) {flex-wrap:nowrap}
+.top-bar:has(.yard-title) .yard-title {min-width:0;flex:1}
+.top-bar:has(.yard-title) .btn-back {flex-shrink:0}
+.rex-game .rex-target.triple {
+  outline:3px solid #fff;outline-offset:4px;
+  filter:drop-shadow(0 0 10px #ffcd35);
+}
+.rex-game .triple svg {position:absolute;width:60%;height:60%;left:20%;top:-4%}
+.rex-game .triple svg:nth-child(2) {top:39%;left:-1%}
+.rex-game .triple svg:nth-child(3) {top:39%;left:42%}
+.rex-game .triple b {
+  position:absolute;top:-20%;right:-12%;font-size:clamp(14px,4cqmin,26px);
+  border-radius:1em;padding:0 .22em;background:#742680;color:white;line-height:1.35;
+}

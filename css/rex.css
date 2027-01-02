@@ -146,6 +146,6 @@
 @keyframes rex-dream {from {translate:0 0;opacity:0} 35% {opacity:1} to {translate:12% -140%;opacity:0}}
 @keyframes rex-snooze {0%,100% {scale:1 .93} 50% {scale:1.02 .97}}
 @container (aspect-ratio < 1) {
-  .rex-game:not([data-step=trail],[data-step=night]) .rex-spot {top:49%}
+  .rex-game:not([data-step=trail],[data-step=night],[data-step=navigate],[data-step=mountains]) .rex-spot {top:49%}
   .rex-game .rex-valley {height:83%;top:17%}
 }

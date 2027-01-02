@@ -1,3 +1,4 @@
+import { guideFor } from "./dinoQuest.js";
 import { Speech } from "../speech.js";
 import { Audio } from "../audio.js";
 import { seaItems } from "./plesioArt.js";
@@ -13,17 +14,7 @@ const courses=[
   ["Быстрое течение","Восходящий ветер","10213132021023131","11320213121312310"],
   ["Залив сокровищ","За радугой","13102132023120213120","10213201312021310213"],
 ];
-const explain=[
-  ["Плыви за рыбкой! Выбирай стрелку вверх, вниз или прямо.","Лети за звёздочкой! Выбирай стрелку вверх, вниз или прямо."],
-  ["Ищи следующую рыбку между кораллами!","Пролетай между скалами и собирай звёздочки!"],
-  ["Осторожно! Обходи препятствия и ищи светящиеся колечки.","Осторожно! Обходи препятствия и ищи светящиеся колечки."],
-  ["Голубая стрелка поможет проскочить сразу два ряда!","Голубая стрелка поможет проскочить сразу два ряда!"],
-];
-const directions=[-1,0,1];
-const labels=["Вниз","Вперёд","Вверх"];
-const arrow='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 37H49V14Q49 6 57 11L93 45Q98 50 93 55L57 89Q49 94 49 86V63H12Q7 63 7 57V43Q7 37 12 37Z" fill="#fff" stroke="#17385f" stroke-width="4"/></svg>';
-
-export function navigate({root,actor,spot,controls,counter,title,later,finish,id,initialLevel}) {
+export function navigate({root,actor,spot,controls,counter,title,later,finish,id,quest,initialLevel}) {
   root.dataset.step="navigate";
   const air=id==="ptero"?1:0;
   const prize=air?skyItems.star:seaItems.fish;
@@ -32,11 +23,11 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
   const field=document.createElement("div");
   field.className="passage";
   root.insertBefore(field,spot);
-  controls.innerHTML=directions.map((dir,i)=>`<button data-dir="${dir}" aria-label="${labels[i]}">${arrow}</button>`).join("");
+  controls.replaceChildren();
   actor.classList.add("run");
-  let level=initialLevel,route,at,locked,frame;
+  let level=initialLevel,route,at,locked,frame,destination;
   const delta=()=>route[at+1]-route[at];
-  const instruction=()=>explain[level<1?0:level<3?1:level===3?2:3][air];
+  const instruction=guideFor(id);
   function position(x,y) {
     field.style.setProperty("--shift",-x);
     spot.style.setProperty("--height",y);
@@ -45,7 +36,7 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
     root.dataset.level=level+4;
     route=[...courses[level][2+air]].map(Number);
     title.textContent=`${level+4} · ${courses[level][air]}`;
-    at=0;
+    at=destination=0;
     locked=false;
     counter.innerHTML=prize+`<span>0 / ${route.length-1}</span>`;
     field.innerHTML=route.map((h,i)=>{
@@ -54,8 +45,8 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
       const obstacleRow=route[i-1]===h?(h<2?h+1:h-1):route[i-1];
       const double=Math.abs(h-route[i-1])===2;
       return `<div class="passage-column" style="--column:${i}">
-        <div class="passage-goal ${double?"current":""}" style="--row:${h}">${prize}</div>
-        ${double?'<span class="passage-flow" style="--row:'+((h+route[i-1])/2)+'">'+(h>route[i-1]?"⇈":"⇊")+'</span>':""}
+        <button class="passage-goal ${double?"current":""}" data-stop="${i}" aria-label="${air?"Звёздочка":"Рыбка"} ${i}" style="--row:${h}">${prize}</button>
+        ${double?'<span class="passage-flow" style="--row:'+((h+route[i-1])/2)+'">'+"✦"+'</span>':""}
         ${level>0?'<div class="passage-avoid" style="--row:'+obstacleRow+'">'+hazard+'</div>':""}
         ${level>=3 && h>=2 && obstacleRow!==0?'<div class="passage-wall" style="--row:0"></div>':""}
         ${level>=3 && h<2 && obstacleRow!==3?'<div class="passage-avoid" style="--row:3">'+(air?skyItems.storm:seaItems.log)+'</div>':""}
@@ -63,25 +54,19 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
     }).join("");
     position(0,route[0]);
     mark();
-    Speech.say(instruction());
+    Speech.say(instruction);
   }
   function mark(){
     field.children[at].classList.add("next");
-    if(level===0) hint();
+    if(destination>at)move();
   }
   function hint(){
     if(locked) return;
-    controls.children[Math.sign(delta())+1].animate([{scale:1},{scale:1.13,filter:"brightness(1.35)"},{scale:1}],{duration:540,iterations:2});
+    field.children[at].querySelector("button").animate([{scale:1},{scale:1.28},{scale:1}],{duration:540,iterations:2});
   }
-  function move(dir) {
-    if(locked) return;
-    const dy=delta();
-    if(dir!==Math.sign(dy)) {
-      Audio.wrong();
-      actor.animate([{rotate:"0deg"},{rotate:(dir?-dir*12:6)+"deg"},{rotate:"0deg"}],330);
-      hint();
-      return;
-    }
+  function move() {
+    if(locked)return;
+    const dy=delta(),dir=Math.sign(dy);
     locked=true;
     Audio.whoosh();
     const boost=Math.abs(dy)===2;
@@ -91,6 +76,8 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
       start??=now;
       const t=Math.min(1,(now-start)/duration);
       const u=t*t*(3-2*t);
+      // The camera follows slightly behind, so the hero glides towards the prize.
+      root.style.setProperty("--lead",Math.sin(Math.PI*t)*.46);
       position(at+u,route[at]+dy*u);
       actor.style.rotate=(-dir*18*Math.sin(t*Math.PI))+"deg";
       if(t<1){frame=requestAnimationFrame(tick);return;}
@@ -102,8 +89,9 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
       counter.animate([{scale:1},{scale:1.13},{scale:1}],260);
       if(air) Audio.chirp(); else Audio.gulp();
       if(at<route.length-1) {
-        locked=false;
-        mark();
+        const proceed=()=>{locked=false;mark();};
+        if(at===Math.floor((route.length-1)/2))quest.play(level+4,proceed);
+        else proceed();
       } else if(level<courses.length-1) {
         Audio.correct();
         title.textContent=`Уровень ${level+4} пройден!`;
@@ -121,19 +109,16 @@ export function navigate({root,actor,spot,controls,counter,title,later,finish,id
     }
     frame=requestAnimationFrame(tick);
   }
-  controls.onclick=e=>{
-    const button=e.target.closest("[data-dir]");
-    if(button) move(+button.dataset.dir);
+  field.onclick=e=>{
+    const goal=e.target.closest("[data-stop]");
+    if(!goal||locked||+goal.dataset.stop<=at)return;
+    destination=+goal.dataset.stop;
+    goal.classList.add("picked");
+    move();
   };
   begin();
   return {
-    keys(e){
-      const dir={ArrowDown:-1,ArrowRight:0,ArrowUp:1}[e.key];
-      if(dir==null)return;
-      e.preventDefault();
-      if(!e.repeat)move(dir);
-    },
-    help(){Speech.say(instruction());hint();},
+    help(){Speech.say(instruction);hint();},
     destroy(){cancelAnimationFrame(frame);},
   };
 }

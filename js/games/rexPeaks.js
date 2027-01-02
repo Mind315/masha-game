@@ -1,3 +1,4 @@
+import { guideFor } from "./dinoQuest.js";
 import { Audio } from "../audio.js";
 import { Speech } from "../speech.js";
 import { items } from "./rexArt.js";
@@ -5,12 +6,12 @@ import { group, path, repeat, rect } from "./jigsawArt.js";
 
 // Digits give the height of each landing. A dash is an empty space.
 const routes = [
-  ["Зелёные холмы", "0011223", "Нажми стрелку вправо, чтобы шагнуть. Стрелка вверх поможет запрыгнуть на уступ!"],
-  ["Скалы заката", "01-1121-222-3", "Пятый уровень! Перепрыгивай через пропасти и собирай мясо!"],
-  ["Снежные пики", "0-112-321-12-21-23", "Шестой уровень! Прыгай с вершины на вершину!"],
-  ["Каменные арки", "0011-2211-122-33223", "Смотри, низкие скалы! Под ними иди шагом. Через провалы прыгай!"],
-  ["Огненная гора", "0022-321-33210-22-1133", "Прыгай через лаву! На пружинке ты взлетишь ещё выше!"],
-  ["Золотая вершина", "0-22113-332210-221-133-2233", "Последняя вершина! Чередуй шаги и прыжки."],
+  ["Зелёные холмы", "0011223"],
+  ["Скалы заката", "01-1121-222-3"],
+  ["Снежные пики", "0-112-321-12-21-23"],
+  ["Каменные арки", "0011-2211-122-33223"],
+  ["Огненная гора", "0022-321-33210-22-1133"],
+  ["Золотая вершина", "0-22113-332210-221-133-2233"],
 ];
 const peak=path("M0 500L317 0 655 500Z","var(--peak)")+
   path("M317 0L655 500 428 500 352 319 381 301 311 148Z","#22366444")+
@@ -26,15 +27,14 @@ const panorama=`<svg class="summits" viewBox="0 0 1400 700" preserveAspectRatio=
 </svg>`;
 const arrow = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M12 37H49V14Q49 6 57 11L93 45Q98 50 93 55L57 89Q49 94 49 86V63H12Q7 63 7 57V43Q7 37 12 37Z" fill="#fff" stroke="#17385f" stroke-width="4"/></svg>';
 
-export function climb({root,actor,spot,controls,counter,title,later,finish,initialLevel=0}) {
+export function climb({root,actor,spot,controls,counter,title,later,finish,quest,initialLevel=0}) {
   const view=document.createElement("div");
   view.className="ridge";
   view.innerHTML=panorama+'<div class="ridge-path"></div>';
   root.insertBefore(view,spot);
   const trail=view.lastElementChild;
-  controls.innerHTML=`<button data-action="step" aria-label="Шаг вправо">${arrow}</button>
-    <button data-action="jump" aria-label="Прыжок вверх и вправо">${arrow}</button>`;
-  let level=initialLevel, stops, at, locked, frame;
+  controls.replaceChildren();
+  let level=initialLevel, stops, at, locked, frame, destination;
   function paint(x,h,lift=0) {
     trail.style.setProperty("--scroll",-x);
     view.firstElementChild.style.translate=(-x*.9)+"% 0";
@@ -42,10 +42,10 @@ export function climb({root,actor,spot,controls,counter,title,later,finish,initi
     actor.style.setProperty("--rise",lift);
   }
   function begin() {
-    const [name,route,instructions]=routes[level];
+    const [name,route]=routes[level];
     root.dataset.level=level+4;
     title.textContent=`${level+4} · ${name}`;
-    at=0;
+    at=destination=0;
     locked=false;
     stops=[];
     [...route].forEach((ch,x)=>{ if(ch!=="-") stops.push({x,h:Number(ch)}); });
@@ -54,14 +54,14 @@ export function climb({root,actor,spot,controls,counter,title,later,finish,initi
       s.spring=stops[i+1]?.h-s.h===2;
     });
     trail.innerHTML=stops.map(({x,h,arch,spring},i)=>`<div class="ridge-block" style="--column:${x};--height:${h}">
-      ${arch?'<span class="ridge-arch">➜</span>':""}
-      ${spring?'<span class="ridge-spring">↑</span>':""}
-      ${i?'<div class="ridge-meat">'+items.meat+'</div>':""}
+      ${arch?'<span class="ridge-arch">◆</span>':""}
+      ${spring?'<span class="ridge-spring">✦</span>':""}
+      ${i?'<button class="ridge-meat" data-stop="'+i+'" aria-label="Мясо '+i+'">'+items.meat+'</button>':""}
       ${i===stops.length-1?'<span class="ridge-flag">🚩</span>':""}
     </div>`).join("");
     paint(0,0);
     counter.innerHTML=items.meat+`<span>0 / ${stops.length-1}</span>`;
-    Speech.say(instructions);
+    Speech.say(guideFor("rex"));
     hint();
   }
   function needsJump() {
@@ -69,17 +69,12 @@ export function climb({root,actor,spot,controls,counter,title,later,finish,initi
   }
   function hint() {
     if(locked) return;
-    const button=controls.children[needsJump()?1:0];
+    const button=trail.children[at+1].querySelector("button");
     button.animate([{scale:1},{scale:1.13,filter:"brightness(1.3)"},{scale:1}],{duration:570,iterations:2});
   }
-  function move(jump) {
-    if(locked) return;
-    if((!jump && needsJump()) || (jump && stops[at+1].arch)) {
-      Audio.wrong();
-      actor.animate([{translate:"0"},{translate:"7% 0"},{translate:"0"}],250);
-      hint();
-      return;
-    }
+  function move() {
+    if(locked)return;
+    const jump=needsJump();
     locked=true;
     const from=stops[at], to=stops[at+1];
     if(jump) Audio.whoosh(); else Audio.click();
@@ -91,6 +86,7 @@ export function climb({root,actor,spot,controls,counter,title,later,finish,initi
       const t=Math.min(1,(now-start)/(from.spring?850:jump?680:420));
       const x=from.x+(to.x-from.x)*t;
       const h=from.h+(to.h-from.h)*(jump?t:t*t);
+      root.style.setProperty("--lead",Math.sin(Math.PI*t)*.44);
       paint(x,h,jump?(from.spring?5:4)*t*(1-t):0);
       if(t<1) {frame=requestAnimationFrame(animate);return;}
       actor.classList.remove("run","airborne");
@@ -100,8 +96,13 @@ export function climb({root,actor,spot,controls,counter,title,later,finish,initi
       counter.animate([{scale:1},{scale:1.14},{scale:1}],260);
       Audio.gulp();
       if(at<stops.length-1) {
-        locked=false;
-        if(level===0) hint();
+        const proceed=()=>{
+          locked=false;
+          if(destination>at)move();
+          else hint();
+        };
+        if(at===Math.floor((stops.length-1)/2))quest.play(level+4,proceed);
+        else proceed();
         return;
       }
       Audio.correct();
@@ -118,19 +119,17 @@ export function climb({root,actor,spot,controls,counter,title,later,finish,initi
     }
     frame=requestAnimationFrame(animate);
   }
-  controls.onclick=e=>{
-    const button=e.target.closest("[data-action]");
-    if(button) move(button.dataset.action==="jump");
+  trail.onclick=e=>{
+    const goal=e.target.closest("[data-stop]");
+    if(!goal||locked||+goal.dataset.stop<=at)return;
+    destination=+goal.dataset.stop;
+    goal.classList.add("picked");
+    move();
   };
   begin();
   return {
-    keys(e) {
-      if(e.key!=="ArrowUp" && e.key!=="ArrowRight") return;
-      e.preventDefault();
-      if(!e.repeat) move(e.key==="ArrowUp");
-    },
     help(){
-      Speech.say(routes[level>=3?level:0][2]);
+      Speech.say(guideFor("rex"));
       hint();
     },
     destroy(){ cancelAnimationFrame(frame); },
