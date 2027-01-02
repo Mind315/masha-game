@@ -198,8 +198,9 @@ export const goods = [
    <path d="M-15-25V19M15-25V19" stroke="#4a535d" stroke-width="5"/>`,
 ];
 
-export const cars = level => ["#fa8145","#22af91","#9863d9"].map((paint,i)=>`
-  <g transform="translate(${510-200*i} 0)">
+export const carColors = ["#fa8145","#22af91","#9863d9"];
+export const cars = level => carColors.map((paint,i)=>repeat(level===1?2:1,k=>`
+  <g transform="translate(${(level===1 ? 610-100*k : 510)-200*i} ${level===1 ? 104 : 0}) scale(${level===1 ? .5 : 1})">
     <g class="rail-wagon" stroke="#163753" stroke-width="4" stroke-linejoin="round">
       <path d="M173 162h38" stroke-width="12"/>
       <g class="rail-load">${repeat(3,j=>`<g transform="translate(${38+j*56} ${j===1?80:93})">${goods[i+3*level]}</g>`)}</g>
@@ -210,4 +211,4 @@ export const cars = level => ["#fa8145","#22af91","#9863d9"].map((paint,i)=>`
       <rect x="5" y="161" width="178" height="15" rx="6" fill="#344c66"/>
       ${wheel(44,23)}${wheel(144,23)}
     </g>
-  </g>`);
+  </g>`));

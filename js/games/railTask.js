@@ -1,4 +1,4 @@
-import { goods,engine } from "./cityRailArt.js";
+import { engine } from "./cityRailArt.js";
 import { svg,tree,repeat } from "./cityPlay.js";
 import { shuffle } from "./forestObjects.js";
 import { Speech } from "../speech.js";
@@ -30,7 +30,7 @@ const bridge=`<rect width="720" height="420" fill="#b9ecfc"/>
   <rect x="25" y="115" width="670" height="170" rx="14" fill="#f3ce89" stroke="#824422" stroke-width="12"/>
   <path d="M10 105H710" stroke="#364461" stroke-width="16"/>`;
 
-export function railTask(area,level,freight,done){
+export function railTask(area,level,done){
   const panel=document.createElement("section");
   panel.className="rail-extra";
   panel.innerHTML='<header class="garage-title"></header><div class="extra-art"></div><footer></footer>';
@@ -65,19 +65,7 @@ export function railTask(area,level,freight,done){
     Audio.correct();
     later(()=>{panel.remove();done();},950);
   }
-  if(freight){
-    ask("Найди груз","Найди груз с картинки! Что мы везём на следующую станцию?");
-    const picture=i=>svg(`<g stroke="#163753" stroke-width="4">${goods[level*3+i]}</g>`,"-50 -48 100 96");
-    art.innerHTML=svg(`<rect x="96" y="47" width="528" height="305" rx="32" fill="#fffae5" stroke="#975935" stroke-width="18"/>
-      <g transform="translate(360 214) scale(3.2)" stroke="#163753" stroke-width="4">${goods[level*3+2]}</g>`,"0 0 720 420");
-    for(const i of shuffle([0,1,2])){
-      const b=button("Груз "+(i+1),picture(i),key=>{
-        if(i!==2)return miss(key);
-        key.classList.add("rail-valid");finish();
-      });
-      if(i===2)focus=b;
-    }
-  }else if(level===0){
+  if(level===0){
     art.innerHTML=svg(cross,"0 0 720 420");
     ask("Освободи переезд","Шлагбаум закрыт! Помоги зверятам перейти дорогу. Нажми на каждого.");
     let left=3;

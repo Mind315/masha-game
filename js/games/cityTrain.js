@@ -2,6 +2,8 @@ import { Audio } from "../audio.js";
 import { Speech } from "../speech.js";
 import { later, feedback, highlight } from "./forest.js";
 import { skyline, mountains, woodland, engine, headlights, cars, stationArt } from "./cityRailArt.js";
+import { loadWagon, railPuzzle } from "./railFreight.js";
+import { nightYard } from "./railYard.js";
 import { garage } from "./railGarage.js";
 import { railTask } from "./railTask.js";
 import { tapButton } from "./cityPlay.js";
@@ -94,29 +96,60 @@ export const CityTrain = {
     };
     this.help = hint;
 
-    function arrive() {
+    const arrive = () => {
       scene.classList.remove("rolling");
       const [station, cargo, length] = route[stop];
-      const loading = stop < wagons.length;
-      const wagon = wagons[loading ? stop : route.length - 1 - stop];
-      if (loading) wagon.classList.remove("waiting");
-      wagon.classList.add("selected");
+      const loading = stop < 3;
+      const index = loading ? stop : route.length - 1 - stop;
+      const size = level === 1 ? 2 : 1;
+      const group = wagons.slice(index*size, (index+1)*size);
+      sign.textContent = level === 1 ? `${stop-2} / 3 · ${station}` : `${stop+1} / 6 · ${station}`;
+      for (const wagon of group) {
+        wagon.classList.remove("waiting");
+        wagon.classList.add("selected");
+      }
+      if (!loading) return enterCode(group, length, cargo);
+      this.help = loadWagon(area, level, index, () => {
+        group[0].classList.remove("empty");
+        group[0].classList.add("loose");
+        enterCode(group, length);
+      });
+    };
+
+    const enterCode = (group, length, cargo) => {
+      this.help = hint;
+      const loading = !cargo;
       const power = 10 ** (length - 1);
       const previous = code;
       do {
         code = String(power + Math.floor(Math.random() * 9 * power));
       } while (code === previous);
       digit = 0;
-      wagon.querySelector("text").textContent = code;
-      sign.textContent = `${stop+1} / ${route.length} · ${station}`;
-      instruction.textContent = loading ? "Прицепи вагон" : "Отцепи вагон";
+      for (const wagon of group) wagon.querySelector("text").textContent = code;
+      instruction.textContent = loading ? "Прицепи вагон" : level === 1 ? "Отцепи два вагона" : "Отцепи вагон";
       slots.innerHTML = [...code].map(d => `<span>${d}</span>`).join("");
       slots.firstChild.className = "current";
       keys.inert = false;
       locked = false;
-      Speech.say(loading ? `Введи код, чтобы прицепить вагон и загрузить ${cargo}.` :
+      Speech.say(loading ? "Вагон полон! Введи код, чтобы прицепить вагон." :
+        level === 1 ? "Отцепи два вагона. Нажми цифры по порядку." :
         `Отцепи вагон с ${cargo}. Нажми цифры по порядку.`);
-    }
+    };
+
+    const resume = () => {
+      this.help = hint;
+      travel();
+    };
+    const puzzle = () => {
+      this.help = railPuzzle(area, level, resume);
+    };
+    const nightPickup = () => {
+      this.help = nightYard(area, () => {
+        stop = 3;
+        wagons.forEach(w => w.classList.remove("waiting", "empty"));
+        this.help = railTask(area, level, puzzle);
+      });
+    };
 
     function travel() {
       locked = true;
@@ -139,7 +172,7 @@ export const CityTrain = {
         sign.textContent = "Уровень " + (level + 1);
         slots.innerHTML = level === 1 ? "<b>🌙</b>" : "<b>🌲</b>";
         feedback(level === 1 ? "Наступила ночь! Включаем фары и отправляемся в горы!" :
-          "Паровоз починен! Отправляемся в лес!", travel, 1900);
+          "Паровоз починен! Отправляемся в лес!", level === 1 ? nightPickup : travel, 1900);
       });
     };
 
@@ -174,27 +207,18 @@ export const CityTrain = {
       keys.inert = true;
       Speech.stop();
       Audio.correct();
-      const wagon = scene.querySelector(".selected");
-      wagon.classList.remove("selected");
-      wagon.querySelector("text").textContent = "";
-      if (stop < wagons.length) {
-        instruction.textContent = "Загружаем!";
-        later(() => {
-          Audio.railClack();
-          wagon.classList.remove("empty");
-        }, 600);
-      } else {
-        instruction.textContent = "Доставлено!";
-        wagon.classList.add("delivered");
+      const loading = stop < 3;
+      for (const wagon of scene.querySelectorAll(".rail-wagon.selected")) {
+        wagon.classList.remove("selected", "loose");
+        wagon.querySelector("text").textContent = "";
+        if (!loading) wagon.classList.add("delivered");
       }
+      instruction.textContent = loading ? "Прицепляем!" : "Доставлено!";
+      if (loading) later(() => Audio.railClack(), 600);
       later(() => {
         stop++;
-        if (stop===1 || stop===wagons.length) {
-          this.help=railTask(area,level,stop===wagons.length,()=>{
-            this.help=hint;
-            travel();
-          });
-        }
+        if (stop === 1) this.help = railTask(area, level, resume);
+        else if (stop === 3) puzzle();
         else if (stop < route.length) travel();
         else if (level < 2) breakdown();
         else {

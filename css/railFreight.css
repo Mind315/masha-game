@@ -1,0 +1,88 @@
+.rail-wagon.selected.loose:not(.empty) {transform:translateX(-78px)}
+.rail-freight {
+  position:absolute; inset:0; z-index:5; display:grid;
+  grid-template:13% minmax(0,1fr) / 100%; justify-items:center; align-items:center;
+  background:radial-gradient(ellipse at top,#2b7999,#123359); color:white;
+  touch-action:none; user-select:none; overflow:hidden;
+}
+.rail-freight header {
+  display:flex; align-items:center; gap:3cqw;
+  font:900 min(6cqh,6cqw) Nunito,sans-serif;
+}
+.rail-freight header b {
+  font-size:.86em; padding:.14em .75em; border-radius:1em; background:#0b294f; color:#ffe183;
+}
+.rail-freight button {
+  position:relative; padding:0; min-width:0; min-height:0; border:0;
+  background:#fffbeb; cursor:pointer; touch-action:none; aspect-ratio:1;
+  border-radius:18%; box-shadow:0 .7cqmin #122c50; opacity:1;
+}
+.rail-freight svg {display:block; width:100%; height:100%; pointer-events:none; overflow:hidden}
+.rail-freight [data-piece-id] {cursor:grab}
+.rail-freight [data-piece-id]:disabled {visibility:hidden}
+.rail-freight [data-slot]:enabled {outline:3px dashed #fff9cc; outline-offset:-3px; background:#d8f1ff}
+.rail-freight [data-slot]:enabled svg {opacity:.42}
+.rail-freight [data-slot]:disabled {animation:freight-fit .38s ease-out; box-shadow:0 0 0 .7cqmin #6cec99}
+.rail-freight button:is(.forest-hint,.chosen,.next) {outline:4px solid #ffdc44; outline-offset:1px; z-index:1}
+.freight-ghost {position:absolute; z-index:3; pointer-events:none; translate:-50% -64%; filter:drop-shadow(0 5px 5px #0f244799)}
+@keyframes freight-fit {from {scale:1.16} 65% {scale:.93}}
+.freight-puzzle>div {display:flex; align-items:center; gap:4cqmin}
+.freight-grid {
+  display:grid; grid-template:repeat(3,1fr) / repeat(3,1fr); gap:2px;
+  width:min(44cqw,76cqh); aspect-ratio:1; padding:1cqmin; background:#0c294d;
+  border-radius:2cqmin; box-shadow:0 1cqmin 2cqmin #061a3844;
+}
+.freight-grid:last-child {gap:1.5cqmin; background:#ffffff22}
+.freight-grid button {border-radius:4%; overflow:hidden; width:100%; box-shadow:none}
+.freight-grid button[data-slot] {outline:none; box-shadow:none}
+.freight-grid button[data-slot]:enabled svg {opacity:.5}
+.solved .freight-grid:first-child {gap:0; background:#87eb9a}
+.solved .freight-grid button {border-radius:0; box-shadow:none}
+.freight-load,.freight-sort {grid-template-rows:14% 55% 31%}
+.freight-platform {
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 88% 18%,#fff5b0 0 5cqmin,transparent 5.2cqmin),
+    radial-gradient(ellipse 75% 47% at 19% 104%,#63ad65 99%,transparent 100%),
+    radial-gradient(ellipse 70% 54% at 84% 109%,#88c858 99%,transparent 100%),
+    linear-gradient(#73cfff,#fcf7cb);
+}
+.freight-car {
+  display:flex; gap:1.8cqmin; padding:1.5cqmin 2cqmin 4cqmin; position:relative;
+  border:1cqmin solid #183852; border-radius:3cqmin; margin-bottom:6cqmin;
+  background:linear-gradient(#fff5 0 7%,transparent 7% 85%,#0002 85%), var(--paint);
+  box-shadow:0 1.6cqmin #314d68;
+}
+.freight-car button {width:min(24cqw,28cqh)}
+.freight-car::before,.freight-car::after {
+  content:""; position:absolute; z-index:1; bottom:-7cqmin; left:7%; width:9cqmin; aspect-ratio:1;
+  background:radial-gradient(#ffe481 19%,#879fb7 20% 39%,#16324b 40%); border-radius:50%;
+}
+.freight-car::after {left:auto; right:7%}
+.freight-car i {position:absolute; bottom:-8cqmin; left:-6%; width:112%; height:1.6cqmin; background:#324861; border-top:.6cqmin solid #93a8ba}
+.rail-freight footer {display:flex; justify-content:center; gap:3cqmin}
+.rail-freight footer button {width:min(23cqh,23cqw)}
+.freight-sort .freight-platform {
+  background:radial-gradient(ellipse at bottom,#446d88,#182f52);
+  display:grid; grid-template:repeat(2,1fr) / repeat(3,auto); column-gap:4cqmin; justify-content:center;
+}
+.freight-sort .freight-car {padding:1cqmin 2cqmin 2cqmin; margin-bottom:4cqmin; border-radius:2cqmin}
+.freight-sort .freight-car button {width:min(16cqh,21cqw)}
+.freight-sort .freight-car::before,.freight-sort .freight-car::after {width:5cqmin; bottom:-4.3cqmin}
+.freight-sort .freight-car i {bottom:-5cqmin}
+.freight-sort footer button {width:min(13cqw,20cqh)}
+.yard-map {position:relative; width:min(98cqw,115cqh); aspect-ratio:700/510; container-type:inline-size}
+.yard-map button {
+  position:absolute; translate:-50% -50%; width:12%; border:solid 1cqw #102644;
+  color:#112947; font:1000 7cqw Nunito,sans-serif; text-shadow:0 1px white;
+  background:linear-gradient(#fff9,#fff2),var(--paint); box-shadow:0 1cqw #132841;
+}
+.yard-map button.next {animation:yard-glow 1s ease-in-out infinite alternate}
+@keyframes yard-glow {to {scale:1.1; box-shadow:0 0 4cqw 1cqw #ffdb61}}
+@container (aspect-ratio < 1) {
+  .freight-puzzle>div {flex-direction:column}
+  .freight-grid {width:min(90cqw,39cqh)}
+  .freight-sort footer {display:grid; grid-template-columns:repeat(3,auto)}
+  .freight-sort footer button {width:min(12cqh,23cqw)}
+  .freight-sort .freight-car button {width:min(15cqh,22cqw)}
+  .freight-yard {grid-template-rows:24% 58%}
+}
